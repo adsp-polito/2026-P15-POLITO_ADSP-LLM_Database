@@ -1,0 +1,64 @@
+{
+  "easy2/Run 3": [
+    "boats.home_berth: scores sum to 0.950, renormalized to 1",
+    "customers.boating_license: scores sum to 0.950, renormalized to 1",
+    "rentals.payment: scores sum to 0.950, renormalized to 1"
+  ],
+  "easy3/Run 1": [
+    "fields: 1 identical entries counted once"
+  ],
+  "easy3/Run 2": [
+    "fields: 1 identical entries counted once"
+  ],
+  "hard10/Run 2": [
+    "node_metrics.samples[]: scores sum to 0.950, renormalized to 1"
+  ],
+  "hard10/Run 3": [
+    "field 'pool_name': 'node_pools[]' is not among the declared collections",
+    "field 'instance_type': 'node_pools[]' is not among the declared collections",
+    "field 'min_nodes': 'node_pools[]' is not among the declared collections",
+    "field 'max_nodes': 'node_pools[]' is not among the declared collections",
+    "field 'zones[]': 'node_pools[]' is not among the declared collections",
+    "field '_id': 'recent_incidents[]' is not among the declared collections",
+    "field 'affected_cluster': 'recent_incidents[]' is not among the declared collections",
+    "field 'severity': 'recent_incidents[]' is not among the declared collections",
+    "field 'status': 'recent_incidents[]' is not among the declared collections",
+    "field 'summary': 'recent_incidents[]' is not among the declared collections",
+    "field 'opened_at': 'recent_incidents[]' is not among the declared collections",
+    "field 'assignee': 'recent_incidents[]' is not among the declared collections",
+    "field 'resolved_at': 'recent_incidents[]' is not among the declared collections",
+    "field 'minutes_to_mitigate': 'recent_incidents[]' is not among the declared collections",
+    "field 'sampled_at': 'samples[]' is not among the declared collections",
+    "field 'cpu_pct': 'samples[]' is not among the declared collections",
+    "field 'mem_pct': 'samples[]' is not among the declared collections",
+    "field 'load_1m': 'samples[]' is not among the declared collections",
+    "field 'disk_iops': 'samples[]' is not among the declared collections"
+  ],
+  "hard12/Run 1": [
+    "sectors.latest_incidents[]: scores sum to 2.000, renormalized to 1"
+  ],
+  "medium6/Run 1": [
+    "stores.opening_hours[]: scores sum to 0.100, renormalized to 1",
+    "customers.wishlist[]: no positive score, no prediction",
+    "customers.addresses[]: scores sum to 0.100, renormalized to 1",
+    "inventory.product: scores sum to 0.100, renormalized to 1",
+    "repair_tickets.customer: scores sum to 0.100, renormalized to 1",
+    "repair_tickets.parts_used[]: scores sum to 0.100, renormalized to 1"
+  ],
+  "medium6/Run 3": [
+    "stores.opening_hours[]: scores sum to 0.950, renormalized to 1",
+    "products.dimensions: scores sum to 0.950, renormalized to 1",
+    "customers.addresses[]: scores sum to 0.950, renormalized to 1",
+    "inventory.product: scores sum to 0.950, renormalized to 1",
+    "repair_tickets.customer: scores sum to 0.950, renormalized to 1",
+    "repair_tickets.parts_used[]: scores sum to 0.950, renormalized to 1"
+  ],
+  "medium7/Run 2": [
+    "scooters.home_zone: scores sum to 0.900, renormalized to 1",
+    "trips.scooter_id: scores sum to 0.900, renormalized to 1"
+  ],
+  "medium8/Run 3": [
+    "patients.address: scores sum to 0.950, renormalized to 1",
+    "scanners.location: scores sum to 0.950, renormalized to 1"
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "easy1/Run 1": [
+    "members.card_number: no positive score, no prediction",
+    "loans.branch: no positive score, no prediction",
+    "books.copies_available: no positive score, no prediction",
+    "loans.renewal_count: no positive score, no prediction",
+    "loans.late_fee: no positive score, no prediction"
+  ],
+  "easy2/Run 1": [
+    "boats.home_berth: scores sum to 0.950, renormalized to 1",
+    "customers.boating_license: scores sum to 0.950, renormalized to 1"
+  ],
+  "easy3/Run 1": [
+    "fields: 3 identical entries counted once"
+  ],
+  "easy3/Run 2": [
+    "artworks.materials[]: repeated with the same label (Array), counted once",
+    "conservators.specialties[]: repeated with the same label (Array), counted once"
+  ],
+  "easy3/Run 3": [
+    "restoration_projects.condition_issues[]: no positive score, no prediction"
+  ],
+  "hard10/Run 1": [
+    "fields: 1 identical entries counted once",
+    "clusters.recent_incidents[]: scores sum to 2.000, renormalized to 1"
+  ],
+  "hard10/Run 2": [
+    "fields: 11 identical entries counted once",
+    "nodes.hardware: scores sum to 0.980, renormalized to 1",
+    "node_metrics.samples[]: different labels ['Bucket', 'Embedding'], resolved after threshold"
+  ],
+  "hard10/Run 3": [
+    "field 'pool_name': 'node_pools[]' is not among the declared collections",
+    "field 'instance_type': 'node_pools[]' is not among the declared collections",
+    "field 'min_nodes': 'node_pools[]' is not among the declared collections",
+    "field 'max_nodes': 'node_pools[]' is not among the declared collections",
+    "field 'zones[]': 'node_pools[]' is not among the declared collections",
+    "field '_id': 'recent_incidents[]' is not among the declared collections",
+    "field 'affected_cluster': 'recent_incidents[]' is not among the declared collections",
+    "field 'severity': 'recent_incidents[]' is not among the declared collections",
+    "field 'status': 'recent_incidents[]' is not among the declared collections",
+    "field 'summary': 'recent_incidents[]' is not among the declared collections",
+    "field 'opened_at': 'recent_incidents[]' is not among the declared collections",
+    "field 'assignee': 'recent_incidents[]' is not among the declared collections",
+    "field 'resolved_at': 'recent_incidents[]' is not among the declared collections",
+    "field 'minutes_to_mitigate': 'recent_incidents[]' is not among the declared collections",
+    "field 'sampled_at': 'samples[]' is not among the declared collections",
+    "field 'cpu_pct': 'samples[]' is not among the declared collections",
+    "field 'mem_pct': 'samples[]' is not among the declared collections",
+    "field 'load_1m': 'samples[]' is not among the declared collections",
+    "field 'disk_iops': 'samples[]' is not among the declared collections",
+    "datacenters.address: scores sum to 0.950, renormalized to 1",
+    "datacenters.certifications[]: scores sum to 0.990, renormalized to 1",
+    "clusters.datacenter: scores sum to 0.990, renormalized to 1",
+    "clusters.node_pools[]: scores sum to 0.950, renormalized to 1",
+    "clusters.admins[]: scores sum to 0.980, renormalized to 1",
+    "clusters.enabled_addons[]: scores sum to 0.990, renormalized to 1",
+    "clusters.recent_incidents[]: scores sum to 0.950, renormalized to 1",
+    "nodes.hardware: scores sum to 0.950, renormalized to 1",
+    "nodes.roles[]: scores sum to 0.990, renormalized to 1",
+    "nodes.taints[]: scores sum to 0.990, renormalized to 1",
+    "pattern 'samples[]': 'samples' is not among the declared collections",
+    "pattern 'samples[]' has no field path (collection-level label)",
+    "samples[]: scores sum to 0.990, renormalized to 1"
+  ],
+  "hard11/Run 3": [
+    "flights.aircraft: scores sum to 2.000, renormalized to 1"
+  ],
+  "hard12/Run 2": [
+    "relationship from 'latest_incidents[]': 'latest_incidents' is not among the declared collections"
+  ],
+  "hard12/Run 3": [
+    "patrol_shifts.equipment_issued: scores sum to 0.500, renormalized to 1",
+    "vehicle_tracks.points: scores sum to 0.500, renormalized to 1"
+  ],
+  "hard9/Run 1": [
+    "studios.headquarters: scores sum to 0.950, renormalized to 1",
+    "titles.studio: scores sum to 0.950, renormalized to 1",
+    "titles.cast[]: scores sum to 0.950, renormalized to 1",
+    "titles.recent_reviews[]: scores sum to 0.950, renormalized to 1",
+    "subscribers.profiles[]: scores sum to 0.950, renormalized to 1",
+    "playback_telemetry.heartbeats[]: scores sum to 0.950, renormalized to 1"
+  ],
+  "medium5/Run 2": [
+    "articles.recent_comments[]: scores sum to 1.050, renormalized to 1",
+    "sections.editor: scores sum to 0.950, renormalized to 1",
+    "comments.commenter: scores sum to 0.950, renormalized to 1"
+  ],
+  "medium5/Run 3": [
+    "sections.editor: scores sum to 0.990, renormalized to 1",
+    "articles.section: scores sum to 0.990, renormalized to 1",
+    "articles.contributors: scores sum to 0.990, renormalized to 1",
+    "articles.media: scores sum to 0.990, renormalized to 1",
+    "pattern 'comments' has no field path (collection-level label)",
+    "readers.followed_sections: scores sum to 0.990, renormalized to 1"
+  ],
+  "medium6/Run 1": [
+    "fields: 1 identical entries counted once",
+    "stores.opening_hours: scores sum to 0.950, renormalized to 1",
+    "products.dimensions: scores sum to 0.950, renormalized to 1",
+    "customers.home_store: scores sum to 0.700, renormalized to 1",
+    "customers.addresses: scores sum to 0.700, renormalized to 1",
+    "inventory.location: scores sum to 0.800, renormalized to 1",
+    "repair_tickets.intake_store: scores sum to 0.750, renormalized to 1",
+    "repair_tickets.appliance: scores sum to 0.700, renormalized to 1",
+    "repair_tickets.parts_used: scores sum to 0.800, renormalized to 1"
+  ],
+  "medium6/Run 2": [
+    "inventory.product: scores sum to 0.950, renormalized to 1",
+    "repair_tickets.customer: scores sum to 0.950, renormalized to 1"
+  ],
+  "medium6/Run 3": [
+    "products.dimensions: scores sum to 0.950, renormalized to 1",
+    "customers.addresses[]: scores sum to 0.950, renormalized to 1",
+    "repair_tickets.customer: scores sum to 0.900, renormalized to 1"
+  ],
+  "medium7/Run 1": [
+    "riders.notification_zones[]: scores sum to 0.300, renormalized to 1",
+    "riders.notification_zones[]: scores sum to 0.300, renormalized to 1",
+    "riders.notification_zones[]: repeated with the same label (Embedding), counted once",
+    "riders.notification_zones[]: scores sum to 0.300, renormalized to 1",
+    "riders.notification_zones[]: repeated with the same label (Embedding), counted once"
+  ],
+  "medium7/Run 2": [
+    "riders.date_of_birth: no positive score, no prediction",
+    "scooters.model: no positive score, no prediction"
+  ],
+  "medium7/Run 3": [
+    "scooter_telemetry.samples[]: scores sum to 0.500, renormalized to 1",
+    "scooter_telemetry.samples[]: different labels ['Bucket', 'Array'], resolved after threshold",
+    "trips.rider: repeated with the same label (Embedding), counted once"
+  ],
+  "medium8/Run 1": [
+    "exams.patient_id: scores sum to 0.950, renormalized to 1",
+    "exams.scanner_id: scores sum to 0.950, renormalized to 1",
+    "exams.protocoled_by: scores sum to 0.950, renormalized to 1",
+    "reports.exam_ids[]: scores sum to 0.950, renormalized to 1",
+    "reports.signed_by: scores sum to 0.950, renormalized to 1"
+  ],
+  "medium8/Run 3": [
+    "patients.recent_exams[]: scores sum to 1.050, renormalized to 1",
+    "pattern 'findings[]': 'findings' is not among the declared collections",
+    "pattern 'findings[]' has no field path (collection-level label)"
+  ]
+}

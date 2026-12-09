@@ -1,0 +1,33 @@
+{
+  "easy3/Run 1": [
+    "fields: 2 identical entries counted once"
+  ],
+  "hard10/Run 2": [
+    "pattern 'node_metrics' has no field path (collection-level label)"
+  ],
+  "hard10/Run 3": [
+    "pattern 'node_metrics' has no field path (collection-level label)"
+  ],
+  "hard9/Run 1": [
+    "pattern 'playback_telemetry' has no field path (collection-level label)"
+  ],
+  "hard9/Run 2": [
+    "fields: 3 identical entries counted once",
+    "pattern 'playback_telemetry' has no field path (collection-level label)"
+  ],
+  "hard9/Run 3": [
+    "fields: 3 identical entries counted once"
+  ],
+  "medium6/Run 1": [
+    "fields: 1 identical entries counted once"
+  ],
+  "medium6/Run 3": [
+    "fields: 1 identical entries counted once"
+  ],
+  "medium8/Run 1": [
+    "fields: 1 identical entries counted once"
+  ],
+  "medium8/Run 2": [
+    "fields: 1 identical entries counted once"
+  ]
+}

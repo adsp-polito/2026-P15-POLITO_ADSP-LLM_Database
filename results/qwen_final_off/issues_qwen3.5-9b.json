@@ -1,0 +1,79 @@
+{
+  "easy2/Run 3": [
+    "boats.home_berth: scores sum to 0.950, renormalized to 1",
+    "customers.boating_license: scores sum to 0.950, renormalized to 1",
+    "rentals.payment: scores sum to 0.950, renormalized to 1",
+    "rentals.boat_id: scores sum to 0.950, renormalized to 1",
+    "rentals.customer_id: scores sum to 0.950, renormalized to 1"
+  ],
+  "easy3/Run 1": [
+    "fields: 1 identical entries counted once",
+    "restoration_projects.condition_issues[].location: no positive score, no prediction",
+    "restoration_projects.condition_issues[].issue_type: no positive score, no prediction",
+    "restoration_projects.condition_issues[].severity: no positive score, no prediction",
+    "restoration_projects.condition_issues[].treatment: no positive score, no prediction",
+    "restoration_projects.condition_issues[].notes: no positive score, no prediction"
+  ],
+  "hard10/Run 2": [
+    "clusters.recent_incidents[]: scores sum to 2.000, renormalized to 1",
+    "node_metrics.samples[].sampled_at: no positive score, no prediction",
+    "node_metrics.samples[].cpu_pct: no positive score, no prediction",
+    "node_metrics.samples[].mem_pct: no positive score, no prediction",
+    "node_metrics.samples[].load_1m: no positive score, no prediction",
+    "node_metrics.samples[].disk_iops: no positive score, no prediction"
+  ],
+  "hard11/Run 3": [
+    "work_orders.reported_by: scores sum to 0.900, renormalized to 1",
+    "crew_members.home_address: scores sum to 0.900, renormalized to 1",
+    "crew_members.languages[]: scores sum to 0.900, renormalized to 1",
+    "flights.aircraft.aircraft_id: scores sum to 0.900, renormalized to 1",
+    "flights.pilots[]: scores sum to 0.900, renormalized to 1",
+    "flights.dispatch_release.accepted_by: scores sum to 0.900, renormalized to 1",
+    "engine_trend_logs.flight_id: scores sum to 0.900, renormalized to 1"
+  ],
+  "hard12/Run 1": [
+    "sectors.latest_incidents[]: scores sum to 2.000, renormalized to 1"
+  ],
+  "hard12/Run 3": [
+    "sectors.latest_incidents[]: scores sum to 1.500, renormalized to 1"
+  ],
+  "hard9/Run 1": [
+    "playback_telemetry.heartbeats[]: scores sum to 0.950, renormalized to 1"
+  ],
+  "medium6/Run 2": [
+    "products.dimensions: scores sum to 0.980, renormalized to 1",
+    "inventory.product: scores sum to 0.980, renormalized to 1",
+    "repair_tickets.customer: scores sum to 0.980, renormalized to 1"
+  ],
+  "medium7/Run 1": [
+    "scooters.home_zone: scores sum to 0.900, renormalized to 1",
+    "trips.rider.rider_id: scores sum to 0.900, renormalized to 1",
+    "trips.scooter_id: scores sum to 0.900, renormalized to 1",
+    "scooter_telemetry.vehicle.scooter_id: scores sum to 0.900, renormalized to 1",
+    "scooter_telemetry.samples[].recorded_at: no positive score, no prediction",
+    "scooter_telemetry.samples[].battery_pct: no positive score, no prediction",
+    "scooter_telemetry.samples[].speed_kmh: no positive score, no prediction",
+    "scooter_telemetry.samples[].lat: no positive score, no prediction",
+    "scooter_telemetry.samples[].lng: no positive score, no prediction"
+  ],
+  "medium7/Run 2": [
+    "scooter_telemetry.samples[].scooter_telemetry._id: no positive score, no prediction"
+  ],
+  "medium8/Run 2": [
+    "patients.recent_exams[].patient_id: scores sum to 0.990, renormalized to 1",
+    "patients.recent_exams[].scanner_id: scores sum to 0.990, renormalized to 1",
+    "patients.recent_exams[].protocoled_by: scores sum to 0.990, renormalized to 1",
+    "exams.patient_id: scores sum to 0.990, renormalized to 1",
+    "exams.scanner_id: scores sum to 0.990, renormalized to 1",
+    "exams.protocoled_by: scores sum to 0.990, renormalized to 1",
+    "reports.exam_ids[]: scores sum to 0.990, renormalized to 1",
+    "reports.signed_by: scores sum to 0.990, renormalized to 1"
+  ],
+  "medium8/Run 3": [
+    "reports.findings[]: scores sum to 0.950, renormalized to 1",
+    "reports.findings[].anatomic_site: no positive score, no prediction",
+    "reports.findings[].observation: no positive score, no prediction",
+    "reports.findings[].laterality: no positive score, no prediction",
+    "reports.findings[].size_mm: no positive score, no prediction"
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "easy1/Run 1": [
+    "fields: 2 identical entries counted once"
+  ],
+  "easy1/Run 2": [
+    "fields: 2 identical entries counted once",
+    "relationship from 'member_id': 'member_id' is not among the declared collections",
+    "relationship from 'book_id': 'book_id' is not among the declared collections"
+  ],
+  "easy1/Run 3": [
+    "fields: 2 identical entries counted once",
+    "relationship from 'member_id': 'member_id' is not among the declared collections",
+    "relationship from 'book_id': 'book_id' is not among the declared collections"
+  ],
+  "easy2/Run 3": [
+    "relationship from 'boat_id': 'boat_id' is not among the declared collections",
+    "relationship from 'customer_id': 'customer_id' is not among the declared collections"
+  ],
+  "easy3/Run 1": [
+    "fields: 2 identical entries counted once"
+  ],
+  "easy3/Run 2": [
+    "fields: 2 identical entries counted once",
+    "relationship from 'artwork_id': 'artwork_id' is not among the declared collections",
+    "relationship from 'conservator_id': 'conservator_id' is not among the declared collections"
+  ],
+  "easy3/Run 3": [
+    "fields: 2 identical entries counted once"
+  ],
+  "easy4/Run 1": [
+    "fields: 1 identical entries counted once"
+  ],
+  "easy4/Run 2": [
+    "fields: 1 identical entries counted once",
+    "relationship from 'team_id': 'team_id' is not among the declared collections",
+    "relationship from 'host_id': 'host_id' is not among the declared collections"
+  ],
+  "hard10/Run 1": [
+    "fields: 6 identical entries counted once"
+  ],
+  "hard10/Run 3": [
+    "fields: 6 identical entries counted once"
+  ],
+  "hard11/Run 2": [
+    "fields: 7 identical entries counted once"
+  ],
+  "hard11/Run 3": [
+    "fields: 3 identical entries counted once"
+  ],
+  "hard12/Run 1": [
+    "fields: 8 identical entries counted once"
+  ],
+  "hard12/Run 3": [
+    "fields: 8 identical entries counted once"
+  ],
+  "hard9/Run 1": [
+    "fields: 5 identical entries counted once"
+  ],
+  "hard9/Run 2": [
+    "fields: 9 identical entries counted once"
+  ],
+  "hard9/Run 3": [
+    "fields: 5 identical entries counted once"
+  ],
+  "medium5/Run 2": [
+    "fields: 7 identical entries counted once"
+  ],
+  "medium5/Run 3": [
+    "fields: 7 identical entries counted once"
+  ],
+  "medium6/Run 1": [
+    "fields: 4 identical entries counted once"
+  ],
+  "medium6/Run 3": [
+    "fields: 4 identical entries counted once"
+  ],
+  "medium7/Run 1": [
+    "fields: 2 identical entries counted once"
+  ],
+  "medium7/Run 2": [
+    "fields: 3 identical entries counted once"
+  ],
+  "medium7/Run 3": [
+    "fields: 3 identical entries counted once"
+  ],
+  "medium8/Run 2": [
+    "fields: 3 identical entries counted once"
+  ],
+  "medium8/Run 3": [
+    "fields: 3 identical entries counted once"
+  ]
+}
