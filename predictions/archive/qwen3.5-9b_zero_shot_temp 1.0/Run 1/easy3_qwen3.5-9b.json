@@ -1,0 +1,104 @@
+{
+  "collections": [
+    "artworks",
+    "conservators",
+    "restoration_projects"
+  ],
+  "fields": [
+    {
+      "collection": "artworks",
+      "fields": [
+        "_id",
+        "accession_number",
+        "name",
+        "artist",
+        "year_created",
+        "medium",
+        "materials",
+        "height_cm",
+        "width_cm",
+        "depth_cm",
+        "gallery",
+        "acquired_on",
+        "on_display"
+      ]
+    },
+    {
+      "collection": "conservators",
+      "fields": [
+        "_id",
+        "full_name",
+        "email",
+        "phone",
+        "studio",
+        "specialties",
+        "hired_on",
+        "is_active"
+      ]
+    },
+    {
+      "collection": "restoration_projects",
+      "fields": [
+        "_id",
+        "project_code",
+        "artwork_id",
+        "conservator_id",
+        "status",
+        "start_date",
+        "completion_date",
+        "estimated_hours",
+        "budget_eur",
+        "condition_issues"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "restoration_projects.artwork_id",
+      "to_collection": "artworks"
+    },
+    {
+      "from_field": "restoration_projects.conservator_id",
+      "to_collection": "conservators"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "artworks.materials",
+      "evidence": "The 'materials' field in 'artworks' contains a variable-length array of strings (e.g., ['linen canvas', 'lead white', 'natural resin varnish']). This pattern is used to embed multiple simple values within a single document rather than creating a separate document for each material.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "conservators.specialties",
+      "evidence": "The 'specialties' field in 'conservators' is an array of strings describing different areas of expertise. It holds multiple independent values for a single record, fitting the Array pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "restoration_projects.condition_issues",
+      "evidence": "The 'condition_issues' field in 'restoration_projects' is an array of objects, where each object describes a specific issue (location, type, severity, treatment). This is an Array pattern, but given that these details are deeply nested and represent a collection of related data points for a single project, it strongly resembles a local Embedding of the issues rather than referencing external records.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.1,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false
+}

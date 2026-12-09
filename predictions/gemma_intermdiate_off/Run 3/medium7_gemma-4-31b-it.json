@@ -1,0 +1,224 @@
+{
+  "collections": [
+    "riders",
+    "service_zones",
+    "scooters",
+    "trips",
+    "scooter_telemetry"
+  ],
+  "fields": [
+    {
+      "collection": "riders",
+      "fields": [
+        "_id",
+        "email",
+        "full_name",
+        "phone",
+        "country",
+        "date_of_birth",
+        "signup_at",
+        "account_status",
+        "license_verified",
+        "rider_tier",
+        "wallet_balance_eur",
+        "notification_zones[]"
+      ]
+    },
+    {
+      "collection": "service_zones",
+      "fields": [
+        "_id",
+        "name",
+        "city",
+        "country",
+        "max_speed_kmh",
+        "parking_mode",
+        "area_km2",
+        "launched_at",
+        "active",
+        "surge_multiplier"
+      ]
+    },
+    {
+      "collection": "scooters",
+      "fields": [
+        "_id",
+        "serial_number",
+        "model",
+        "firmware_version",
+        "status",
+        "battery_pct",
+        "last_lat",
+        "last_lng",
+        "odometer_km",
+        "commissioned_at",
+        "last_serviced_at",
+        "home_zone",
+        "accessories[]"
+      ]
+    },
+    {
+      "collection": "trips",
+      "fields": [
+        "_id",
+        "rider",
+        "rider.rider_id",
+        "rider.full_name",
+        "rider.email",
+        "scooter_id",
+        "started_at",
+        "ended_at",
+        "start_lat",
+        "start_lng",
+        "end_lat",
+        "end_lng",
+        "distance_km",
+        "duration_min",
+        "unlock_fee_eur",
+        "per_minute_rate_eur",
+        "promo_code",
+        "discount_eur",
+        "fare_eur",
+        "payment_method",
+        "payment_status",
+        "rating"
+      ]
+    },
+    {
+      "collection": "scooter_telemetry",
+      "fields": [
+        "_id",
+        "vehicle",
+        "vehicle.scooter_id",
+        "vehicle.serial_number",
+        "vehicle.model",
+        "window_start",
+        "window_end",
+        "sample_count",
+        "samples[]",
+        "samples[].recorded_at",
+        "samples[].battery_pct",
+        "samples[].speed_kmh",
+        "samples[].lat",
+        "samples[].lng",
+        "network"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "riders.notification_zones[]",
+      "to_collection": "service_zones"
+    },
+    {
+      "from_field": "scooters.home_zone",
+      "to_collection": "service_zones"
+    },
+    {
+      "from_field": "trips.rider.rider_id",
+      "to_collection": "riders"
+    },
+    {
+      "from_field": "trips.scooter_id",
+      "to_collection": "scooters"
+    },
+    {
+      "from_field": "scooter_telemetry.vehicle.scooter_id",
+      "to_collection": "scooters"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "riders.notification_zones[]",
+      "evidence": "A list of ObjectIds referencing the service_zones collection.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "scooters.accessories[]",
+      "evidence": "A bounded list of plain scalar strings representing available hardware additions.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "trips.rider",
+      "evidence": "Contains the rider_id along with copied fields (full_name, email) to avoid lookups for every trip.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 1.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "scooter_telemetry.vehicle",
+      "evidence": "Contains the scooter_id along with copied metadata (serial_number, model).",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 1.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "scooter_telemetry.samples[]",
+      "evidence": "The collection groups multiple time-ordered measurements (recorded_at) within a window (window_start/end) and tracks the count.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 1.0
+      }
+    }
+  ],
+  "truncated": false,
+  "meta": {
+    "model": "google/gemma-4-31b-it",
+    "model_returned": "google/gemma-4-31b-it",
+    "provider": "Friendli",
+    "prompt_name": "zero_shot_definitions",
+    "prompt_sha256": "ffb666bbb460",
+    "seed": 3,
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.0,
+    "presence_penalty": 0.0,
+    "repetition_penalty": 1.0,
+    "max_tokens": 8000,
+    "reasoning": {
+      "effort": "none"
+    },
+    "input_tokens": 9506,
+    "output_tokens": 1453,
+    "reasoning_tokens": 0,
+    "cost_usd": 0.00191204,
+    "finish": "stop",
+    "latency_s": 9.8,
+    "dataset_version": "unset",
+    "dataset_sha256": "d14c9a5c8147",
+    "evaluator_version": "unset",
+    "evaluator_sha256": "75346a1f60dc",
+    "timestamp_utc": "2026-12-04T10:39:05+00:00",
+    "notebook": "Inference_gemma4_31b.ipynb",
+    "thinking": false
+  }
+}

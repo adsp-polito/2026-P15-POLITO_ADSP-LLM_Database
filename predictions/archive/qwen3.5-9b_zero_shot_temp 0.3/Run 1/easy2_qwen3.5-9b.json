@@ -1,0 +1,145 @@
+{
+  "collections": [
+    "boats",
+    "customers",
+    "rentals"
+  ],
+  "fields": [
+    {
+      "collection": "boats",
+      "fields": [
+        "_id",
+        "boats.name",
+        "boats.boat_type",
+        "boats.manufacturer",
+        "boats.model",
+        "boats.year_built",
+        "boats.length_m",
+        "boats.max_passengers",
+        "boats.cabins",
+        "boats.engine_hp",
+        "boats.daily_rate_eur",
+        "boats.license_required",
+        "boats.status",
+        "boats.home_berth",
+        "boats.home_berth.marina_name",
+        "boats.home_berth.pontoon",
+        "boats.home_berth.berth_number",
+        "boats.home_berth.city"
+      ]
+    },
+    {
+      "collection": "customers",
+      "fields": [
+        "_id",
+        "customers.first_name",
+        "customers.last_name",
+        "customers.email",
+        "customers.phone",
+        "customers.nationality",
+        "customers.date_of_birth",
+        "customers.registered_at",
+        "customers.boating_license",
+        "customers.boating_license.license_number",
+        "customers.boating_license.license_type",
+        "customers.boating_license.issuing_country",
+        "customers.boating_license.expiry_date"
+      ]
+    },
+    {
+      "collection": "rentals",
+      "fields": [
+        "_id",
+        "rentals.boat_id",
+        "rentals.customer_id",
+        "rentals.pickup_at",
+        "rentals.return_at",
+        "rentals.status",
+        "rentals.passengers",
+        "rentals.skipper_included",
+        "rentals.skipper_fee_eur",
+        "rentals.total_amount_eur",
+        "rentals.security_deposit_eur",
+        "rentals.notes",
+        "rentals.payment",
+        "rentals.payment.method",
+        "rentals.payment.amount_paid_eur",
+        "rentals.payment.paid_at",
+        "rentals.payment.card_last4"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "rentals.boat_id",
+      "to_collection": "boats"
+    },
+    {
+      "from_field": "rentals.customer_id",
+      "to_collection": "customers"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "boats.home_berth",
+      "evidence": "The 'home_berth' field contains a complex object with multiple related attributes (marina_name, pontoon, berth_number, city) that logically belong together as a single concept rather than being scattered across the document. This is a classic example of embedding a related entity directly within the parent document to avoid joins.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.03,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "customers.boating_license",
+      "evidence": "Similar to 'home_berth', the 'boating_license' field holds a structured object containing license details (number, type, country, expiry). These details are tightly coupled to the customer and are stored inline, indicating an embedded design pattern.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.03,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "rentals.payment",
+      "evidence": "The 'payment' field is an object containing transaction-specific data (method, amount, date, card details). This information is specific to the rental event and is stored directly within the rental document, following the embedding pattern to keep the transaction record self-contained.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.03,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "rentals.boat_id",
+      "evidence": "This field stores an ObjectId that references a document in the 'boats' collection. It is a simple foreign key used to link the rental record to a specific boat, making it a standard referencing pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.98,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "rentals.customer_id",
+      "evidence": "This field stores an ObjectId that references a document in the 'customers' collection. It acts as a foreign key linking the rental to a specific customer, representing a standard referencing pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.98,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.01
+      }
+    }
+  ],
+  "truncated": false
+}

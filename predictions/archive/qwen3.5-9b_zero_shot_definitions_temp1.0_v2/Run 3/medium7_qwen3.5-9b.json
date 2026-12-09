@@ -1,0 +1,236 @@
+{
+  "collections": [
+    "riders",
+    "service_zones",
+    "scooters",
+    "trips",
+    "scooter_telemetry"
+  ],
+  "fields": [
+    {
+      "collection": "riders",
+      "fields": [
+        "_id",
+        "email",
+        "full_name",
+        "phone",
+        "country",
+        "date_of_birth",
+        "signup_at",
+        "account_status",
+        "license_verified",
+        "rider_tier",
+        "wallet_balance_eur",
+        "notification_zones[]"
+      ]
+    },
+    {
+      "collection": "service_zones",
+      "fields": [
+        "_id",
+        "name",
+        "city",
+        "country",
+        "max_speed_kmh",
+        "parking_mode",
+        "area_km2",
+        "launched_at",
+        "active",
+        "surge_multiplier"
+      ]
+    },
+    {
+      "collection": "scooters",
+      "fields": [
+        "_id",
+        "serial_number",
+        "model",
+        "firmware_version",
+        "status",
+        "battery_pct",
+        "last_lat",
+        "last_lng",
+        "odometer_km",
+        "commissioned_at",
+        "last_serviced_at",
+        "home_zone",
+        "accessories[]"
+      ]
+    },
+    {
+      "collection": "trips",
+      "fields": [
+        "_id",
+        "rider{-rider_id}-",
+        "rider{-full_name}-",
+        "rider{-email}-",
+        "scooter_id{}",
+        "started_at",
+        "ended_at",
+        "start_lat",
+        "start_lng",
+        "end_lat",
+        "end_lng",
+        "distance_km",
+        "duration_min",
+        "unlock_fee_eur",
+        "per_minute_rate_eur",
+        "promo_code",
+        "discount_eur",
+        "fare_eur",
+        "payment_method",
+        "payment_status",
+        "rating"
+      ]
+    },
+    {
+      "collection": "scooter_telemetry",
+      "fields": [
+        "_id",
+        "vehicle{-scooter_id}-",
+        "vehicle{-serial_number}-",
+        "vehicle{-model}-",
+        "window_start",
+        "window_end",
+        "sample_count",
+        "samples[]{-recorded_at}-",
+        "samples[]{-battery_pct}-",
+        "samples[]{-speed_kmh}-",
+        "samples[]{-lat}-",
+        "samples[]{-lng}-",
+        "network"
+      ]
+    },
+    {
+      "collection": "riders.notification_zones[]",
+      "fields": []
+    },
+    {
+      "collection": "scooters.home_zone",
+      "fields": []
+    },
+    {
+      "collection": "trips.rider",
+      "fields": [
+        "rider_id",
+        "full_name",
+        "email"
+      ]
+    },
+    {
+      "collection": "scooter_telemetry.samples[]",
+      "fields": [
+        "recorded_at",
+        "battery_pct",
+        "speed_kmh",
+        "lat",
+        "lng"
+      ]
+    },
+    {
+      "collection": "scooter_telemetry.vehicle",
+      "fields": [
+        "scooter_id",
+        "serial_number",
+        "model"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "riders.notification_zones[]",
+      "to_collection": "service_zones"
+    },
+    {
+      "from_field": "scooters.home_zone",
+      "to_collection": "service_zones"
+    },
+    {
+      "from_field": "trips.rider{-rider_id}-",
+      "to_collection": "riders"
+    },
+    {
+      "from_field": "trips.scooter_id{}",
+      "to_collection": "scooters"
+    },
+    {
+      "from_field": "scooter_telemetry.vehicle{-scooter_id}-",
+      "to_collection": "scooters"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "riders.notification_zones[]",
+      "evidence": "Contains an array of ObjectIds that refer to the _id field of documents in the service_zones collection, enabling the system to track which zones a rider is interested in.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.85,
+        "ExtendedReference": 0.0,
+        "Subset": 0.05,
+        "Array": 0.1,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "scooters.home_zone",
+      "evidence": "Holds a single ObjectId that matches the _id in service_zones, designating the zone where the scooter is docked.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "trips.rider",
+      "evidence": "Hosts a nested object containing {rider_id, full_name, email}. It holds the full identifier (ExtendedReference) plus copied attributes for quick reading without a join. Although it is a reference structure, the outer object itself is an embedding to avoid cross-collection joins, while the inner rider_id is the specific reference field.",
+      "scores": {
+        "Embedding": 0.8,
+        "Referencing": 0.15,
+        "ExtendedReference": 0.05,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "trips.scooter_id{}",
+      "evidence": "Holds a single ObjectId matching the _id in the scooters collection.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "scooter_telemetry.vehicle",
+      "evidence": "Embeds an object with {scooter_id, serial_number, model}. It contains the full identifier and copied fields to allow telescope analysis without fetching the full scooter document.",
+      "scores": {
+        "Embedding": 0.8,
+        "Referencing": 0.15,
+        "ExtendedReference": 0.05,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "scooter_telemetry.samples[]",
+      "evidence": "An array of embedding sub-documents. Unlike Referencing (which would only hold ObjectIds), this array holds the complete measurement records (time, battery, speed, location) associated with a time window, defining a Bucket pattern for telemetry.",
+      "scores": {
+        "Embedding": 0.5,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.1,
+        "Array": 0.4,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false
+}

@@ -1,0 +1,369 @@
+{
+  "collections": [
+    "studios",
+    "titles",
+    "reviews",
+    "subscribers",
+    "plans",
+    "playback_telemetry"
+  ],
+  "fields": [
+    {
+      "collection": "studios",
+      "fields": [
+        "_id",
+        "name",
+        "country",
+        "founded_year",
+        "headquarters",
+        "headquarters.street",
+        "headquarters.city",
+        "headquarters.postal_code",
+        "contact_email",
+        "website"
+      ]
+    },
+    {
+      "collection": "titles",
+      "fields": [
+        "_id",
+        "display_name",
+        "kind",
+        "release_year",
+        "season_count",
+        "runtime_minutes",
+        "maturity_rating",
+        "genres[]",
+        "audio_languages[]",
+        "available_from",
+        "studio",
+        "studio.studio_id",
+        "studio.name",
+        "studio.country",
+        "cast[]",
+        "cast[].performer",
+        "cast[].character",
+        "cast[].billing_order",
+        "recent_reviews[]",
+        "recent_reviews[]._id",
+        "recent_reviews[].rated_title",
+        "recent_reviews[].author",
+        "recent_reviews[].rating",
+        "recent_reviews[].headline",
+        "recent_reviews[].body",
+        "recent_reviews[].posted_at",
+        "recent_reviews[].helpful_votes",
+        "recent_reviews[].contains_spoilers"
+      ]
+    },
+    {
+      "collection": "reviews",
+      "fields": [
+        "_id",
+        "rated_title",
+        "author",
+        "rating",
+        "headline",
+        "body",
+        "posted_at",
+        "helpful_votes",
+        "contains_spoilers"
+      ]
+    },
+    {
+      "collection": "subscribers",
+      "fields": [
+        "_id",
+        "email",
+        "account_holder",
+        "signup_date",
+        "status",
+        "billing_address",
+        "billing_address.street",
+        "billing_address.city",
+        "billing_address.postal_code",
+        "billing_address.country",
+        "plan",
+        "plan.plan_id",
+        "plan.name",
+        "plan.monthly_price",
+        "profiles[]",
+        "profiles[].profile_name",
+        "profiles[].is_kids",
+        "profiles[].maturity_limit",
+        "profiles[].preferred_languages[]",
+        "watchlist[]",
+        "marketing_opt_in"
+      ]
+    },
+    {
+      "collection": "plans",
+      "fields": [
+        "_id",
+        "name",
+        "monthly_price",
+        "currency",
+        "max_streams",
+        "max_resolution",
+        "ad_supported",
+        "features[]",
+        "available_since"
+      ]
+    },
+    {
+      "collection": "playback_telemetry",
+      "fields": [
+        "_id",
+        "account",
+        "content",
+        "device_type",
+        "window_start",
+        "window_end",
+        "event_count",
+        "heartbeats[]",
+        "heartbeats[].recorded_at",
+        "heartbeats[].position_sec",
+        "heartbeats[].bitrate_kbps",
+        "heartbeats[].buffer_ms",
+        "cdn_region"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "titles.studio.studio_id",
+      "to_collection": "studios"
+    },
+    {
+      "from_field": "reviews.rated_title",
+      "to_collection": "titles"
+    },
+    {
+      "from_field": "reviews.author",
+      "to_collection": "subscribers"
+    },
+    {
+      "from_field": "subscribers.plan.plan_id",
+      "to_collection": "plans"
+    },
+    {
+      "from_field": "subscribers.watchlist[]",
+      "to_collection": "titles"
+    },
+    {
+      "from_field": "playback_telemetry.account",
+      "to_collection": "subscribers"
+    },
+    {
+      "from_field": "playback_telemetry.content",
+      "to_collection": "titles"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "studios.headquarters",
+      "evidence": "Nested address object with street, city and postal_code stored only inside the studio document",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.01,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
+        "Array": 0.01,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "titles.studio",
+      "evidence": "Object holds studio_id plus copied name and country of the studio, avoiding a lookup",
+      "scores": {
+        "Embedding": 0.03,
+        "Referencing": 0.07,
+        "ExtendedReference": 0.9,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "titles.cast[]",
+      "evidence": "Array of sub-documents with performer, character and billing_order that exist only inside each title",
+      "scores": {
+        "Embedding": 0.96,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.02,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "titles.recent_reviews[]",
+      "evidence": "Bounded list of two or three full review copies of the latest reviews for each title, while the full set lives in the reviews collection",
+      "scores": {
+        "Embedding": 0.08,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.02,
+        "Subset": 0.9,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "titles.genres[]",
+      "evidence": "Bounded list of plain string genre values such as drama and thriller",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.96,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "titles.audio_languages[]",
+      "evidence": "Bounded list of plain language code strings such as en and fr",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.96,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "subscribers.billing_address",
+      "evidence": "Nested address object with street, city, postal_code and country stored only inside the subscriber",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.01,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
+        "Array": 0.01,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "subscribers.profiles[]",
+      "evidence": "Array of profile sub-documents with name, kids flag and maturity limit stored only inside the subscriber",
+      "scores": {
+        "Embedding": 0.96,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.02,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "subscribers.profiles[].preferred_languages[]",
+      "evidence": "Small bounded list of plain language code strings inside each profile",
+      "scores": {
+        "Embedding": 0.05,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.95,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "subscribers.plan",
+      "evidence": "Object holds plan_id plus copied name and monthly_price of the plan, avoiding a lookup",
+      "scores": {
+        "Embedding": 0.1,
+        "Referencing": 0.05,
+        "ExtendedReference": 0.85,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "subscribers.watchlist[]",
+      "evidence": "List of title identifiers such as TT-20590 pointing to documents in the titles collection, with no copied attributes",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.1,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "plans.features[]",
+      "evidence": "Bounded list of plain feature strings such as offline_downloads and hdr10",
+      "scores": {
+        "Embedding": 0.03,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.97,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "playback_telemetry.heartbeats[]",
+      "evidence": "Time-ordered measurements of position, bitrate and buffer grouped in one session document with a time window",
+      "scores": {
+        "Embedding": 0.07,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.03,
+        "Bucket": 0.9
+      }
+    },
+    {
+      "field": "reviews.rated_title",
+      "evidence": "Holds title identifiers such as TT-20481 that match titles._id values, with no copied title attributes",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.93,
+        "ExtendedReference": 0.03,
+        "Subset": 0.0,
+        "Array": 0.02,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "reviews.author",
+      "evidence": "Holds ObjectIds matching subscribers._id values, a single reference to the reviewer",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.97,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "playback_telemetry.account",
+      "evidence": "ObjectId matching a subscribers._id value identifying the viewer, with no copied fields",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.97,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "playback_telemetry.content",
+      "evidence": "String such as TT-20590 matching titles._id, identifying the watched title with no copied fields",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.02,
+        "Subset": 0.0,
+        "Array": 0.01,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false
+}

@@ -1,0 +1,103 @@
+{
+  "collections": [
+    "teams",
+    "hosts",
+    "host_metrics"
+  ],
+  "fields": [
+    {
+      "collection": "teams",
+      "fields": [
+        "_id",
+        "name",
+        "oncall_email",
+        "slack_channel",
+        "timezone",
+        "created_at"
+      ]
+    },
+    {
+      "collection": "hosts",
+      "fields": [
+        "_id",
+        "hostname",
+        "ip_address",
+        "datacenter",
+        "environment",
+        "os",
+        "cpu_cores",
+        "memory_gb",
+        "agent_version",
+        "status",
+        "team_id",
+        "registered_at",
+        "last_seen_at"
+      ]
+    },
+    {
+      "collection": "host_metrics",
+      "fields": [
+        "_id",
+        "host_id",
+        "metric",
+        "unit",
+        "interval_sec",
+        "start",
+        "end",
+        "count",
+        "samples",
+        "samples[].ts",
+        "samples[].value"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "hosts.team_id",
+      "to_collection": "teams"
+    },
+    {
+      "from_field": "host_metrics.host_id",
+      "to_collection": "hosts"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "hosts.team_id",
+      "evidence": "hosts.team_id holds only an ObjectId that points to a document in teams. No attribute of the team (name, timezone, etc.) is copied into the host, so it is a plain reference to a parent collection.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.02,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.03
+      }
+    },
+    {
+      "field": "host_metrics.host_id",
+      "evidence": "host_metrics.host_id holds only an ObjectId pointing to a document in hosts, and no host attributes such as hostname or datacenter are copied. Each metric document references its host, which is a standard one-to-many reference.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.02,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.03
+      }
+    },
+    {
+      "field": "host_metrics.samples",
+      "evidence": "Each host_metrics document groups several time-ordered measurements (samples with ts and value) under one time range given by start and end, with a count of 6 or fewer items and a fixed interval_sec. This is the bucket pattern for time series. The samples are not stored as separate documents, which also fits embedding, so that is a small residual probability.",
+      "scores": {
+        "Embedding": 0.1,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.9
+      }
+    }
+  ],
+  "truncated": false
+}

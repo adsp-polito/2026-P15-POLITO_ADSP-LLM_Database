@@ -1,0 +1,151 @@
+{
+  "collections": [
+    "members",
+    "books",
+    "loans"
+  ],
+  "fields": [
+    {
+      "collection": "members",
+      "fields": [
+        "_id",
+        "card_number",
+        "first_name",
+        "last_name",
+        "email",
+        "phone",
+        "membership_type",
+        "registered_at",
+        "card_expires_on",
+        "notification_channels[]",
+        "account_status"
+      ]
+    },
+    {
+      "collection": "books",
+      "fields": [
+        "_id",
+        "isbn",
+        "book_title",
+        "author",
+        "publisher",
+        "publication_year",
+        "language",
+        "format",
+        "subjects[]",
+        "page_count",
+        "shelf_location",
+        "copies_total",
+        "copies_available",
+        "added_on"
+      ]
+    },
+    {
+      "collection": "loans",
+      "fields": [
+        "_id",
+        "member_id",
+        "book_id",
+        "branch",
+        "checked_out_at",
+        "due_at",
+        "returned_at",
+        "renewal_count",
+        "status",
+        "late_fee"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "loans.member_id",
+      "to_collection": "members"
+    },
+    {
+      "from_field": "loans.book_id",
+      "to_collection": "books"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "members.notification_channels",
+      "evidence": "It is a simple array of strings representing different communication channels.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "books.subjects",
+      "evidence": "It is a simple array of strings used to categorize the book's topics.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "loans.member_id",
+      "evidence": "It stores an ObjectId that refers to a document in the members collection.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "loans.book_id",
+      "evidence": "It stores an ObjectId that refers to a document in the books collection.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false,
+  "meta": {
+    "model": "google/gemma-4-31b-it",
+    "model_returned": "google/gemma-4-31b-it",
+    "provider": "Friendli",
+    "prompt_name": "zero_shot",
+    "prompt_sha256": "6ddcb2173f90",
+    "seed": 2,
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.0,
+    "presence_penalty": 0.0,
+    "repetition_penalty": 1.0,
+    "max_tokens": 8000,
+    "reasoning": {
+      "effort": "none"
+    },
+    "input_tokens": 4078,
+    "output_tokens": 574,
+    "reasoning_tokens": 0,
+    "cost_usd": 0.00080052,
+    "finish": "stop",
+    "latency_s": 3.9,
+    "dataset_version": "unset",
+    "dataset_sha256": "d14c9a5c8147",
+    "evaluator_version": "unset",
+    "evaluator_sha256": "75346a1f60dc",
+    "timestamp_utc": "2026-12-04T10:09:42+00:00",
+    "notebook": "Inference_gemma4_31b.ipynb",
+    "thinking": false
+  }
+}

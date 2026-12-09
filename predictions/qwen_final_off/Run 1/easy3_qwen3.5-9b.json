@@ -1,0 +1,199 @@
+{
+  "collections": [
+    "artworks",
+    "conservators",
+    "restoration_projects"
+  ],
+  "fields": [
+    {
+      "collection": "artworks",
+      "fields": [
+        "_id",
+        "accession_number",
+        "name",
+        "artist",
+        "year_created",
+        "medium",
+        "materials[]",
+        "height_cm",
+        "width_cm",
+        "depth_cm",
+        "gallery",
+        "acquired_on",
+        "on_display"
+      ]
+    },
+    {
+      "collection": "conservators",
+      "fields": [
+        "_id",
+        "full_name",
+        "email",
+        "phone",
+        "studio",
+        "specialties[]",
+        "hired_on",
+        "is_active"
+      ]
+    },
+    {
+      "collection": "restoration_projects",
+      "fields": [
+        "_id",
+        "project_code",
+        "artwork_id",
+        "conservator_id",
+        "status",
+        "start_date",
+        "completion_date",
+        "estimated_hours",
+        "budget_eur",
+        "condition_issues[]"
+      ]
+    },
+    {
+      "collection": "restoration_projects",
+      "fields": [
+        "condition_issues[]",
+        "condition_issues[].location",
+        "condition_issues[].issue_type",
+        "condition_issues[].severity",
+        "condition_issues[].treatment",
+        "condition_issues[].notes"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "restoration_projects.artwork_id",
+      "to_collection": "artworks"
+    },
+    {
+      "from_field": "restoration_projects.conservator_id",
+      "to_collection": "conservators"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "artworks.materials[]",
+      "evidence": "Contains a list of plain strings (e.g., 'linen canvas', 'lead white') representing multi-valued attributes of the artwork.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "conservators.specialties[]",
+      "evidence": "Contains a list of plain strings (e.g., 'easel paintings', 'varnish removal') representing multi-valued attributes of the conservator.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "restoration_projects.artwork_id",
+      "evidence": "Holds a single ObjectId referencing a document in the 'artworks' collection without copying any attributes.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "restoration_projects.conservator_id",
+      "evidence": "Holds a single ObjectId referencing a document in the 'conservators' collection without copying any attributes.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "restoration_projects.condition_issues[]",
+      "evidence": "Contains an array of embedded objects describing specific issues. While it is an array, the items are sub-documents, not plain scalars, so it is primarily an Embedding structure. However, given the context of a project containing multiple distinct issues, it acts as a collection of embedded records.",
+      "scores": {
+        "Embedding": 0.8,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.2,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "restoration_projects.condition_issues[].location",
+      "evidence": "Plain string attribute inside an embedded object.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "restoration_projects.condition_issues[].issue_type",
+      "evidence": "Plain string attribute inside an embedded object.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "restoration_projects.condition_issues[].severity",
+      "evidence": "Plain string attribute inside an embedded object.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "restoration_projects.condition_issues[].treatment",
+      "evidence": "Plain string attribute inside an embedded object.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "restoration_projects.condition_issues[].notes",
+      "evidence": "Plain string attribute inside an embedded object.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false
+}

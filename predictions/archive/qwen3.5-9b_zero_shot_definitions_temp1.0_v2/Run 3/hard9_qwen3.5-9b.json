@@ -1,0 +1,261 @@
+{
+  "collections": [
+    "studios",
+    "titles",
+    "reviews",
+    "subscribers",
+    "plans",
+    "playback_telemetry"
+  ],
+  "fields": [
+    {
+      "collection": "studios",
+      "fields": [
+        "_id",
+        "name",
+        "country",
+        "founded_year",
+        "headquarters.street",
+        "headquarters.city",
+        "headquarters.postal_code",
+        "contact_email",
+        "website"
+      ]
+    },
+    {
+      "collection": "titles",
+      "fields": [
+        "_id",
+        "display_name",
+        "kind",
+        "release_year",
+        "season_count",
+        "runtime_minutes",
+        "maturity_rating",
+        "genres[]",
+        "audio_languages[]",
+        "available_from",
+        "studio.studio_id",
+        "studio.name",
+        "studio.country",
+        "cast[][](performer)",
+        "cast[][](character)",
+        "cast[][](billing_order)",
+        "recent_reviews[]_id",
+        "recent_reviews[]rated_title",
+        "recent_reviews[]author",
+        "recent_reviews[]rating",
+        "recent_reviews[]headline",
+        "recent_reviews[]body",
+        "recent_reviews[]posted_at",
+        "recent_reviews[]helpful_votes",
+        "recent_reviews[]contains_spoilers"
+      ]
+    },
+    {
+      "collection": "reviews",
+      "fields": [
+        "_id",
+        "rated_title",
+        "author",
+        "rating",
+        "headline",
+        "body",
+        "posted_at",
+        "helpful_votes",
+        "contains_spoilers"
+      ]
+    },
+    {
+      "collection": "subscribers",
+      "fields": [
+        "_id",
+        "email",
+        "account_holder",
+        "signup_date",
+        "status",
+        "billing_address.street",
+        "billing_address.city",
+        "billing_address.postal_code",
+        "billing_address.country",
+        "plan.plan_id",
+        "plan.name",
+        "plan.monthly_price",
+        "profiles[](profile_name)",
+        "profiles[](is_kids)",
+        "profiles[](maturity_limit)",
+        "profiles[](preferred_languages[])",
+        "watchlist[]",
+        "marketing_opt_in"
+      ]
+    },
+    {
+      "collection": "plans",
+      "fields": [
+        "_id",
+        "name",
+        "monthly_price",
+        "currency",
+        "max_streams",
+        "max_resolution",
+        "ad_supported",
+        "features[]",
+        "available_since"
+      ]
+    },
+    {
+      "collection": "playback_telemetry",
+      "fields": [
+        "_id",
+        "account",
+        "content",
+        "device_type",
+        "window_start",
+        "window_end",
+        "event_count",
+        "heartbeats[]recorded_at",
+        "heartbeats[]position_sec",
+        "heartbeats[]bitrate_kbps",
+        "heartbeats[]buffer_ms",
+        "cdn_region"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "titles.studio",
+      "to_collection": "studios"
+    },
+    {
+      "from_field": "titles.recent_reviews[].author",
+      "to_collection": "subscribers"
+    },
+    {
+      "from_field": "playback_telemetry.account",
+      "to_collection": "subscribers"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "studios.headquarters",
+      "evidence": "0.83",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.03
+      }
+    },
+    {
+      "field": "titles.genres[]",
+      "evidence": "0.98",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.99,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "titles.audio_languages[]",
+      "evidence": "0.96",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.01,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.98,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "titles.recent_reviews[]",
+      "evidence": "0.75",
+      "scores": {
+        "Embedding": 0.75,
+        "Referencing": 0.15,
+        "ExtendedReference": 0.05,
+        "Subset": 0.03,
+        "Array": 0.01,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "subscribers.billing_address",
+      "evidence": "0.94",
+      "scores": {
+        "Embedding": 0.98,
+        "Referencing": 0.01,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "subscribers.plan",
+      "evidence": "0.88",
+      "scores": {
+        "Embedding": 0.96,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "subscribers.profiles[]",
+      "evidence": "0.72",
+      "scores": {
+        "Embedding": 0.8,
+        "Referencing": 0.05,
+        "ExtendedReference": 0.02,
+        "Subset": 0.02,
+        "Array": 0.08,
+        "Bucket": 0.03
+      }
+    },
+    {
+      "field": "subscribers.watchlist[]",
+      "evidence": "0.99",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.25,
+        "ExtendedReference": 0.0,
+        "Subset": 0.01,
+        "Array": 0.74,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "plans.features[]",
+      "evidence": "0.97",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.99,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "playback_telemetry.heartbeats[]",
+      "evidence": "0.85",
+      "scores": {
+        "Embedding": 0.65,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.02,
+        "Subset": 0.02,
+        "Array": 0.2,
+        "Bucket": 0.09
+      }
+    }
+  ],
+  "truncated": false
+}

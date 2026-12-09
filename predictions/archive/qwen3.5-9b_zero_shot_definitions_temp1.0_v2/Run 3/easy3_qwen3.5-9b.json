@@ -1,0 +1,91 @@
+{
+  "collections": [
+    "artworks",
+    "conservators",
+    "restoration_projects"
+  ],
+  "fields": [
+    {
+      "collection": "artworks",
+      "fields": [
+        "_id",
+        "accession_number",
+        "name",
+        "artist",
+        "year_created",
+        "medium",
+        "materials[]",
+        "height_cm",
+        "width_cm",
+        "depth_cm",
+        "gallery",
+        "acquired_on",
+        "on_display"
+      ]
+    },
+    {
+      "collection": "conservators",
+      "fields": [
+        "_id",
+        "full_name",
+        "email",
+        "phone",
+        "studio",
+        "specialties[]",
+        "hired_on",
+        "is_active"
+      ]
+    },
+    {
+      "collection": "restoration_projects",
+      "fields": [
+        "_id",
+        "project_code",
+        "artwork_id",
+        "conservator_id",
+        "status",
+        "start_date",
+        "completion_date",
+        "estimated_hours",
+        "budget_eur",
+        "condition_issues[]"
+      ]
+    },
+    {
+      "collection": "restoration_projects",
+      "fields": [
+        "condition_issues[]",
+        "location",
+        "issue_type",
+        "severity",
+        "treatment",
+        "notes"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "restoration_projects.artwork_id",
+      "to_collection": "artworks"
+    },
+    {
+      "from_field": "restoration_projects.conservator_id",
+      "to_collection": "conservators"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "restoration_projects.condition_issues[]",
+      "evidence": "This is an array of sub-documents containing detailed information about specific damage areas. The pattern represents a 'Bucket' because it groups multiple time-ordered or sequential measurements/events (the condition issues found during an assessment) under a single parent document. The parent document (restoration project) holds the group, without referencing the individual issue objects in a separate collection.",
+      "scores": {
+        "Embedding": 0.2,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.2,
+        "Array": 0.4,
+        "Bucket": 0.2
+      }
+    }
+  ],
+  "truncated": false
+}

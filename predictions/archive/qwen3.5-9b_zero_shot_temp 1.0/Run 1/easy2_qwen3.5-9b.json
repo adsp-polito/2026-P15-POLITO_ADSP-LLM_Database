@@ -1,0 +1,118 @@
+{
+  "collections": [
+    "boats",
+    "customers",
+    "rentals"
+  ],
+  "fields": [
+    {
+      "collection": "boats",
+      "fields": [
+        "_id",
+        "boats.name",
+        "boats.boat_type",
+        "boats.manufacturer",
+        "boats.model",
+        "boats.year_built",
+        "boats.length_m",
+        "boats.max_passengers",
+        "boats.cabins",
+        "boats.engine_hp",
+        "boats.daily_rate_eur",
+        "boats.license_required",
+        "boats.status",
+        "boats.home_berth.marina_name",
+        "boats.home_berth.pontoon",
+        "boats.home_berth.berth_number",
+        "boats.home_berth.city"
+      ]
+    },
+    {
+      "collection": "customers",
+      "fields": [
+        "_id",
+        "customers.first_name",
+        "customers.last_name",
+        "customers.email",
+        "customers.phone",
+        "customers.nationality",
+        "customers.date_of_birth",
+        "customers.registered_at",
+        "customers.boating_license.license_number",
+        "customers.boating_license.license_type",
+        "customers.boating_license.issuing_country",
+        "customers.boating_license.expiry_date"
+      ]
+    },
+    {
+      "collection": "rentals",
+      "fields": [
+        "_id",
+        "rentals.boat_id",
+        "rentals.customer_id",
+        "rentals.pickup_at",
+        "rentals.return_at",
+        "rentals.status",
+        "rentals.passengers",
+        "rentals.skipper_included",
+        "rentals.skipper_fee_eur",
+        "rentals.total_amount_eur",
+        "rentals.security_deposit_eur",
+        "rentals.notes",
+        "rentals.payment.method",
+        "rentals.payment.amount_paid_eur",
+        "rentals.payment.paid_at",
+        "rentals.payment.card_last4"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "rentals.boat_id",
+      "to_collection": "boats"
+    },
+    {
+      "from_field": "rentals.customer_id",
+      "to_collection": "customers"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "boats.home_berth",
+      "evidence": "home_berth is an embedded object containing location details (marina_name, pontoon, berth_number, city) stored within the same document as the boat. This keeps related data co-located.",
+      "scores": {
+        "Embedding": 0.6,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.4
+      }
+    },
+    {
+      "field": "customers.boating_license",
+      "evidence": "boating_license is an embedded object containing specific license metadata (license_number, type, country, expiry). While it could be a reference, its structure suggests storing the specific license details inline for quick access to validity and type without a join.",
+      "scores": {
+        "Embedding": 0.6,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.4
+      }
+    },
+    {
+      "field": "rentals.payment",
+      "evidence": "payment is an embedded object containing transaction details (method, amount, timestamp, card_last4). This follows the pattern of storing frequently accessed transaction context within the rental record.",
+      "scores": {
+        "Embedding": 0.6,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.4
+      }
+    }
+  ],
+  "truncated": false
+}

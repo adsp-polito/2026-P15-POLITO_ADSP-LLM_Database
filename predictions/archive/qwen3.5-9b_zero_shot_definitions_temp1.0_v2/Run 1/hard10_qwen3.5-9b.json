@@ -1,0 +1,249 @@
+{
+  "collections": [
+    "datacenters",
+    "clusters",
+    "nodes",
+    "engineers",
+    "incidents",
+    "node_metrics"
+  ],
+  "fields": [
+    {
+      "collection": "datacenters",
+      "fields": [
+        "_id",
+        "name",
+        "provider",
+        "region_code",
+        "address.street",
+        "address.city",
+        "address.postal_code",
+        "address.country",
+        "power_capacity_kw",
+        "tier",
+        "certifications[]",
+        "commissioned_at"
+      ]
+    },
+    {
+      "collection": "clusters",
+      "fields": [
+        "_id",
+        "name",
+        "environment",
+        "kubernetes_version",
+        "datacenter.datacenter_id",
+        "datacenter.name",
+        "datacenter.region_code",
+        "api_endpoint",
+        "node_pools[]",
+        "admins[]",
+        "enabled_addons[]",
+        "recent_incidents[]",
+        "created_at"
+      ]
+    },
+    {
+      "collection": "clusters[].recent_incidents[]",
+      "fields": [
+        "_id",
+        "affected_cluster",
+        "severity",
+        "status",
+        "summary",
+        "opened_at",
+        "resolved_at",
+        "assignee",
+        "minutes_to_mitigate"
+      ]
+    },
+    {
+      "collection": "nodes",
+      "fields": [
+        "_id",
+        "hostname",
+        "assigned_cluster",
+        "pool_name",
+        "ip_address",
+        "cpu_cores",
+        "memory_gib",
+        "status",
+        "hardware.vendor",
+        "hardware.model",
+        "hardware.serial_number",
+        "hardware.rack_unit",
+        "roles[]",
+        "taints[]",
+        "last_heartbeat_at"
+      ]
+    },
+    {
+      "collection": "engineers",
+      "fields": [
+        "_id",
+        "full_name",
+        "email",
+        "team",
+        "timezone",
+        "on_call_eligible",
+        "joined_at"
+      ]
+    },
+    {
+      "collection": "incidents",
+      "fields": [
+        "_id",
+        "affected_cluster",
+        "severity",
+        "status",
+        "summary",
+        "opened_at",
+        "resolved_at",
+        "assignee",
+        "minutes_to_mitigate"
+      ]
+    },
+    {
+      "collection": "node_metrics",
+      "fields": [
+        "_id",
+        "host",
+        "window_start",
+        "window_end",
+        "sample_count",
+        "samples[]"
+      ]
+    },
+    {
+      "collection": "node_metrics[].samples[]",
+      "fields": [
+        "sampled_at",
+        "cpu_pct",
+        "mem_pct",
+        "load_1m",
+        "disk_iops"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "datacenters.datacenter_id",
+      "to_collection": "datacenters"
+    },
+    {
+      "from_field": "modules.recent_incidents[].affected_collection",
+      "to_collection": "roles"
+    },
+    {
+      "from_field": "roles.assigned_modules[].role_livary",
+      "to_collection": "status_code"
+    },
+    {
+      "from_field": "status_code.assigned_instance_table",
+      "to_collection": "user_role"
+    },
+    {
+      "from_field": "user_role.membership_details[].user_id",
+      "to_collection": "user_id"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "datacenters.address",
+      "evidence": "The 'address' object contains nested fields (street, city, postal_code, country) that are standard address components. Since these are stored directly within the doc instead of in a separate address_id or separate address doc, it is an example of embedding.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.05,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.datacenter",
+      "evidence": "This field holds a nested object that contains the datacenter identifier (datacenter_id) along with some other fields from the datacenter document (name, region_code). This matches the ExtendedReference pattern.",
+      "scores": {
+        "Embedding": 0.1,
+        "Referencing": 0.4,
+        "ExtendedReference": 0.5,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.node_pools",
+      "evidence": "The node_pools field is an array of objects, each representing a pool with details like pool_name, instance_type, min_nodes, max_nodes, and zones, etc., directly embedded within the cluster document rather than referencing a separate pool collection.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.1,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.ads",
+      "evidence": "This field is an array of ObjectIDs holding identifiers from the engineers collection. Since it only contains IDs and references engineers to a cluster, this is a referencing pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.05,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "nodes.hardware",
+      "evidence": "This field is an object containing specific details about the hardware (vendor, model, serial_number, rack_unit) stored directly within the node document. Since this is stored embedded rather than in a separate hardware doc, it fits the Embedding pattern.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "nodes.roles",
+      "evidence": "The roles field is an array of strings like ['worker', 'ingress'] that represents a multi-valued attribute of the node. It doesn't store sub-documents or IDs to another collection, so it's an example of an array pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.95,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "node_metrics.host",
+      "evidence": "The 'host' field refers to the ID of a node from the nodes collection. Since it holds only an identifier to another document, it is a referencing pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "node_metrics.samples",
+      "evidence": "The samples field is an array of objects containing time-stamped metrics (cpu_pct, mem_pct, load_1m, disk_iops) stored directly inside the node_metrics document rather than in a separate sampling doc. This matches the Embedding pattern.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.1,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false
+}

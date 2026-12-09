@@ -1,0 +1,109 @@
+{
+  "collections": [
+    "artworks",
+    "conservators",
+    "restoration_projects"
+  ],
+  "fields": [
+    {
+      "collection": "artworks",
+      "fields": [
+        "artworks._id",
+        "artworks.accession_number",
+        "artworks.name",
+        "artworks.artist",
+        "artworks.year_created",
+        "artworks.medium",
+        "artworks.materials[]",
+        "artworks.height_cm",
+        "artworks.width_cm",
+        "artworks.depth_cm",
+        "artworks.gallery",
+        "artworks.acquired_on",
+        "artworks.on_display"
+      ]
+    },
+    {
+      "collection": "conservators",
+      "fields": [
+        "conservators._id",
+        "conservators.full_name",
+        "conservators.email",
+        "conservators.phone",
+        "conservators.studio",
+        "conservators.specialties[]",
+        "conservators.hired_on",
+        "conservators.is_active"
+      ]
+    },
+    {
+      "collection": "restoration_projects",
+      "fields": [
+        "restoration_projects._id",
+        "restoration_projects.project_code",
+        "restoration_projects.artwork_id",
+        "restoration_projects.conservator_id",
+        "restoration_projects.status",
+        "restoration_projects.start_date",
+        "restoration_projects.completion_date",
+        "restoration_projects.estimated_hours",
+        "restoration_projects.budget_eur",
+        "restoration_projects.condition_issues[]",
+        "restoration_projects.condition_issues[].location",
+        "restoration_projects.condition_issues[].issue_type",
+        "restoration_projects.condition_issues[].severity",
+        "restoration_projects.condition_issues[].treatment",
+        "restoration_projects.condition_issues[].notes"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "restoration_projects.artwork_id",
+      "to_collection": "artworks"
+    },
+    {
+      "from_field": "restoration_projects.conservator_id",
+      "to_collection": "conservators"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "artworks.materials[]",
+      "evidence": "0.00",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "conservators.specialties[]",
+      "evidence": "0.00",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "restoration_projects.condition_issues[]",
+      "evidence": "0.00",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false
+}
