@@ -1,0 +1,244 @@
+{
+  "collections": [
+    "patients",
+    "exams",
+    "scanners",
+    "radiologists",
+    "reports"
+  ],
+  "fields": [
+    {
+      "collection": "patients",
+      "fields": [
+        "_id",
+        "mrn",
+        "first_name",
+        "last_name",
+        "birth_date",
+        "sex",
+        "phone",
+        "email",
+        "address",
+        "address.line1",
+        "address.line2",
+        "address.city",
+        "address.state",
+        "address.postal_code",
+        "recent_exams",
+        "registered_at"
+      ]
+    },
+    {
+      "collection": "exams",
+      "fields": [
+        "_id",
+        "accession_number",
+        "patient_id",
+        "scanner_id",
+        "protocoled_by",
+        "modality",
+        "procedure_code",
+        "procedure_name",
+        "body_part",
+        "laterality",
+        "priority",
+        "status",
+        "performed_at",
+        "contrast_used",
+        "radiation_dose_mgy"
+      ]
+    },
+    {
+      "collection": "scanners",
+      "fields": [
+        "_id",
+        "station_aet",
+        "modality",
+        "manufacturer",
+        "model",
+        "serial_number",
+        "installed_on",
+        "slice_count",
+        "field_strength_t",
+        "last_service_date",
+        "location",
+        "location.site_name",
+        "location.building",
+        "location.floor",
+        "location.room",
+        "active"
+      ]
+    },
+    {
+      "collection": "radiologists",
+      "fields": [
+        "_id",
+        "npi",
+        "first_name",
+        "last_name",
+        "credentials",
+        "subspecialty",
+        "email",
+        "phone",
+        "hire_date",
+        "active"
+      ]
+    },
+    {
+      "collection": "reports",
+      "fields": [
+        "_id",
+        "exam_ids",
+        "signed_by",
+        "report_status",
+        "signed_at",
+        "amended_at",
+        "turnaround_minutes",
+        "impression",
+        "critical_result",
+        "findings",
+        "findings.anatomic_site",
+        "findings.observation",
+        "findings.laterality",
+        "findings.size_mm"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "patients.recent_exams[].patient_id",
+      "to_collection": "patients"
+    },
+    {
+      "from_field": "exams.patient_id",
+      "to_collection": "patients"
+    },
+    {
+      "from_field": "exams.scanner_id",
+      "to_collection": "scanners"
+    },
+    {
+      "from_field": "exams.protocoled_by",
+      "to_collection": "radiologists"
+    },
+    {
+      "from_field": "reports.exam_ids",
+      "to_collection": "exams"
+    },
+    {
+      "from_field": "reports.signed_by",
+      "to_collection": "radiologists"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "patients.recent_exams",
+      "evidence": "Array of complex objects containing exam details, including embedded `_id`s that point to the `exams` collection.",
+      "scores": {
+        "Embedding": 0.6,
+        "Referencing": 0.3,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.1,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "patients.address",
+      "evidence": "Nested object containing detailed location fields (line1, city, state, etc.) grouped logically under one parent object rather than flattened or referenced.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.1
+      }
+    },
+    {
+      "field": "exams.patient_id",
+      "evidence": "Field stores an ObjectId reference to a document in the `patients` collection, linking the exam record to a specific patient.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "exams.scanner_id",
+      "evidence": "Field stores an ObjectId reference to a document in the `scanners` collection, linking the exam record to a specific scanner.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "exams.protocoled_by",
+      "evidence": "Field stores an ObjectId reference to a document in the `radiologists` collection, indicating who ordered the exam.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "reports.exam_ids",
+      "evidence": "Array of ObjectIds referencing multiple documents in the `exams` collection, allowing a single report to cover multiple exams.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.8,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.2,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "reports.signed_by",
+      "evidence": "Field stores an ObjectId reference to a document in the `radiologists` collection, identifying the author of the report.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "scanners.location",
+      "evidence": "Nested object containing detailed location data (site_name, building, floor, room), keeping related spatial data together.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.1
+      }
+    },
+    {
+      "field": "findings",
+      "evidence": "This refers to the `findings` array inside the `reports` collection. It is an array of objects containing structured clinical observations.",
+      "scores": {
+        "Embedding": 0.2,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.8,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false
+}

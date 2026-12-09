@@ -1,0 +1,142 @@
+{
+  "collections": [
+    "boats",
+    "customers",
+    "rentals"
+  ],
+  "fields": [
+    {
+      "collection": "boats",
+      "fields": [
+        "_id",
+        "boats.name",
+        "boats.boat_type",
+        "boats.manufacturer",
+        "boats.model",
+        "boats.year_built",
+        "boats.length_m",
+        "boats.max_passengers",
+        "boats.cabins",
+        "boats.engine_hp",
+        "boats.daily_rate_eur",
+        "boats.license_required",
+        "boats.status",
+        "boats.home_berth.marina_name",
+        "boats.home_berth.pontoon",
+        "boats.home_berth.berth_number",
+        "boats.home_berth.city"
+      ]
+    },
+    {
+      "collection": "customers",
+      "fields": [
+        "_id",
+        "customers.first_name",
+        "customers.last_name",
+        "customers.email",
+        "customers.phone",
+        "customers.nationality",
+        "customers.date_of_birth",
+        "customers.registered_at",
+        "customers.boating_license.license_number",
+        "customers.boating_license.license_type",
+        "customers.boating_license.issuing_country",
+        "customers.boating_license.expiry_date"
+      ]
+    },
+    {
+      "collection": "rentals",
+      "fields": [
+        "_id",
+        "rentals.boat_id",
+        "rentals.customer_id",
+        "rentals.pickup_at",
+        "rentals.return_at",
+        "rentals.status",
+        "rentals.passengers",
+        "rentals.skipper_included",
+        "rentals.skipper_fee_eur",
+        "rentals.total_amount_eur",
+        "rentals.security_deposit_eur",
+        "rentals.notes",
+        "rentals.payment.method",
+        "rentals.payment.amount_paid_eur",
+        "rentals.payment.paid_at",
+        "rentals.payment.card_last4"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "rentals.boat_id",
+      "to_collection": "boats"
+    },
+    {
+      "from_field": "rentals.customer_id",
+      "to_collection": "customers"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "boats.home_berth",
+      "evidence": "Contains nested objects with berth details (marina_name, pontoon, berth_number, city). These details do not exist in a separate collection and are unique to each boat's location.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.02,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "customers.boating_license",
+      "evidence": "Contains a nested object with license attributes (license_number, license_type, issuing_country, expiry_date). This data is stored directly within the customer document rather than referencing a separate license collection.",
+      "scores": {
+        "Embedding": 0.98,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "rentals.payment",
+      "evidence": "Stores transaction details (method, amount_paid, paid_at, card_last4) as a nested object inside the rental document. This avoids creating a separate transaction collection for each payment.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.03,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "rentals.boat_id",
+      "evidence": "Stores an ObjectId reference to a document in the 'boats' collection.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.98,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "rentals.customer_id",
+      "evidence": "Stores an ObjectId reference to a document in the 'customers' collection.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.98,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.02
+      }
+    }
+  ],
+  "truncated": false
+}

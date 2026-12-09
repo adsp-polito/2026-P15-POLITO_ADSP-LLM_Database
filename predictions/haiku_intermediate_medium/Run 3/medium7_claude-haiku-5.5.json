@@ -1,0 +1,220 @@
+{
+  "collections": [
+    "riders",
+    "service_zones",
+    "scooters",
+    "trips",
+    "scooter_telemetry"
+  ],
+  "fields": [
+    {
+      "collection": "riders",
+      "fields": [
+        "_id",
+        "email",
+        "full_name",
+        "phone",
+        "country",
+        "date_of_birth",
+        "signup_at",
+        "account_status",
+        "license_verified",
+        "rider_tier",
+        "wallet_balance_eur",
+        "notification_zones",
+        "notification_zones[]"
+      ]
+    },
+    {
+      "collection": "service_zones",
+      "fields": [
+        "_id",
+        "name",
+        "city",
+        "country",
+        "max_speed_kmh",
+        "parking_mode",
+        "area_km2",
+        "launched_at",
+        "active",
+        "surge_multiplier"
+      ]
+    },
+    {
+      "collection": "scooters",
+      "fields": [
+        "_id",
+        "serial_number",
+        "model",
+        "firmware_version",
+        "status",
+        "battery_pct",
+        "last_lat",
+        "last_lng",
+        "odometer_km",
+        "commissioned_at",
+        "last_serviced_at",
+        "home_zone",
+        "accessories",
+        "accessories[]"
+      ]
+    },
+    {
+      "collection": "trips",
+      "fields": [
+        "_id",
+        "rider",
+        "rider.rider_id",
+        "rider.full_name",
+        "rider.email",
+        "scooter_id",
+        "started_at",
+        "ended_at",
+        "start_lat",
+        "start_lng",
+        "end_lat",
+        "end_lng",
+        "distance_km",
+        "duration_min",
+        "unlock_fee_eur",
+        "per_minute_rate_eur",
+        "promo_code",
+        "discount_eur",
+        "fare_eur",
+        "payment_method",
+        "payment_status",
+        "rating"
+      ]
+    },
+    {
+      "collection": "scooter_telemetry",
+      "fields": [
+        "_id",
+        "vehicle",
+        "vehicle.scooter_id",
+        "vehicle.serial_number",
+        "vehicle.model",
+        "window_start",
+        "window_end",
+        "sample_count",
+        "samples",
+        "samples[]",
+        "samples[].recorded_at",
+        "samples[].battery_pct",
+        "samples[].speed_kmh",
+        "samples[].lat",
+        "samples[].lng",
+        "network"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "riders.notification_zones[]",
+      "to_collection": "service_zones"
+    },
+    {
+      "from_field": "scooters.home_zone",
+      "to_collection": "service_zones"
+    },
+    {
+      "from_field": "trips.rider.rider_id",
+      "to_collection": "riders"
+    },
+    {
+      "from_field": "trips.scooter_id",
+      "to_collection": "scooters"
+    },
+    {
+      "from_field": "scooter_telemetry.vehicle.scooter_id",
+      "to_collection": "scooters"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "riders.notification_zones[]",
+      "evidence": "Array of ObjectIds pointing to documents in service_zones, with no attributes of those zones copied. This is a list of identifiers, so it follows Referencing.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "scooters.home_zone",
+      "evidence": "Holds a single ObjectId that points to a service_zones document, and only the identifier is stored, with no copied zone fields. This follows Referencing.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "scooters.accessories[]",
+      "evidence": "Bounded list of plain string values from a fixed enum (phone_holder, basket, bell and so on) describing ordinary attributes of the scooter. This is a multi-valued attribute, so it follows Array.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "trips.rider",
+      "evidence": "Object holding rider_id together with copied full_name and email from the riders collection. This is a piece of the parent document copied to avoid a lookup, so it follows ExtendedReference.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 1.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "trips.scooter_id",
+      "evidence": "Holds a single ObjectId pointing to a scooters document, with no copied attributes of that scooter. This follows Referencing.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "scooter_telemetry.vehicle",
+      "evidence": "Object holding scooter_id together with copied serial_number and model from the scooters collection, so the parent keeps a piece of the referenced document. This follows ExtendedReference.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 1.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "scooter_telemetry.samples[]",
+      "evidence": "Each telemetry document covers a time window (window_start to window_end) with a sample_count of a few readings, each with a recorded_at timestamp, battery, speed and position. This groups time-ordered measurements in a bounded time range, so it follows Bucket.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 1.0
+      }
+    }
+  ],
+  "truncated": false
+}

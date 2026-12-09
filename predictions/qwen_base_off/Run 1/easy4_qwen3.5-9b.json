@@ -1,0 +1,101 @@
+{
+  "collections": [
+    "teams",
+    "hosts",
+    "host_metrics"
+  ],
+  "fields": [
+    {
+      "collection": "teams",
+      "fields": [
+        "_id",
+        "name",
+        "oncall_email",
+        "slack_channel",
+        "timezone",
+        "created_at"
+      ]
+    },
+    {
+      "collection": "hosts",
+      "fields": [
+        "_id",
+        "hostname",
+        "ip_address",
+        "datacenter",
+        "environment",
+        "os",
+        "cpu_cores",
+        "memory_gb",
+        "agent_version",
+        "status",
+        "team_id",
+        "registered_at",
+        "last_seen_at"
+      ]
+    },
+    {
+      "collection": "host_metrics",
+      "fields": [
+        "_id",
+        "host_id",
+        "metric",
+        "unit",
+        "interval_sec",
+        "start",
+        "end",
+        "count",
+        "samples[]"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "hosts.team_id",
+      "to_collection": "teams"
+    },
+    {
+      "from_field": "host_metrics.host_id",
+      "to_collection": "hosts"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "hosts.team_id",
+      "evidence": "The field type is ObjectId and matches the _id type in the 'teams' collection. The sample data shows specific team IDs (e.g., '65f1c0a2b7e94d1a3c8e2a13') linking hosts to teams.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "host_metrics.host_id",
+      "evidence": "The field type is ObjectId and matches the _id type in the 'hosts' collection. The sample data links metric records to specific host IDs.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "host_metrics.samples[]",
+      "evidence": "This is an array of objects containing timestamp and value pairs. It represents a collection of related data points belonging to a single metric record, which is the definition of embedding.",
+      "scores": {
+        "Embedding": 1.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false
+}

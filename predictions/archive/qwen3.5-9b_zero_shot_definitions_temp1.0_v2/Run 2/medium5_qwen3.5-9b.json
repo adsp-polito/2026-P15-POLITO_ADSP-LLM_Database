@@ -1,0 +1,176 @@
+{
+  "collections": [
+    "journalists",
+    "sections",
+    "articles",
+    "comments",
+    "readers"
+  ],
+  "fields": [
+    {
+      "collection": "journalists",
+      "fields": [
+        "_id",
+        "full_name",
+        "email",
+        "desk",
+        "hired_at",
+        "contact.phone",
+        "contact.x_handle",
+        "contact.office",
+        "beats[]"
+      ]
+    },
+    {
+      "collection": "sections",
+      "fields": [
+        "_id",
+        "name",
+        "slug",
+        "editor",
+        "display_order",
+        "is_paywalled",
+        "sponsor_label"
+      ]
+    },
+    {
+      "collection": "articles",
+      "fields": [
+        "_id",
+        "headline",
+        "slug",
+        "section",
+        "contributors[]",
+        "status",
+        "published_at",
+        "updated_at",
+        "word_count",
+        "is_premium",
+        "keywords[]",
+        "media[]",
+        "recent_comments[]"
+      ]
+    },
+    {
+      "collection": "comments",
+      "fields": [
+        "_id",
+        "article",
+        "commenter",
+        "body",
+        "posted_at",
+        "upvotes",
+        "flagged"
+      ]
+    },
+    {
+      "collection": "readers",
+      "fields": [
+        "_id",
+        "username",
+        "email",
+        "subscription_tier",
+        "registered_at",
+        "followed_sections[]",
+        "newsletter_topics[]"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "sections.editor",
+      "to_collection": "journalists"
+    },
+    {
+      "from_field": "articles.section",
+      "to_collection": "sections"
+    },
+    {
+      "from_field": "articles.contributors[]",
+      "to_collection": "journalists"
+    },
+    {
+      "from_field": "articles.recent_comments[]._id",
+      "to_collection": "comments"
+    },
+    {
+      "from_field": "articles.recent_comments[].article",
+      "to_collection": "articles"
+    },
+    {
+      "from_field": "articles.recent_comments[].commenter",
+      "to_collection": "readers"
+    },
+    {
+      "from_field": "comments.article",
+      "to_collection": "articles"
+    },
+    {
+      "from_field": "comments.commenter",
+      "to_collection": "readers"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "articles.recent_comments[]",
+      "evidence": "The array contains sub-documents with their own _id, body, posted_at, etc. These are full copies of documents that exist separately in the 'comments' collection.",
+      "scores": {
+        "Embedding": 0.15,
+        "Referencing": 0.35,
+        "ExtendedReference": 0.5,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "journalists.beats[]",
+      "evidence": "It stores a list of plain string values (topics like 'politics', 'Serie A') rather than sub-documents or references to other collections.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "articles.media[]",
+      "evidence": "This is an array of embedded objects. Each object represents a single media item (image, video, etc.) associated with the article. These objects are not stored in a separate collection.",
+      "scores": {
+        "Embedding": 1.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "journalists.contact",
+      "evidence": "This is an embedded object containing related contact details stored directly within the journalist document.",
+      "scores": {
+        "Embedding": 1.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "readers.newsletter_topics[]",
+      "evidence": "Stores bounded list of plain strings representing subscription interests, classified here as an Array pattern of multi-valued attributes.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false
+}

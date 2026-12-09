@@ -1,0 +1,226 @@
+{
+  "collections": [
+    "stores",
+    "products",
+    "customers",
+    "inventory",
+    "repair_tickets"
+  ],
+  "fields": [
+    {
+      "collection": "stores",
+      "fields": [
+        "stores._id",
+        "stores.store_code",
+        "stores.name",
+        "stores.address.street",
+        "stores.address.city",
+        "stores.address.province",
+        "stores.address.postal_code",
+        "stores.address.country",
+        "stores.phone",
+        "stores.email",
+        "stores.opening_hours[]",
+        "stores.opening_hours[].days",
+        "stores.opening_hours[].opens",
+        "stores.opening_hours[].closes",
+        "stores.floor_area_sqm",
+        "stores.opened_on",
+        "stores.has_click_and_collect",
+        "stores.status"
+      ]
+    },
+    {
+      "collection": "products",
+      "fields": [
+        "products._id",
+        "products.sku",
+        "products.name",
+        "products.brand",
+        "products.category",
+        "products.model_number",
+        "products.list_price",
+        "products.currency",
+        "products.energy_class",
+        "products.warranty_months",
+        "products.dimensions.width_cm",
+        "products.dimensions.height_cm",
+        "products.dimensions.depth_cm",
+        "products.dimensions.weight_kg",
+        "products.launched_on",
+        "products.is_active"
+      ]
+    },
+    {
+      "collection": "customers",
+      "fields": [
+        "customers._id",
+        "customers.loyalty_number",
+        "customers.first_name",
+        "customers.last_name",
+        "customers.email",
+        "customers.home_store",
+        "customers.wishlist[]",
+        "customers.addresses[]",
+        "customers.addresses[].label",
+        "customers.addresses[].street",
+        "customers.addresses[].city",
+        "customers.addresses[].province",
+        "customers.addresses[].postal_code",
+        "customers.addresses[].floor",
+        "customers.addresses[].has_elevator",
+        "customers.loyalty_tier",
+        "customers.marketing_opt_in",
+        "customers.registered_at"
+      ]
+    },
+    {
+      "collection": "inventory",
+      "fields": [
+        "inventory._id",
+        "inventory.location",
+        "inventory.product.product_id",
+        "inventory.product.sku",
+        "inventory.product.name",
+        "inventory.product.brand",
+        "inventory.on_hand",
+        "inventory.reserved",
+        "inventory.reorder_point",
+        "inventory.aisle",
+        "inventory.last_counted_at"
+      ]
+    },
+    {
+      "collection": "repair_tickets",
+      "fields": [
+        "repair_tickets._id",
+        "repair_tickets.ticket_number",
+        "repair_tickets.opened_at",
+        "repair_tickets.closed_at",
+        "repair_tickets.status",
+        "repair_tickets.intake_store",
+        "repair_tickets.appliance",
+        "repair_tickets.customer.customer_id",
+        "repair_tickets.customer.first_name",
+        "repair_tickets.customer.last_name",
+        "repair_tickets.customer.phone",
+        "repair_tickets.serial_number",
+        "repair_tickets.purchase_date",
+        "repair_tickets.under_warranty",
+        "repair_tickets.reported_fault",
+        "repair_tickets.parts_used[]",
+        "repair_tickets.parts_used[].part_number",
+        "repair_tickets.parts_used[].part_name",
+        "repair_tickets.parts_used[].quantity",
+        "repair_tickets.parts_used[].unit_cost",
+        "repair_tickets.labor_cost",
+        "repair_tickets.total_charged"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "customers.home_store",
+      "to_collection": "stores"
+    },
+    {
+      "from_field": "customers.wishlist[]",
+      "to_collection": "products"
+    },
+    {
+      "from_field": "inventory.location",
+      "to_collection": "stores"
+    },
+    {
+      "from_field": "inventory.product.product_id",
+      "to_collection": "products"
+    },
+    {
+      "from_field": "repair_tickets.intake_store",
+      "to_collection": "stores"
+    },
+    {
+      "from_field": "repair_tickets.appliance",
+      "to_collection": "products"
+    },
+    {
+      "from_field": "repair_tickets.customer.customer_id",
+      "to_collection": "customers"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "stores.opening_hours[]",
+      "evidence": "Stores contain a list of objects with days, opens, and closes. This is a bounded list of related attributes (schedule) stored directly inside the parent document.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "products.dimensions",
+      "evidence": "Dimensions (width, height, depth, weight) are physical attributes of the product stored as a nested object. They exist only within the product document.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "customers.addresses[]",
+      "evidence": "Customers hold a list of address objects. This is a bounded list of related data (addresses) stored directly inside the customer document.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "inventory.product",
+      "evidence": "The inventory document holds a reference to a product (via product_id) but also copies several fields (sku, name, brand) to avoid a lookup. This is a classic ExtendedReference pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.95,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "repair_tickets.customer",
+      "evidence": "The repair ticket holds a reference to a customer (via customer_id) but also copies first_name, last_name, and phone. This is an ExtendedReference pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.95,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "repair_tickets.parts_used[]",
+      "evidence": "A list of objects representing parts used in a repair. Each object contains part_number, part_name, quantity, and unit_cost. This is a bounded list of related attributes stored inside the ticket.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false
+}

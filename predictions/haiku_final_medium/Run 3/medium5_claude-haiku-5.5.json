@@ -1,0 +1,271 @@
+{
+  "collections": [
+    "journalists",
+    "sections",
+    "articles",
+    "comments",
+    "readers"
+  ],
+  "fields": [
+    {
+      "collection": "journalists",
+      "fields": [
+        "_id",
+        "full_name",
+        "email",
+        "desk",
+        "hired_at",
+        "contact",
+        "contact.phone",
+        "contact.x_handle",
+        "contact.office",
+        "beats",
+        "beats[]"
+      ]
+    },
+    {
+      "collection": "sections",
+      "fields": [
+        "_id",
+        "name",
+        "slug",
+        "editor",
+        "display_order",
+        "is_paywalled",
+        "sponsor_label"
+      ]
+    },
+    {
+      "collection": "articles",
+      "fields": [
+        "_id",
+        "headline",
+        "slug",
+        "section",
+        "contributors",
+        "contributors[]",
+        "status",
+        "published_at",
+        "updated_at",
+        "word_count",
+        "is_premium",
+        "keywords",
+        "keywords[]",
+        "media",
+        "media[]",
+        "media[].kind",
+        "media[].url",
+        "media[].caption",
+        "media[].credit",
+        "recent_comments",
+        "recent_comments[]",
+        "recent_comments[]._id",
+        "recent_comments[].article",
+        "recent_comments[].commenter",
+        "recent_comments[].body",
+        "recent_comments[].posted_at",
+        "recent_comments[].upvotes",
+        "recent_comments[].flagged"
+      ]
+    },
+    {
+      "collection": "comments",
+      "fields": [
+        "_id",
+        "article",
+        "commenter",
+        "body",
+        "posted_at",
+        "upvotes",
+        "flagged"
+      ]
+    },
+    {
+      "collection": "readers",
+      "fields": [
+        "_id",
+        "username",
+        "email",
+        "subscription_tier",
+        "registered_at",
+        "followed_sections",
+        "followed_sections[]",
+        "newsletter_topics",
+        "newsletter_topics[]"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "sections.editor",
+      "to_collection": "journalists"
+    },
+    {
+      "from_field": "articles.section",
+      "to_collection": "sections"
+    },
+    {
+      "from_field": "articles.contributors[]",
+      "to_collection": "journalists"
+    },
+    {
+      "from_field": "comments.article",
+      "to_collection": "articles"
+    },
+    {
+      "from_field": "comments.commenter",
+      "to_collection": "readers"
+    },
+    {
+      "from_field": "readers.followed_sections[]",
+      "to_collection": "sections"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "journalists.contact",
+      "evidence": "Contact is a single nested object with phone, handle and office stored only inside the journalist document.",
+      "scores": {
+        "Embedding": 0.97,
+        "Referencing": 0.01,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "journalists.beats[]",
+      "evidence": "Beats is a bounded list of plain string topics such as parliament or banking, a multi-valued attribute.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.98,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "sections.editor",
+      "evidence": "Editor holds a single ObjectId that matches a journalist _id, with no copied journalist attributes.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.97,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.01,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "articles.section",
+      "evidence": "Section holds a single ObjectId matching a sections _id, with no copied section fields.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.97,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.01,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "articles.contributors[]",
+      "evidence": "Contributors is a list of ObjectIds that match journalist _id values, with no copied fields.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.97,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.01,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "articles.keywords[]",
+      "evidence": "Keywords is a bounded list of plain strings such as budget or tax, ordinary attribute values.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.98,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "articles.media[]",
+      "evidence": "Media is an array of objects (kind, url, caption, credit) that exists only inside each article and is not stored as separate documents.",
+      "scores": {
+        "Embedding": 0.98,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.02,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "articles.recent_comments[]",
+      "evidence": "Recent_comments holds a bounded set of latest comments as full copies (with _id, article, commenter, body), while the full set lives in the comments collection.",
+      "scores": {
+        "Embedding": 0.03,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.0,
+        "Subset": 0.95,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "comments.article",
+      "evidence": "Article holds a single ObjectId matching an articles _id, with no copied article attributes.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.97,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.01,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "comments.commenter",
+      "evidence": "Commenter holds a single ObjectId matching a readers _id, with no copied reader attributes.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.97,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.01,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "readers.followed_sections[]",
+      "evidence": "Followed_sections is a list of ObjectIds matching sections _id values, with no copied section fields.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.97,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.01,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "readers.newsletter_topics[]",
+      "evidence": "Newsletter_topics is a bounded list of plain strings such as football or climate, ordinary attribute values.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.98,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false
+}

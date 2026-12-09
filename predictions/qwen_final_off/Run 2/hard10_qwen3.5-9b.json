@@ -1,0 +1,347 @@
+{
+  "collections": [
+    "datacenters",
+    "clusters",
+    "nodes",
+    "engineers",
+    "incidents",
+    "node_metrics"
+  ],
+  "fields": [
+    {
+      "collection": "datacenters",
+      "fields": [
+        "datacenters._id",
+        "datacenters.name",
+        "datacenters.provider",
+        "datacenters.region_code",
+        "datacenters.address.street",
+        "datacenters.address.city",
+        "datacenters.address.postal_code",
+        "datacenters.address.country",
+        "datacenters.power_capacity_kw",
+        "datacenters.tier",
+        "datacenters.certifications[]",
+        "datacenters.commissioned_at"
+      ]
+    },
+    {
+      "collection": "clusters",
+      "fields": [
+        "clusters._id",
+        "clusters.name",
+        "clusters.environment",
+        "clusters.kubernetes_version",
+        "clusters.datacenter.datacenter_id",
+        "clusters.datacenter.name",
+        "clusters.datacenter.region_code",
+        "clusters.api_endpoint",
+        "clusters.node_pools[].pool_name",
+        "clusters.node_pools[].instance_type",
+        "clusters.node_pools[].min_nodes",
+        "clusters.node_pools[].max_nodes",
+        "clusters.node_pools[].zones[]",
+        "clusters.admins[]",
+        "clusters.enabled_addons[]",
+        "clusters.recent_incidents[]._id",
+        "clusters.recent_incidents[].affected_cluster",
+        "clusters.recent_incidents[].severity",
+        "clusters.recent_incidents[].status",
+        "clusters.recent_incidents[].summary",
+        "clusters.recent_incidents[].opened_at",
+        "clusters.recent_incidents[].assignee",
+        "clusters.recent_incidents[].resolved_at",
+        "clusters.recent_incidents[].minutes_to_mitigate",
+        "clusters.created_at"
+      ]
+    },
+    {
+      "collection": "nodes",
+      "fields": [
+        "nodes._id",
+        "nodes.hostname",
+        "nodes.assigned_cluster",
+        "nodes.pool_name",
+        "nodes.ip_address",
+        "nodes.os_image",
+        "nodes.kernel_version",
+        "nodes.cpu_cores",
+        "nodes.memory_gib",
+        "nodes.status",
+        "nodes.hardware.vendor",
+        "nodes.hardware.model",
+        "nodes.hardware.serial_number",
+        "nodes.hardware.rack_unit",
+        "nodes.roles[]",
+        "nodes.taints[]",
+        "nodes.last_heartbeat_at"
+      ]
+    },
+    {
+      "collection": "engineers",
+      "fields": [
+        "engineers._id",
+        "engineers.full_name",
+        "engineers.email",
+        "engineers.team",
+        "engineers.timezone",
+        "engineers.on_call_eligible",
+        "engineers.joined_at"
+      ]
+    },
+    {
+      "collection": "incidents",
+      "fields": [
+        "incidents._id",
+        "incidents.affected_cluster",
+        "incidents.severity",
+        "incidents.status",
+        "incidents.summary",
+        "incidents.opened_at",
+        "incidents.assignee",
+        "incidents.resolved_at",
+        "incidents.minutes_to_mitigate"
+      ]
+    },
+    {
+      "collection": "node_metrics",
+      "fields": [
+        "node_metrics._id",
+        "node_metrics.host",
+        "node_metrics.window_start",
+        "node_metrics.window_end",
+        "node_metrics.sample_count",
+        "node_metrics.samples[].sampled_at",
+        "node_metrics.samples[].cpu_pct",
+        "node_metrics.samples[].mem_pct",
+        "node_metrics.samples[].load_1m",
+        "node_metrics.samples[].disk_iops"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "clusters.datacenter.datacenter_id",
+      "to_collection": "datacenters"
+    },
+    {
+      "from_field": "clusters.admins[]",
+      "to_collection": "engineers"
+    },
+    {
+      "from_field": "clusters.recent_incidents[]._id",
+      "to_collection": "incidents"
+    },
+    {
+      "from_field": "clusters.recent_incidents[].assignee",
+      "to_collection": "engineers"
+    },
+    {
+      "from_field": "nodes.assigned_cluster",
+      "to_collection": "clusters"
+    },
+    {
+      "from_field": "incidents.assignee",
+      "to_collection": "engineers"
+    },
+    {
+      "from_field": "node_metrics.host",
+      "to_collection": "nodes"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "datacenters.certifications[]",
+      "evidence": "Array of strings representing tags/certifications.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.node_pools[]",
+      "evidence": "Array of objects containing configuration details for node pools.",
+      "scores": {
+        "Embedding": 1.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.node_pools[].zones[]",
+      "evidence": "Array of strings representing availability zones within a pool.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.admins[]",
+      "evidence": "Array of ObjectIds referencing engineers.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.enabled_addons[]",
+      "evidence": "Array of strings representing enabled software components.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.recent_incidents[]",
+      "evidence": "Array of embedded incident objects. While they contain an ID, the pattern is defined by the parent embedding a bounded set of related items.",
+      "scores": {
+        "Embedding": 1.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 1.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.recent_incidents[]._id",
+      "evidence": "ObjectId referencing the incidents collection.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.recent_incidents[].assignee",
+      "evidence": "ObjectId referencing the engineers collection.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "nodes.roles[]",
+      "evidence": "Array of strings representing node roles.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "nodes.taints[]",
+      "evidence": "Array of strings representing Kubernetes taints.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "node_metrics.samples[]",
+      "evidence": "Array of objects containing time-series measurements. This is a collection of sub-documents, not a list of scalars (Array) or a simple reference list.",
+      "scores": {
+        "Embedding": 1.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "node_metrics.samples[].sampled_at",
+      "evidence": "Date field inside an embedded measurement object.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "node_metrics.samples[].cpu_pct",
+      "evidence": "Numeric field inside an embedded measurement object.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "node_metrics.samples[].mem_pct",
+      "evidence": "Numeric field inside an embedded measurement object.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "node_metrics.samples[].load_1m",
+      "evidence": "Numeric field inside an embedded measurement object.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "node_metrics.samples[].disk_iops",
+      "evidence": "Numeric field inside an embedded measurement object.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false
+}

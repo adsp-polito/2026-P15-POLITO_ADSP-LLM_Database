@@ -1,0 +1,101 @@
+{
+  "collections": [
+    "teams",
+    "hosts",
+    "host_metrics"
+  ],
+  "fields": [
+    {
+      "collection": "teams",
+      "fields": [
+        "teams._id",
+        "teams.name",
+        "teams.oncall_email",
+        "teams.slack_channel",
+        "teams.timezone",
+        "teams.created_at"
+      ]
+    },
+    {
+      "collection": "hosts",
+      "fields": [
+        "hosts._id",
+        "hosts.hostname",
+        "hosts.ip_address",
+        "hosts.datacenter",
+        "hosts.environment",
+        "hosts.os",
+        "hosts.cpu_cores",
+        "hosts.memory_gb",
+        "hosts.agent_version",
+        "hosts.status",
+        "hosts.team_id",
+        "hosts.registered_at",
+        "hosts.last_seen_at"
+      ]
+    },
+    {
+      "collection": "host_metrics",
+      "fields": [
+        "host_metrics._id",
+        "host_metrics.host_id",
+        "host_metrics.metric",
+        "host_metrics.unit",
+        "host_metrics.interval_sec",
+        "host_metrics.start",
+        "host_metrics.end",
+        "host_metrics.count",
+        "host_metrics.samples[]"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "hosts.team_id",
+      "to_collection": "teams"
+    },
+    {
+      "from_field": "host_metrics.host_id",
+      "to_collection": "hosts"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "hosts.team_id",
+      "evidence": "This field stores the `id` of a document in the `teams` collection. In the sample data, the value is `{ \"$oid\": \"65f1c0a2b7e94d1a3c8e2a13\" }`, which matches an `_id` in `teams`. No other attributes from the team are copied into this field.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "host_metrics.host_id",
+      "evidence": "This field stores the `id` of a document in the `hosts` collection. The sample values correspond exactly to `host` `_id`s (e.g., `6603e4b19d2c7f5a81b49c31`). It is a pure reference with no copied data.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "host_metrics.samples[]",
+      "evidence": "This is an array of embedded objects containing time-series data (`ts`, `value`). Each object is a scalar measurement, not a document from another collection. The array represents a bounded or time-bounded set of measurements grouped within the metric document. While technically an Array of objects, the `Bucket` pattern specifically describes grouping time-ordered measurements with a count and range (`start`, `end`, `count`). The field fits `Bucket` best because it groups the samples defined by the surrounding fields, but structurally it is an array of sub-documents. Given the definition of Bucket groups 'multiple time-ordered measurements... with a time range and a count', the `samples[]` array is the container fulfilling this role. However, strictly speaking, `Bucket` is a logical grouping concept often implemented via embedding. Since the definition says 'A document groups multiple time-ordered measurements... with a time range and a count', and `host_metrics` has `start`, `end`, `count`, and `samples[]`, the array itself is the collection of the bucketed items. But wait, the definition says 'When a pattern involves a whole object or array, report only that object or array'. `samples[]` is the array. Does it fit `Bucket`? A Bucket is the *concept* of the grouping. Usually, in these schemas, the entire `host_metrics` document is the Bucket, or the array is considered an `Embedding` of sub-documents. Let's re-read: 'Bucket: one document groups multiple time-ordered measurements...'. This implies the *document* follows the Bucket pattern. However, the list requires reporting fields that follow patterns. If `host_metrics` (the document) is a Bucket, we report it as a document. But the instructions say 'For a nested object or array, list the field itself AND every field inside it... When a pattern involves a whole object or array, report only that object or array'. This phrasing suggests if `samples` is a Bucket, we report `host_metrics.samples[]`. But `Bucket` is defined as a behavior of the document grouping items. Let's look at `ExtendedReference` vs `Embedding`. `samples` is clearly `Embedding` (sub-documents stored inside). Is it `Bucket`? The definition of Bucket is about the *document* grouping items. If the pattern 'Bucket' is applied to the `host_metrics` document, we should report `host_metrics._id` or the whole object? The instruction says 'report only that object or array'. If `host_metrics` is a Bucket, we report `host_metrics` (but that's the collection, not a field). The field representing the bucket content is `samples[]`. Given the strict definitions: `Embedding` is 'related data stored as a nested object... inside the parent'. `Bucket` is 'one document groups multiple time-ordered measurements...'. These are slightly overlapping. The key differentiator in the definitions provided is: 'Bucket... grouped items belong to this pattern and are not labeled Embedding or Array'. This suggests `samples[]` is NOT an Embedding because it falls under Bucket. So `samples[]` is the field that follows the Bucket pattern (containing the grouped items).",
+      "scores": {
+        "Embedding": 0.2,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.8
+      }
+    }
+  ],
+  "truncated": false
+}

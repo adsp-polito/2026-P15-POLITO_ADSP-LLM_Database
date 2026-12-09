@@ -1,0 +1,177 @@
+{
+  "collections": [
+    "journalists",
+    "sections",
+    "articles",
+    "comments",
+    "readers"
+  ],
+  "fields": [
+    {
+      "collection": "journalists",
+      "fields": [
+        "_id",
+        "full_name",
+        "email",
+        "desk",
+        "hired_at",
+        "contact.phone",
+        "contact.x_handle",
+        "contact.office",
+        "beats[]"
+      ]
+    },
+    {
+      "collection": "sections",
+      "fields": [
+        "_id",
+        "name",
+        "slug",
+        "editor",
+        "display_order",
+        "is_paywalled",
+        "sponsor_label"
+      ]
+    },
+    {
+      "collection": "articles",
+      "fields": [
+        "_id",
+        "headline",
+        "slug",
+        "section",
+        "contributors[]",
+        "status",
+        "published_at",
+        "updated_at",
+        "word_count",
+        "is_premium",
+        "keywords[]",
+        "media[].kind",
+        "media[].url",
+        "media[].caption",
+        "media[].credit",
+        "recent_comments[]._id",
+        "recent_comments[].article",
+        "recent_comments[].commenter",
+        "recent_comments[].body",
+        "recent_comments[].posted_at",
+        "recent_comments[].upvotes",
+        "recent_comments[].flagged"
+      ]
+    },
+    {
+      "collection": "comments",
+      "fields": [
+        "_id",
+        "article",
+        "commenter",
+        "body",
+        "posted_at",
+        "upvotes",
+        "flagged"
+      ]
+    },
+    {
+      "collection": "readers",
+      "fields": [
+        "_id",
+        "username",
+        "email",
+        "subscription_tier",
+        "registered_at",
+        "followed_sections[]",
+        "newsletter_topics[]"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "sections.editor",
+      "to_collection": "journalists"
+    },
+    {
+      "from_field": "articles.section",
+      "to_collection": "sections"
+    },
+    {
+      "from_field": "articles.contributors[]",
+      "to_collection": "journalists"
+    },
+    {
+      "from_field": "comments.article",
+      "to_collection": "articles"
+    },
+    {
+      "from_field": "comments.commenter",
+      "to_collection": "readers"
+    },
+    {
+      "from_field": "readers.followed_sections[]",
+      "to_collection": "sections"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "articles.recent_comments[]",
+      "evidence": "The field holds embedded objects (Sub-document) that include an `article` field referencing the parent. However, since the parent document contains a copy of the article's _id and the child objects look like full comments (with body, posted_at, etc.), this looks like a Subset pattern where the article holds a bounded list of its related comments directly. Wait, looking at the data: the `article` field in `recent_comments` objects IS a reference. But the object itself is embedded. Is it a Subset? The schema says 'recent_comments', implying a bounded list. The `article` field inside is a relationship, but the parent pattern is Subset. Let's re-evaluate based on the definitions: 'Subset: a parent document embeds a bounded number N of its related items...'. The items are comments. They are embedded. They contain a reference back to the article. This fits Subset. The `article` field inside is a reference, but the question asks for the field *that follows the pattern*. The pattern applies to the array `articles.recent_comments[]`. The `article` field inside is a Referencing field (point 3), but the *pattern* definition (Subset) describes the `recent_comments[]` array in the context of the Article. The prompt says: 'When a pattern involves a whole object or array, report only that object or array'. So I report `articles.recent_comments[]`. Probabilities: Subset (High), Embedding (Low - it's an embedded list of objects), Array (Low).",
+      "scores": {
+        "Embedding": 0.1,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.85,
+        "Array": 0.05,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "sections.editor",
+      "evidence": "This field holds an ObjectId that directly references a document in the 'journalists' collection. It contains no other attributes copied from the referenced document. This is a classic one-to-one reference.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "articles.contributors[]",
+      "evidence": "This is an array of ObjectIds. Each ObjectId references a document in the 'journalists' collection. No attributes of the journalists are copied here. It represents a many-to-one relationship (one article, many journalists) using a list of IDs. It is a Referencing pattern (specifically a list of references).",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.1,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "comments.commenter",
+      "evidence": "This field holds an ObjectId referencing a document in the 'readers' collection. It is a plain reference with no additional data copied.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "readers.followed_sections[]",
+      "evidence": "This is an array of ObjectIds. Each ObjectId references a document in the 'sections' collection. The reader document keeps a list of section IDs they follow, without copying section details. This is a Referencing pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.1,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false
+}

@@ -1,0 +1,135 @@
+{
+  "collections": [
+    "artworks",
+    "conservators",
+    "restoration_projects"
+  ],
+  "fields": [
+    {
+      "collection": "artworks",
+      "fields": [
+        "_id",
+        "accession_number",
+        "name",
+        "artist",
+        "year_created",
+        "medium",
+        "materials",
+        "materials[]",
+        "height_cm",
+        "width_cm",
+        "depth_cm",
+        "gallery",
+        "acquired_on",
+        "on_display"
+      ]
+    },
+    {
+      "collection": "conservators",
+      "fields": [
+        "_id",
+        "full_name",
+        "email",
+        "phone",
+        "studio",
+        "specialties",
+        "specialties[]",
+        "hired_on",
+        "is_active"
+      ]
+    },
+    {
+      "collection": "restoration_projects",
+      "fields": [
+        "_id",
+        "project_code",
+        "artwork_id",
+        "conservator_id",
+        "status",
+        "start_date",
+        "completion_date",
+        "estimated_hours",
+        "budget_eur",
+        "condition_issues",
+        "condition_issues[].location",
+        "condition_issues[].issue_type",
+        "condition_issues[].severity",
+        "condition_issues[].treatment",
+        "condition_issues[].notes"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "artwork_id",
+      "to_collection": "artworks"
+    },
+    {
+      "from_field": "conservator_id",
+      "to_collection": "conservators"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "restoration_projects.artwork_id",
+      "evidence": "Holds only the ObjectId of one artwork document, with no copied artwork attributes, so it is a plain reference to the artworks collection.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.02,
+        "Subset": 0.0,
+        "Array": 0.01,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "restoration_projects.conservator_id",
+      "evidence": "Holds only the ObjectId of one conservator document, with no copied conservator attributes, so it is a plain reference to the conservators collection.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.02,
+        "Subset": 0.0,
+        "Array": 0.01,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "restoration_projects.condition_issues",
+      "evidence": "A bounded list of condition issue objects (location, issue_type, severity, treatment, notes) stored only inside each restoration project and not as separate documents, which is the embedded sub-document pattern.",
+      "scores": {
+        "Embedding": 0.96,
+        "Referencing": 0.01,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.01,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "artworks.materials",
+      "evidence": "A short list of plain descriptive string values (for example linen canvas, lead white, bronze) representing multi-valued attributes of each artwork.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.01,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.96,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "conservators.specialties",
+      "evidence": "A small list of plain string values (for example panel paintings, gilding, bronze) describing the multi-valued skills of each conservator.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.01,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.96,
+        "Bucket": 0.01
+      }
+    }
+  ],
+  "truncated": false
+}

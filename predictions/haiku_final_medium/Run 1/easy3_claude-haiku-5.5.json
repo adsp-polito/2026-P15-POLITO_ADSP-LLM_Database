@@ -1,0 +1,136 @@
+{
+  "collections": [
+    "artworks",
+    "conservators",
+    "restoration_projects"
+  ],
+  "fields": [
+    {
+      "collection": "artworks",
+      "fields": [
+        "_id",
+        "accession_number",
+        "name",
+        "artist",
+        "year_created",
+        "medium",
+        "materials",
+        "materials[]",
+        "height_cm",
+        "width_cm",
+        "depth_cm",
+        "gallery",
+        "acquired_on",
+        "on_display"
+      ]
+    },
+    {
+      "collection": "conservators",
+      "fields": [
+        "_id",
+        "full_name",
+        "email",
+        "phone",
+        "studio",
+        "specialties",
+        "specialties[]",
+        "hired_on",
+        "is_active"
+      ]
+    },
+    {
+      "collection": "restoration_projects",
+      "fields": [
+        "_id",
+        "project_code",
+        "artwork_id",
+        "conservator_id",
+        "status",
+        "start_date",
+        "completion_date",
+        "estimated_hours",
+        "budget_eur",
+        "condition_issues",
+        "condition_issues[]",
+        "condition_issues[].location",
+        "condition_issues[].issue_type",
+        "condition_issues[].severity",
+        "condition_issues[].treatment",
+        "condition_issues[].notes"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "artwork_id",
+      "to_collection": "artworks"
+    },
+    {
+      "from_field": "conservator_id",
+      "to_collection": "conservators"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "restoration_projects.artwork_id",
+      "evidence": "Holds an ObjectId that points to a document in artworks (e.g. 6553a2d1f7c3e5b8a0d20205). Only the identifier is stored, with no copied artwork attributes, so it is a single-value reference.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.02,
+        "Subset": 0.02,
+        "Array": 0.02,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "restoration_projects.conservator_id",
+      "evidence": "Holds an ObjectId matching an _id in conservators (e.g. 6553a1c0e8f4b2a7d9c10101). Only the identifier is stored, with no copied conservator fields, so it is a single-value reference.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.02,
+        "Subset": 0.02,
+        "Array": 0.02,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "restoration_projects.condition_issues[]",
+      "evidence": "Array of objects (location, issue_type, severity, treatment, notes) that exists only inside each restoration project and is not stored as its own collection. The nested data belongs to the parent, so it is an embedded array.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.02,
+        "Subset": 0.02,
+        "Array": 0.02,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "artworks.materials[]",
+      "evidence": "Bounded list of plain strings such as linen canvas, lead white, bronze or granite, each an ordinary attribute value describing the artwork's materials, not identifiers or time-ordered data.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.02,
+        "Subset": 0.02,
+        "Array": 0.9,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "conservators.specialties[]",
+      "evidence": "Bounded list of plain strings such as easel paintings, panel paintings or bronze describing each conservator's skills, a multi-valued attribute with no identifiers.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.02,
+        "Subset": 0.02,
+        "Array": 0.9,
+        "Bucket": 0.02
+      }
+    }
+  ],
+  "truncated": false
+}
