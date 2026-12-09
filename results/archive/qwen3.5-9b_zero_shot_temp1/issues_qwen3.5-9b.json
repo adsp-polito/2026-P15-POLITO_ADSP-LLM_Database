@@ -1,0 +1,81 @@
+{
+  "easy1/Run 1": [
+    "fields: 2 identical entries counted once"
+  ],
+  "easy1/Run 3": [
+    "fields: 9 identical entries counted once",
+    "members.notification_channels: scores sum to 1.880, renormalized to 1",
+    "books.subjects: scores sum to 1.880, renormalized to 1"
+  ],
+  "easy2/Run 3": [
+    "fields: 48 identical entries counted once"
+  ],
+  "easy3/Run 3": [
+    "restoration_projects.condition_issues[]: scores sum to 1.200, renormalized to 1"
+  ],
+  "hard10/Run 1": [
+    "fields: 1 identical entries counted once",
+    "clusters.node_pools: scores sum to 2.000, renormalized to 1",
+    "node_metrics.samples: scores sum to 2.000, renormalized to 1",
+    "clusters.recent_incidents: scores sum to 2.000, renormalized to 1"
+  ],
+  "hard10/Run 2": [
+    "fields: 11 identical entries counted once",
+    "clusters.node_pools: scores sum to 2.000, renormalized to 1",
+    "clusters.recent_incidents: scores sum to 2.000, renormalized to 1",
+    "node_metrics.samples: scores sum to 2.000, renormalized to 1",
+    "node_metrics.samples[].sampled_at: no positive score, no prediction"
+  ],
+  "hard10/Run 3": [
+    "fields: 73 identical entries counted once",
+    "datacenters.certifications[]: scores sum to 2.000, renormalized to 1",
+    "clusters.node_pools[]: scores sum to 1.600, renormalized to 1",
+    "clusters.node_pools[].zones[]: scores sum to 0.800, renormalized to 1",
+    "clusters.admins[]: scores sum to 1.600, renormalized to 1",
+    "clusters.enabled_addons[]: scores sum to 1.600, renormalized to 1",
+    "clusters.recent_incidents[]: scores sum to 1.800, renormalized to 1",
+    "nodes.roles[]: scores sum to 0.800, renormalized to 1",
+    "nodes.taints[]: scores sum to 0.800, renormalized to 1",
+    "node_metrics.samples[]: scores sum to 1.800, renormalized to 1"
+  ],
+  "hard11/Run 1": [
+    "flights.pilots: scores sum to 0.950, renormalized to 1"
+  ],
+  "hard11/Run 2": [
+    "flights.block_times: scores sum to 1.050, renormalized to 1"
+  ],
+  "hard9/Run 1": [
+    "subscribers.billing_address: scores sum to 0.950, renormalized to 1"
+  ],
+  "hard9/Run 3": [
+    "studios.headquarters: scores sum to 0.950, renormalized to 1",
+    "subscribers.billing_address: scores sum to 0.950, renormalized to 1",
+    "pattern 'heartbeats[]': 'heartbeats' is not among the declared collections",
+    "pattern 'heartbeats[]' has no field path (collection-level label)"
+  ],
+  "medium6/Run 1": [
+    "products.dimensions: scores sum to 0.900, renormalized to 1"
+  ],
+  "medium6/Run 3": [
+    "products.dimensions: scores sum to 0.800, renormalized to 1"
+  ],
+  "medium7/Run 1": [
+    "riders.notification_zones[]: scores sum to 1.950, renormalized to 1",
+    "trips.rider: scores sum to 0.800, renormalized to 1",
+    "scooter_telemetry.samples[]: scores sum to 1.050, renormalized to 1"
+  ],
+  "medium7/Run 2": [
+    "riders.notification_zones[]: scores sum to 2.000, renormalized to 1",
+    "scooters.home_zone: scores sum to 0.800, renormalized to 1",
+    "scooter_telemetry.samples[]: scores sum to 1.900, renormalized to 1"
+  ],
+  "medium8/Run 1": [
+    "patients.recent_exams: scores sum to 2.000, renormalized to 1",
+    "reports.exam_ids: scores sum to 1.700, renormalized to 1",
+    "reports.findings: scores sum to 2.000, renormalized to 1"
+  ],
+  "medium8/Run 3": [
+    "pattern 'findings': 'findings' is not among the declared collections",
+    "pattern 'findings' has no field path (collection-level label)"
+  ]
+}

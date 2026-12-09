@@ -1,0 +1,56 @@
+{
+  "easy1/Run 1": [
+    "members.notification_channels: scores sum to 1.300, renormalized to 1",
+    "books.subjects: scores sum to 1.300, renormalized to 1"
+  ],
+  "easy2/Run 2": [
+    "customers.boating_license: scores sum to 0.990, renormalized to 1"
+  ],
+  "easy3/Run 2": [
+    "restoration_projects.condition_issues[].location: scores sum to 0.500, renormalized to 1",
+    "restoration_projects.condition_issues[].issue_type: scores sum to 0.500, renormalized to 1",
+    "restoration_projects.condition_issues[].severity: scores sum to 0.500, renormalized to 1",
+    "restoration_projects.condition_issues[].treatment: scores sum to 0.500, renormalized to 1",
+    "restoration_projects.condition_issues[].notes: scores sum to 0.500, renormalized to 1"
+  ],
+  "easy4/Run 3": [
+    "host_metrics.samples[].ts: no positive score, no prediction",
+    "host_metrics.samples[].value: no positive score, no prediction"
+  ],
+  "hard12/Run 1": [
+    "officers.languages: scores sum to 1.400, renormalized to 1",
+    "sectors.latest_incidents[]: scores sum to 1.400, renormalized to 1",
+    "patrol_shifts.crew[]: scores sum to 1.100, renormalized to 1",
+    "patrol_shifts.objectives[]: scores sum to 1.400, renormalized to 1",
+    "patrol_shifts.equipment_issued[]: scores sum to 1.400, renormalized to 1",
+    "vehicles.equipment[]: scores sum to 1.400, renormalized to 1",
+    "vehicle_tracks.points[]: scores sum to 1.400, renormalized to 1"
+  ],
+  "hard12/Run 3": [
+    "sectors.command_post: scores sum to 0.900, renormalized to 1",
+    "pattern 'incidents' has no field path (collection-level label)",
+    "incidents: no positive score, no prediction"
+  ],
+  "hard9/Run 3": [
+    "titles.cast[]: scores sum to 0.950, renormalized to 1",
+    "titles.recent_reviews[]: scores sum to 0.950, renormalized to 1",
+    "subscribers.profiles[]: scores sum to 0.950, renormalized to 1",
+    "subscribers.watchlist[]: scores sum to 0.950, renormalized to 1",
+    "plans.features[]: scores sum to 0.950, renormalized to 1",
+    "playback_telemetry.heartbeats[]: scores sum to 0.950, renormalized to 1"
+  ],
+  "medium6/Run 1": [
+    "customers.wishlist[]: scores sum to 0.950, renormalized to 1"
+  ],
+  "medium7/Run 2": [
+    "scooters.home_zone: scores sum to 0.980, renormalized to 1",
+    "trips.scooter_id: scores sum to 0.990, renormalized to 1"
+  ],
+  "medium8/Run 2": [
+    "fields: 7 identical entries counted once"
+  ],
+  "medium8/Run 3": [
+    "pattern 'exams' has no field path (collection-level label)",
+    "exams: scores sum to 0.950, renormalized to 1"
+  ]
+}

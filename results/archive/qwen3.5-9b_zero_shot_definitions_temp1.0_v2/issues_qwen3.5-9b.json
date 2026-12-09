@@ -1,0 +1,151 @@
+{
+  "easy3/Run 2": [
+    "fields: 3 identical entries counted once",
+    "artworks.materials: scores sum to 1.200, renormalized to 1",
+    "conservators.specialties: scores sum to 1.200, renormalized to 1",
+    "restoration_projects.condition_issues: scores sum to 0.950, renormalized to 1",
+    "artworks.materials[].: scores sum to 0.900, renormalized to 1",
+    "artworks.materials[].: different labels ['Referencing', 'Array'], resolved after threshold",
+    "conservators.specialties[].: scores sum to 0.900, renormalized to 1",
+    "conservators.specialties[].: different labels ['Referencing', 'Array'], resolved after threshold",
+    "restoration_projects.condition_issues[].: scores sum to 0.950, renormalized to 1",
+    "restoration_projects.condition_issues[].: repeated with the same label (Embedding), counted once",
+    "restoration_projects.condition_issues[].location: scores sum to 0.950, renormalized to 1",
+    "restoration_projects.condition_issues[].issue_type: scores sum to 0.950, renormalized to 1",
+    "restoration_projects.condition_issues[].severity: scores sum to 0.950, renormalized to 1",
+    "restoration_projects.condition_issues[].treatment: scores sum to 0.950, renormalized to 1"
+  ],
+  "easy3/Run 3": [
+    "fields: 1 identical entries counted once"
+  ],
+  "easy4/Run 2": [
+    "hosts.samples[]: no positive score, no prediction",
+    "hosts.samples[]: no positive score, no prediction"
+  ],
+  "easy4/Run 3": [
+    "fields: 1 identical entries counted once"
+  ],
+  "hard10/Run 1": [
+    "field '_id': 'clusters[].recent_incidents[]' is not among the declared collections",
+    "field 'affected_cluster': 'clusters[].recent_incidents[]' is not among the declared collections",
+    "field 'severity': 'clusters[].recent_incidents[]' is not among the declared collections",
+    "field 'status': 'clusters[].recent_incidents[]' is not among the declared collections",
+    "field 'summary': 'clusters[].recent_incidents[]' is not among the declared collections",
+    "field 'opened_at': 'clusters[].recent_incidents[]' is not among the declared collections",
+    "field 'resolved_at': 'clusters[].recent_incidents[]' is not among the declared collections",
+    "field 'assignee': 'clusters[].recent_incidents[]' is not among the declared collections",
+    "field 'minutes_to_mitigate': 'clusters[].recent_incidents[]' is not among the declared collections",
+    "field 'sampled_at': 'node_metrics[].samples[]' is not among the declared collections",
+    "field 'cpu_pct': 'node_metrics[].samples[]' is not among the declared collections",
+    "field 'mem_pct': 'node_metrics[].samples[]' is not among the declared collections",
+    "field 'load_1m': 'node_metrics[].samples[]' is not among the declared collections",
+    "field 'disk_iops': 'node_metrics[].samples[]' is not among the declared collections",
+    "relationship from 'modules.recent_incidents[].affected_collection': 'modules' is not among the declared collections",
+    "relationship from 'roles.assigned_modules[].role_livary': 'roles' is not among the declared collections",
+    "relationship from 'status_code.assigned_instance_table': 'status_code' is not among the declared collections",
+    "relationship from 'user_role.membership_details[].user_id': 'user_role' is not among the declared collections",
+    "nodes.hardware: scores sum to 0.900, renormalized to 1",
+    "nodes.roles: scores sum to 0.950, renormalized to 1",
+    "node_metrics.host: scores sum to 0.900, renormalized to 1"
+  ],
+  "hard10/Run 2": [
+    "field 'street': 'datacenters.address' is not among the declared collections",
+    "field 'city': 'datacenters.address' is not among the declared collections",
+    "field 'postal_code': 'datacenters.address' is not among the declared collections",
+    "field 'country': 'datacenters.address' is not among the declared collections",
+    "field 'datacenter_id': 'clusters.datacenter' is not among the declared collections",
+    "field 'name': 'clusters.datacenter' is not among the declared collections",
+    "field 'region_code': 'clusters.datacenter' is not among the declared collections",
+    "field 'pool_name': 'clusters.node_pools[]' is not among the declared collections",
+    "field 'instance_type': 'clusters.node_pools[]' is not among the declared collections",
+    "field 'min_nodes': 'clusters.node_pools[]' is not among the declared collections",
+    "field 'max_nodes': 'clusters.node_pools[]' is not among the declared collections",
+    "field 'zones': 'clusters.node_pools[]' is not among the declared collections",
+    "field '_id': 'clusters.recent_incidents[]' is not among the declared collections",
+    "field 'affected_cluster': 'clusters.recent_incidents[]' is not among the declared collections",
+    "field 'severity': 'clusters.recent_incidents[]' is not among the declared collections",
+    "field 'status': 'clusters.recent_incidents[]' is not among the declared collections",
+    "field 'summary': 'clusters.recent_incidents[]' is not among the declared collections",
+    "field 'opened_at': 'clusters.recent_incidents[]' is not among the declared collections",
+    "field 'assignee': 'clusters.recent_incidents[]' is not among the declared collections",
+    "field 'minutes_to_mitigate': 'clusters.recent_incidents[]' is not among the declared collections",
+    "field 'resolved_at': 'clusters.recent_incidents[]' is not among the declared collections",
+    "field 'vendor': 'nodes.hardware' is not among the declared collections",
+    "field 'model': 'nodes.hardware' is not among the declared collections",
+    "field 'serial_number': 'nodes.hardware' is not among the declared collections",
+    "field 'rack_unit': 'nodes.hardware' is not among the declared collections",
+    "field 'sampled_at': 'node_metrics.samples[]' is not among the declared collections",
+    "field 'cpu_pct': 'node_metrics.samples[]' is not among the declared collections",
+    "field 'mem_pct': 'node_metrics.samples[]' is not among the declared collections",
+    "field 'load_1m': 'node_metrics.samples[]' is not among the declared collections",
+    "field 'disk_iops': 'node_metrics.samples[]' is not among the declared collections"
+  ],
+  "hard10/Run 3": [
+    "datacenters.certifications[]: scores sum to 1.150, renormalized to 1",
+    "clusters.node_pools[].zones[]: scores sum to 1.100, renormalized to 1",
+    "clusters.enabled_addons[]: scores sum to 1.100, renormalized to 1",
+    "node_metrics.samples[]: scores sum to 1.800, renormalized to 1"
+  ],
+  "hard11/Run 1": [
+    "flights.aircraft: scores sum to 2.000, renormalized to 1",
+    "engine_trend_logs.samples: scores sum to 2.000, renormalized to 1"
+  ],
+  "hard11/Run 2": [
+    "pattern 'flights(load_figures[])': 'flights(load_figures)' is not among the declared collections",
+    "pattern 'flights(load_figures[])' has no field path (collection-level label)"
+  ],
+  "hard11/Run 3": [
+    "fields: 4 identical entries counted once",
+    "flights.dispatch_release: scores sum to 0.800, renormalized to 1"
+  ],
+  "hard12/Run 3": [
+    "fields: 1 identical entries counted once",
+    "officers.languages[]: repeated with the same label (Array), counted once"
+  ],
+  "hard9/Run 1": [
+    "pattern 'studios' has no field path (collection-level label)"
+  ],
+  "hard9/Run 2": [
+    "titles.genres[]: scores sum to 2.000, renormalized to 1",
+    "titles.audio_languages[]: scores sum to 2.000, renormalized to 1",
+    "subscribers.watchlist[]: scores sum to 2.000, renormalized to 1",
+    "plans.features[]: scores sum to 2.000, renormalized to 1",
+    "subscribers.profiles[]_: scores sum to 2.000, renormalized to 1",
+    "subscribers.profiles[]_.preferred_languages[]: scores sum to 2.000, renormalized to 1",
+    "subscribers.recent_reviews[]: scores sum to 3.000, renormalized to 1",
+    "playback_telemetry.heartbeats[]_: scores sum to 3.000, renormalized to 1",
+    "subscribers.profiles[]_.maturity_limit: scores sum to 2.000, renormalized to 1"
+  ],
+  "hard9/Run 3": [
+    "studios.headquarters: scores sum to 1.010, renormalized to 1"
+  ],
+  "medium5/Run 1": [
+    "journalists.contact: scores sum to 0.990, renormalized to 1",
+    "articles.media[]: scores sum to 0.980, renormalized to 1",
+    "comments.commenter: scores sum to 0.990, renormalized to 1",
+    "readers.followed_sections[]: scores sum to 0.990, renormalized to 1"
+  ],
+  "medium5/Run 3": [
+    "articles.recent_comments[]: scores sum to 2.000, renormalized to 1"
+  ],
+  "medium6/Run 3": [
+    "products.dimensions[]: no positive score, no prediction"
+  ],
+  "medium7/Run 3": [
+    "field 'rider_id': 'trips.rider' is not among the declared collections",
+    "field 'full_name': 'trips.rider' is not among the declared collections",
+    "field 'email': 'trips.rider' is not among the declared collections",
+    "field 'recorded_at': 'scooter_telemetry.samples[]' is not among the declared collections",
+    "field 'battery_pct': 'scooter_telemetry.samples[]' is not among the declared collections",
+    "field 'speed_kmh': 'scooter_telemetry.samples[]' is not among the declared collections",
+    "field 'lat': 'scooter_telemetry.samples[]' is not among the declared collections",
+    "field 'lng': 'scooter_telemetry.samples[]' is not among the declared collections",
+    "field 'scooter_id': 'scooter_telemetry.vehicle' is not among the declared collections",
+    "field 'serial_number': 'scooter_telemetry.vehicle' is not among the declared collections",
+    "field 'model': 'scooter_telemetry.vehicle' is not among the declared collections"
+  ],
+  "medium8/Run 1": [
+    "pattern 'exams[]' has no field path (collection-level label)",
+    "reports.findings[]: scores sum to 0.900, renormalized to 1"
+  ]
+}
