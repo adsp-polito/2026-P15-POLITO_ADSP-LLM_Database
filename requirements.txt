@@ -2,3 +2,5 @@ openai>=1.40
 pydantic>=2
 json-repair
 pyyaml
+streamlit>=1.45
+pandas
