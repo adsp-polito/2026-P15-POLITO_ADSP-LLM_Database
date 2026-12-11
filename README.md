@@ -11,8 +11,6 @@ Can a large language model look at a MongoDB database and explain how it is desi
 
 The answers are compared with a hand-written ground truth on 12 synthetic databases: 4 easy, 4 medium, 4 hard.
 
-> Work in progress.
-
 Besides the experiments, the repository has a **prediction pipeline** (`src/predict.py`) that explains any MongoDB database from its exported documents, and a **demo web app** built on it (`app/streamlit_app.py`). Both use the final prompt and only predict: no ground truth, no metrics.
 
 ## Repository layout
