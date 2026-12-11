@@ -1,0 +1,51 @@
+# Prediction pipeline configuration (src/predict.py).
+# Paths are relative to the repository root. CLI flags override the defaults below.
+
+paths:
+  prompts_dir: prompts
+  test_cases_dir: Test Cases          # used only with --db (one of the 12 test databases)
+  output_dir: outputs                 # <output_dir>/<run_name>/...
+
+defaults:
+  model: gemma
+  prompt: final
+  runs: [1]                           # run k uses seed k (if the model sends the seed)
+  sample_size: 5                      # --docs only: documents per collection sent to the model (random, seed 0)
+  max_array_items: 20                 # --docs only: arrays inside documents cut to N elements (null = no cut)
+  max_tokens: 16000
+  threshold: 0.51                     # same as src/evaluate.py
+  normalize_mode: normalized          # normalized | strict (see src/normalize.py)
+  sleep_s: 2                          # pause between calls
+
+prompts:                              # short name -> file in prompts_dir
+  final: zero_shot_definitions_final.txt
+
+providers:
+  openrouter:
+    type: openai_compatible
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    openrouter_extras: true           # sends reasoning, require_parameters, usage.include
+  # local:                            # e.g. Ollama or vLLM (no cost logged)
+  #   type: openai_compatible
+  #   base_url: http://localhost:11434/v1
+  #   api_key_env: null
+  #   openrouter_extras: false
+
+# One entry per model. Sampling parameters are optional: a missing key or null means NOT sent
+# (the provider default is used). Standard keys (temperature, top_p, presence_penalty,
+# frequency_penalty) go in the request; the others (top_k, min_p, repetition_penalty) in extra_body.
+models:
+  gemma:
+    provider: openrouter
+    slug: google/gemma-4-31b-it
+    reasoning: medium
+    send_seed: true
+    sampling:
+      temperature: 1.0
+  haiku:
+    provider: openrouter
+    slug: anthropic/claude-haiku-5.5
+    reasoning: medium
+    send_seed: false                  # Anthropic ignores seed and temperature
+    sampling: null

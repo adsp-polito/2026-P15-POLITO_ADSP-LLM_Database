@@ -1,0 +1,340 @@
+{
+ "model": "gemma",
+ "slug": "google/gemma-4-31b-it",
+ "reasoning": "medium",
+ "prompt": "final",
+ "raw": {
+  "collections": [
+   "comments",
+   "movies",
+   "sessions",
+   "theaters",
+   "users"
+  ],
+  "fields": [
+   {
+    "collection": "comments",
+    "fields": [
+     "_id",
+     "name",
+     "email",
+     "movie_id",
+     "text",
+     "date"
+    ]
+   },
+   {
+    "collection": "movies",
+    "fields": [
+     "_id",
+     "plot",
+     "genres",
+     "genres[]",
+     "runtime",
+     "cast",
+     "cast[]",
+     "num_mflix_comments",
+     "poster",
+     "title",
+     "fullplot",
+     "languages",
+     "languages[]",
+     "released",
+     "directors",
+     "directors[]",
+     "writers",
+     "writers[]",
+     "awards",
+     "awards.wins",
+     "awards.nominations",
+     "awards.text",
+     "lastupdated",
+     "year",
+     "imdb",
+     "imdb.rating",
+     "imdb.votes",
+     "imdb.id",
+     "countries",
+     "countries[]",
+     "type",
+     "tomatoes",
+     "tomatoes.viewer",
+     "tomatoes.viewer.rating",
+     "tomatoes.viewer.numReviews",
+     "tomatoes.viewer.meter",
+     "tomatoes.dvd",
+     "tomatoes.lastUpdated",
+     "tomatoes.website",
+     "tomatoes.critic",
+     "tomatoes.critic.rating",
+     "tomatoes.critic.numReviews",
+     "tomatoes.critic.meter",
+     "tomatoes.rotten",
+     "tomatoes.production",
+     "tomatoes.fresh",
+     "tomatoes.boxOffice",
+     "tomatoes.consensus",
+     "metacritic",
+     "rated"
+    ]
+   },
+   {
+    "collection": "sessions",
+    "fields": [
+     "_id",
+     "user_id",
+     "jwt"
+    ]
+   },
+   {
+    "collection": "theaters",
+    "fields": [
+     "_id",
+     "theaterId",
+     "location",
+     "location.address",
+     "location.address.street1",
+     "location.address.city",
+     "location.address.state",
+     "location.address.zipcode",
+     "location.address.street2",
+     "location.geo",
+     "location.geo.type",
+     "location.geo.coordinates",
+     "location.geo.coordinates[]"
+    ]
+   },
+   {
+    "collection": "users",
+    "fields": [
+     "_id",
+     "name",
+     "email",
+     "password"
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "from_field": "comments.movie_id",
+    "to_collection": "movies"
+   },
+   {
+    "from_field": "sessions.user_id",
+    "to_collection": "users"
+   }
+  ],
+  "patterns": [
+   {
+    "field": "comments.movie_id",
+    "evidence": "Holds an ObjectId that matches the _id of the movies collection.",
+    "scores": {
+     "Embedding": 0.0,
+     "Referencing": 1.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 0.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "sessions.user_id",
+    "evidence": "Holds a string identifier referencing a user document.",
+    "scores": {
+     "Embedding": 0.0,
+     "Referencing": 1.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 0.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "movies.genres",
+    "evidence": "A list of plain strings representing movie categories.",
+    "scores": {
+     "Embedding": 0.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 1.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "movies.cast",
+    "evidence": "A list of plain strings representing actor names.",
+    "scores": {
+     "Embedding": 0.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 1.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "movies.languages",
+    "evidence": "A list of plain strings representing languages.",
+    "scores": {
+     "Embedding": 0.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 1.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "movies.directors",
+    "evidence": "A list of plain strings representing director names.",
+    "scores": {
+     "Embedding": 0.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 1.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "movies.writers",
+    "evidence": "A list of plain strings representing writer names.",
+    "scores": {
+     "Embedding": 0.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 1.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "movies.countries",
+    "evidence": "A list of plain strings representing countries.",
+    "scores": {
+     "Embedding": 0.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 1.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "movies.awards",
+    "evidence": "Nested object containing specific award statistics related to the movie.",
+    "scores": {
+     "Embedding": 1.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 0.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "movies.imdb",
+    "evidence": "Nested object containing IMDB metadata.",
+    "scores": {
+     "Embedding": 1.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 0.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "movies.tomatoes",
+    "evidence": "Nested object containing detailed Rotten Tomatoes ratings and metadata.",
+    "scores": {
+     "Embedding": 1.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 0.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "movies.tomatoes.viewer",
+    "evidence": "Further nested object within the tomatoes structure specifically for viewer ratings.",
+    "scores": {
+     "Embedding": 1.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 0.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "movies.tomatoes.critic",
+    "evidence": "Further nested object within the tomatoes structure specifically for critic ratings.",
+    "scores": {
+     "Embedding": 1.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 0.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "theaters.location",
+    "evidence": "Nested object containing geography and address details for the theater.",
+    "scores": {
+     "Embedding": 1.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 0.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "theaters.location.address",
+    "evidence": "Further nested object inside location for specific mailing address fields.",
+    "scores": {
+     "Embedding": 1.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 0.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "theaters.location.geo",
+    "evidence": "Further nested object inside location for coordinates and geo-type.",
+    "scores": {
+     "Embedding": 1.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 0.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "theaters.location.geo.coordinates",
+    "evidence": "An array of double values representing [longitude, latitude].",
+    "scores": {
+     "Embedding": 0.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 1.0,
+     "Bucket": 0.0
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 7280,
+  "output_tokens": 4543,
+  "cost_usd": 0.00227262,
+  "seconds": 52
+ }
+}

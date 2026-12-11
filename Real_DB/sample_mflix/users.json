@@ -1,0 +1,42 @@
+[
+  {
+    "_id": {
+      "$oid": "59b99dbfcfa9a34dcd7885ce"
+    },
+    "name": "Jeor Mormont",
+    "email": "james_cosmo@gameofthron.es",
+    "password": "$2b$12$tz5dSvAjtduFuuXFQwMH2OJwb3QKr9/gR5uefaQ3gHJojhLaKxdNK"
+  },
+  {
+    "_id": {
+      "$oid": "59b99dc5cfa9a34dcd7885d9"
+    },
+    "name": "Ramsay Bolton",
+    "email": "iwan_rheon@gameofthron.es",
+    "password": "$2b$12$a5CtSXflNAlkWDVmC70vN.06Zds9s3VlnvSVLNM4quXNkF5spOCsa"
+  },
+  {
+    "_id": {
+      "$oid": "59b99dd7cfa9a34dcd7885f6"
+    },
+    "name": "Othell Yarwyck",
+    "email": "brian_fortune@gameofthron.es",
+    "password": "$2b$12$RfLlYF.8Vxj4MXILL2kvIuyuAO8rN3KR6//UL1a6rNIfNgBaASS66"
+  },
+  {
+    "_id": {
+      "$oid": "59b99ddacfa9a34dcd7885fe"
+    },
+    "name": "Grey Worm",
+    "email": "jacob_anderson@gameofthron.es",
+    "password": "$2b$12$Kplgm66WrJlrIxV7g.uQj.zSSY3Q/GuznI6i9z5I9abqcszpTGc0O"
+  },
+  {
+    "_id": {
+      "$oid": "59b99dfecfa9a34dcd788654"
+    },
+    "name": "Jonathon Mccullough",
+    "email": "jonathon_mccullough@fakegmail.com",
+    "password": "$2b$12$uZlaQmlnL501KsvPJSCJbO47tz9.8GB8Hl0Xu31xURToXMP8dWzOi"
+  }
+]
