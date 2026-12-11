@@ -1,0 +1,204 @@
+{
+  "collections": [
+    "journalists",
+    "sections",
+    "articles",
+    "comments",
+    "readers"
+  ],
+  "fields": [
+    {
+      "collection": "journalists",
+      "fields": [
+        "_id",
+        "journalists.full_name",
+        "journalists.email",
+        "journalists.desk",
+        "journalists.hired_at",
+        "journalists.contact",
+        "journalists.contact.phone",
+        "journalists.contact.x_handle",
+        "journalists.contact.office",
+        "journalists.beats[]"
+      ]
+    },
+    {
+      "collection": "sections",
+      "fields": [
+        "_id",
+        "sections.name",
+        "sections.slug",
+        "sections.editor",
+        "sections.display_order",
+        "sections.is_paywalled",
+        "sections.sponsor_label"
+      ]
+    },
+    {
+      "collection": "articles",
+      "fields": [
+        "_id",
+        "articles.headline",
+        "articles.slug",
+        "articles.section",
+        "articles.contributors[]",
+        "articles.status",
+        "articles.published_at",
+        "articles.updated_at",
+        "articles.word_count",
+        "articles.is_premium",
+        "articles.keywords[]",
+        "articles.media[]",
+        "articles.media[].kind",
+        "articles.media[].url",
+        "articles.media[].caption",
+        "articles.media[].credit",
+        "articles.recent_comments[]",
+        "articles.recent_comments[].article",
+        "articles.recent_comments[].commenter",
+        "articles.recent_comments[].body",
+        "articles.recent_comments[].posted_at",
+        "articles.recent_comments[].upvotes",
+        "articles.recent_comments[].flagged",
+        "articles.recent_comments[].recent_comments._id"
+      ]
+    },
+    {
+      "collection": "comments",
+      "fields": [
+        "_id",
+        "comments.article",
+        "comments.commenter",
+        "comments.body",
+        "comments.posted_at",
+        "comments.upvotes",
+        "comments.flagged"
+      ]
+    },
+    {
+      "collection": "readers",
+      "fields": [
+        "_id",
+        "readers.username",
+        "readers.email",
+        "readers.subscription_tier",
+        "readers.registered_at",
+        "readers.followed_sections[]",
+        "readers.newsletter_topics[]"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "sections.editor",
+      "to_collection": "journalists"
+    },
+    {
+      "from_field": "articles.section",
+      "to_collection": "sections"
+    },
+    {
+      "from_field": "articles.contributors[]",
+      "to_collection": "journalists"
+    },
+    {
+      "from_field": "comments.article",
+      "to_collection": "articles"
+    },
+    {
+      "from_field": "comments.commenter",
+      "to_collection": "readers"
+    },
+    {
+      "from_field": "readers.followed_sections[]",
+      "to_collection": "sections"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "sections.editor",
+      "evidence": "ObjectId referencing a journalist document",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "articles.section",
+      "evidence": "ObjectId referencing a section document",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "articles.contributors[]",
+      "evidence": "Array of ObjectIds referencing journalist documents",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "articles.media[]",
+      "evidence": "Array of embedded objects containing media details",
+      "scores": {
+        "Embedding": 1.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "articles.recent_comments[]",
+      "evidence": "Array of embedded objects containing full comment details",
+      "scores": {
+        "Embedding": 1.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "readers.followed_sections[]",
+      "evidence": "Array of ObjectIds referencing section documents",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "comments.article",
+      "evidence": "ObjectId referencing an article document",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false
+}

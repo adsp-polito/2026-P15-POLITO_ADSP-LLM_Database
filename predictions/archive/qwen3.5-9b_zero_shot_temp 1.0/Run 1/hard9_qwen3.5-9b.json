@@ -1,0 +1,257 @@
+{
+  "collections": [
+    "studios",
+    "titles",
+    "reviews",
+    "subscribers",
+    "plans",
+    "playback_telemetry"
+  ],
+  "fields": [
+    {
+      "collection": "studios",
+      "fields": [
+        "_id",
+        "studios.name",
+        "studios.country",
+        "studios.founded_year",
+        "studios.headquarters.street",
+        "studios.headquarters.city",
+        "studios.headquarters.postal_code",
+        "studios.contact_email",
+        "studios.website"
+      ]
+    },
+    {
+      "collection": "titles",
+      "fields": [
+        "_id",
+        "titles.display_name",
+        "titles.kind",
+        "titles.release_year",
+        "titles.season_count",
+        "titles.runtime_minutes",
+        "titles.maturity_rating",
+        "titles.genres[]",
+        "titles.audio_languages[]",
+        "titles.available_from",
+        "titles.studio.studio_id",
+        "titles.studio.name",
+        "titles.studio.country",
+        "titles.cast[].performer",
+        "titles.cast[].character",
+        "titles.cast[].billing_order",
+        "titles.recent_reviews[]._id",
+        "titles.recent_reviews[].rated_title",
+        "titles.recent_reviews[].author",
+        "titles.recent_reviews[].rating",
+        "titles.recent_reviews[].headline",
+        "titles.recent_reviews[].body",
+        "titles.recent_reviews[].posted_at",
+        "titles.recent_reviews[].helpful_votes",
+        "titles.recent_reviews[].contains_spoilers"
+      ]
+    },
+    {
+      "collection": "reviews",
+      "fields": [
+        "_id",
+        "reviews.rated_title",
+        "reviews.author",
+        "reviews.rating",
+        "reviews.headline",
+        "reviews.body",
+        "reviews.posted_at",
+        "reviews.helpful_votes",
+        "reviews.contains_spoilers"
+      ]
+    },
+    {
+      "collection": "subscribers",
+      "fields": [
+        "_id",
+        "subscribers.email",
+        "subscribers.account_holder",
+        "subscribers.signup_date",
+        "subscribers.status",
+        "subscribers.billing_address.street",
+        "subscribers.billing_address.city",
+        "subscribers.billing_address.postal_code",
+        "subscribers.billing_address.country",
+        "subscribers.plan.plan_id",
+        "subscribers.plan.name",
+        "subscribers.plan.monthly_price",
+        "subscribers.profiles[].profile_name",
+        "subscribers.profiles[].is_kids",
+        "subscribers.profiles[].maturity_limit",
+        "subscribers.profiles[].preferred_languages[]",
+        "subscribers.watchlist[]",
+        "subscribers.marketing_opt_in"
+      ]
+    },
+    {
+      "collection": "plans",
+      "fields": [
+        "_id",
+        "plans.name",
+        "plans.monthly_price",
+        "plans.currency",
+        "plans.max_streams",
+        "plans.max_resolution",
+        "plans.ad_supported",
+        "plans.features[]",
+        "plans.available_since"
+      ]
+    },
+    {
+      "collection": "playback_telemetry",
+      "fields": [
+        "_id",
+        "playback_telemetry.account",
+        "playback_telemetry.content",
+        "playback_telemetry.device_type",
+        "playback_telemetry.window_start",
+        "playback_telemetry.window_end",
+        "playback_telemetry.event_count",
+        "playback_telemetry.heartbeats[].recorded_at",
+        "playback_telemetry.heartbeats[].position_sec",
+        "playback_telemetry.heartbeats[].bitrate_kbps",
+        "playback_telemetry.heartbeats[].buffer_ms",
+        "playback_telemetry.cdn_region"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "titles.studio.studio_id",
+      "to_collection": "studios"
+    },
+    {
+      "from_field": "titles.recent_reviews[].author",
+      "to_collection": "subscribers"
+    },
+    {
+      "from_field": "reviews.author",
+      "to_collection": "subscribers"
+    },
+    {
+      "from_field": "subscribers.plan.plan_id",
+      "to_collection": "plans"
+    },
+    {
+      "from_field": "playback_telemetry.account",
+      "to_collection": "subscribers"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "studios.headquarters",
+      "evidence": "Contains nested address details (street, city, postal_code) kept within the studio document.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.05,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "titles.studio",
+      "evidence": "Contains a nested object with an ID and details, but likely intended to be a full reference to the studio document.",
+      "scores": {
+        "Embedding": 0.4,
+        "Referencing": 0.6,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "titles.cast[]",
+      "evidence": "An array of complex objects containing performer, character, and order.",
+      "scores": {
+        "Embedding": 0.85,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.15,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "titles.recent_reviews[]",
+      "evidence": "An array of complex review objects stored directly with the title.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.05,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "subscribers.billing_address",
+      "evidence": "Nested address details embedded within the subscriber document.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "subscribers.plan",
+      "evidence": "Nested object containing plan ID and details, strongly suggesting a reference to the plans collection.",
+      "scores": {
+        "Embedding": 0.3,
+        "Referencing": 0.7,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "subscribers.profiles[]",
+      "evidence": "Array of objects defining user profiles specific to the subscriber.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.1,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "subscribers.watchlist[]",
+      "evidence": "Array of plain values (strings) representing IDs.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.6,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.4,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "playback_telemetry.heartbeats[]",
+      "evidence": "Array of objects containing detailed metrics per heartbeat event.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.05,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false
+}

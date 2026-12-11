@@ -1,0 +1,207 @@
+{
+  "collections": [
+    "datacenters",
+    "clusters",
+    "nodes",
+    "engineers",
+    "incidents",
+    "node_metrics"
+  ],
+  "fields": [
+    {
+      "collection": "datacenters",
+      "fields": [
+        "_id",
+        "name",
+        "provider",
+        "region_code",
+        "address.street",
+        "address.city",
+        "address.postal_code",
+        "address.country",
+        "power_capacity_kw",
+        "tier",
+        "certifications[]",
+        "commissioned_at"
+      ]
+    },
+    {
+      "collection": "clusters",
+      "fields": [
+        "_id",
+        "name",
+        "environment",
+        "kubernetes_version",
+        "datacenter.datacenter_id",
+        "datacenter.name",
+        "datacenter.region_code",
+        "api_endpoint",
+        "node_pools[]",
+        "admins[]",
+        "enabled_addons[]",
+        "recent_incidents[]",
+        "created_at"
+      ]
+    },
+    {
+      "collection": "nodes",
+      "fields": [
+        "_id",
+        "hostname",
+        "assigned_cluster",
+        "pool_name",
+        "ip_address",
+        "os_image",
+        "kernel_version",
+        "cpu_cores",
+        "memory_gib",
+        "status",
+        "hardware.vendor",
+        "hardware.model",
+        "hardware.serial_number",
+        "hardware.rack_unit",
+        "roles[]",
+        "taints[]",
+        "last_heartbeat_at"
+      ]
+    },
+    {
+      "collection": "engineers",
+      "fields": [
+        "_id",
+        "full_name",
+        "email",
+        "team",
+        "timezone",
+        "on_call_eligible",
+        "joined_at"
+      ]
+    },
+    {
+      "collection": "incidents",
+      "fields": [
+        "_id",
+        "affected_cluster",
+        "severity",
+        "status",
+        "summary",
+        "opened_at",
+        "resolved_at",
+        "assignee",
+        "minutes_to_mitigate"
+      ]
+    },
+    {
+      "collection": "node_metrics",
+      "fields": [
+        "_id",
+        "host",
+        "window_start",
+        "window_end",
+        "sample_count",
+        "samples[]"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "clusters.datacenter.datacenter_id",
+      "to_collection": "datacenters"
+    },
+    {
+      "from_field": "clusters.admins[]",
+      "to_collection": "engineers"
+    },
+    {
+      "from_field": "clusters.recent_incidents[]._id",
+      "to_collection": "incidents"
+    },
+    {
+      "from_field": "nodes.assigned_cluster",
+      "to_collection": "clusters"
+    },
+    {
+      "from_field": "incidents.assignee",
+      "to_collection": "engineers"
+    },
+    {
+      "from_field": "node_metrics.host",
+      "to_collection": "nodes"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "datacenters.address",
+      "evidence": "Contains nested objects (street, city, etc.) that are not stored in a separate collection.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "clusters.datacenter",
+      "evidence": "Contains a nested object with a reference (datacenter_id) and copied fields (name, region_code) to avoid a lookup.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.95,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "clusters.node_pools[]",
+      "evidence": "Array of objects containing configuration details (instance_type, zones) that are not stored in a separate collection.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "clusters.recent_incidents[]",
+      "evidence": "Array of objects containing a reference (_id) and copied fields (severity, summary) to avoid a lookup.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.95,
+        "Subset": 0.05,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "nodes.hardware",
+      "evidence": "Contains nested objects (vendor, model, etc.) that are not stored in a separate collection.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "node_metrics.samples[]",
+      "evidence": "Array of objects containing time-ordered measurements (sampled_at, cpu_pct) grouped within a time window.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.95
+      }
+    }
+  ],
+  "truncated": false
+}

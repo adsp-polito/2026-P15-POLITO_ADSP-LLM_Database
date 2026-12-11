@@ -1,0 +1,122 @@
+{
+  "collections": [
+    "members",
+    "books",
+    "loans"
+  ],
+  "fields": [
+    {
+      "collection": "members",
+      "fields": [
+        "_id",
+        "card_number",
+        "first_name",
+        "last_name",
+        "email",
+        "phone",
+        "membership_type",
+        "registered_at",
+        "card_expires_on",
+        "notification_channels",
+        "notification_channels[]",
+        "account_status"
+      ]
+    },
+    {
+      "collection": "books",
+      "fields": [
+        "_id",
+        "isbn",
+        "book_title",
+        "author",
+        "publisher",
+        "publication_year",
+        "language",
+        "format",
+        "subjects",
+        "subjects[]",
+        "page_count",
+        "shelf_location",
+        "copies_total",
+        "copies_available",
+        "added_on"
+      ]
+    },
+    {
+      "collection": "loans",
+      "fields": [
+        "_id",
+        "member_id",
+        "book_id",
+        "branch",
+        "checked_out_at",
+        "due_at",
+        "returned_at",
+        "renewal_count",
+        "status",
+        "late_fee"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "member_id",
+      "to_collection": "members"
+    },
+    {
+      "from_field": "book_id",
+      "to_collection": "books"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "loans.member_id",
+      "evidence": "loans.member_id holds only the ObjectId of a member document (for example 6532a1f47c9e2b0d18f3a101) and copies no member attributes, so it is a plain reference to the members collection.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.03,
+        "Subset": 0.01,
+        "Array": 0.01,
+        "Bucket": 0.03
+      }
+    },
+    {
+      "field": "loans.book_id",
+      "evidence": "loans.book_id holds only the ObjectId of a book document (for example 6532a0e19d4c7f2a5b81c3e1) and copies no book attributes such as title or author, so it is a plain reference to the books collection.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.03,
+        "Subset": 0.01,
+        "Array": 0.01,
+        "Bucket": 0.03
+      }
+    },
+    {
+      "field": "members.notification_channels",
+      "evidence": "notification_channels is a bounded list of plain string values from a fixed enum (email, sms, app, phone), such as ['email','sms'], representing a multi-valued attribute of the member, with no sub-documents and no identifiers.",
+      "scores": {
+        "Embedding": 0.03,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.9,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "books.subjects",
+      "evidence": "subjects is a short list of plain strings describing the book (for example ['Soil science','Gardening','Ecology']), with 2 to 3 values per document, representing a multi-valued attribute rather than references or time-ordered data.",
+      "scores": {
+        "Embedding": 0.03,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
+        "Array": 0.92,
+        "Bucket": 0.01
+      }
+    }
+  ],
+  "truncated": false
+}

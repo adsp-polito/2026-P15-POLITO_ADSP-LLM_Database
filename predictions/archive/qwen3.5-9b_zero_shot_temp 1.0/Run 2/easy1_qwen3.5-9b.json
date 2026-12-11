@@ -1,0 +1,120 @@
+{
+  "collections": [
+    "members",
+    "books",
+    "loans"
+  ],
+  "fields": [
+    {
+      "collection": "members",
+      "fields": [
+        "members._id",
+        "members.card_number",
+        "members.first_name",
+        "members.last_name",
+        "members.email",
+        "members.phone",
+        "members.membership_type",
+        "members.registered_at",
+        "members.card_expires_on",
+        "members.notification_channels[]",
+        "members.account_status"
+      ]
+    },
+    {
+      "collection": "books",
+      "fields": [
+        "books._id",
+        "books.isbn",
+        "books.book_title",
+        "books.author",
+        "books.publisher",
+        "books.publication_year",
+        "books.language",
+        "books.format",
+        "books.subjects[]",
+        "books.page_count",
+        "books.shelf_location",
+        "books.copies_total",
+        "books.copies_available",
+        "books.added_on"
+      ]
+    },
+    {
+      "collection": "loans",
+      "fields": [
+        "loans._id",
+        "loans.member_id",
+        "loans.book_id",
+        "loans.branch",
+        "loans.checked_out_at",
+        "loans.due_at",
+        "loans.returned_at",
+        "loans.renewal_count",
+        "loans.status",
+        "loans.late_fee"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "loans.member_id",
+      "to_collection": "members"
+    },
+    {
+      "from_field": "loans.book_id",
+      "to_collection": "books"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "loans.member_id",
+      "evidence": "Holds an ObjectID value matching the _id format of documents in the 'members' collection.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "loans.book_id",
+      "evidence": "Holds an ObjectID value matching the _id format of documents in the 'books' collection.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "members.notification_channels[]",
+      "evidence": "Contains multiple values from a fixed set of discrete options ('email', 'sms', 'app', 'phone'), representing categories rather than a dense numeric range.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.6,
+        "Array": 0.35,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "books.subjects[]",
+      "evidence": "Contains multiple values from a fixed set of discrete topics, representing categories rather than a dense numeric range.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.65,
+        "Array": 0.3,
+        "Bucket": 0.05
+      }
+    }
+  ],
+  "truncated": false
+}

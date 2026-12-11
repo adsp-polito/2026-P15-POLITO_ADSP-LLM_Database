@@ -1,0 +1,78 @@
+{
+  "collections": [
+    "teams",
+    "hosts",
+    "host_metrics"
+  ],
+  "fields": [
+    {
+      "collection": "teams",
+      "fields": [
+        "_id",
+        "name",
+        "oncall_email",
+        "oncall_email",
+        "slack_channel",
+        "timezone",
+        "created_at"
+      ]
+    },
+    {
+      "collection": "hosts",
+      "fields": [
+        "_id",
+        "hostname",
+        "ip_address",
+        "datacenter",
+        "environment",
+        "os",
+        "cpu_cores",
+        "memory_gb",
+        "agent_version",
+        "status",
+        "team_id",
+        "registered_at",
+        "last_seen_at"
+      ]
+    },
+    {
+      "collection": "host_metrics",
+      "fields": [
+        "_id",
+        "host_id",
+        "metric",
+        "unit",
+        "interval_sec",
+        "start",
+        "end",
+        "count",
+        "samples"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "hosts.team_id",
+      "to_collection": "teams"
+    },
+    {
+      "from_field": "host_metrics.host_id",
+      "to_collection": "hosts"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "hosts.samples",
+      "evidence": "Bucket: The field aggregates time-ordered measurements. Each sample has a timestamp (ts) and a value, grouped into a record that spans a time range (defined by start, end, and interval_sec) and has a count. This matches the definition of a Bucket pattern where multiple time-ordered events are grouped.",
+      "scores": {
+        "Embedding": 0.15,
+        "Referencing": 0.05,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.35,
+        "Bucket": 0.45
+      }
+    }
+  ],
+  "truncated": false
+}

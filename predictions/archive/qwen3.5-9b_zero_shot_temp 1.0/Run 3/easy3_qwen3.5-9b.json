@@ -1,0 +1,109 @@
+{
+  "collections": [
+    "artworks",
+    "conservators",
+    "restoration_projects"
+  ],
+  "fields": [
+    {
+      "collection": "artworks",
+      "fields": [
+        "artworks._id",
+        "artworks.accession_number",
+        "artworks.name",
+        "artworks.artist",
+        "artworks.year_created",
+        "artworks.medium",
+        "artworks.materials[]",
+        "artworks.height_cm",
+        "artworks.width_cm",
+        "artworks.depth_cm",
+        "artworks.gallery",
+        "artworks.acquired_on",
+        "artworks.on_display"
+      ]
+    },
+    {
+      "collection": "conservators",
+      "fields": [
+        "conservators._id",
+        "conservators.full_name",
+        "conservators.email",
+        "conservators.phone",
+        "conservators.studio",
+        "conservators.specialties[]",
+        "conservators.hired_on",
+        "conservators.is_active"
+      ]
+    },
+    {
+      "collection": "restoration_projects",
+      "fields": [
+        "restoration_projects._id",
+        "restoration_projects.project_code",
+        "restoration_projects.artwork_id",
+        "restoration_projects.conservator_id",
+        "restoration_projects.status",
+        "restoration_projects.start_date",
+        "restoration_projects.completion_date",
+        "restoration_projects.estimated_hours",
+        "restoration_projects.budget_eur",
+        "restoration_projects.condition_issues[]",
+        "restoration_projects.condition_issues[].location",
+        "restoration_projects.condition_issues[].issue_type",
+        "restoration_projects.condition_issues[].severity",
+        "restoration_projects.condition_issues[].treatment",
+        "restoration_projects.condition_issues[].notes"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "restoration_projects.artwork_id",
+      "to_collection": "artworks"
+    },
+    {
+      "from_field": "restoration_projects.conservator_id",
+      "to_collection": "conservators"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "artworks.materials[]",
+      "evidence": "This field stores multiple raw materials (e.g., linen canvas, lead white) as a list of strings. It represents a set of attributes belonging to a single entity (the artwork), making it a classic case of Embedding an array of attributes. Array is also highly probable due to the data structure.",
+      "scores": {
+        "Embedding": 0.6,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.4,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "conservators.specialties[]",
+      "evidence": "This field lists multiple professional specialties (e.g., easel paintings, varnish removal) for a single conservator. It embeds multiple string values describing one entity. While structured as an array, the semantic meaning is the aggregation of attributes (Embedding) rather than just a list of items.",
+      "scores": {
+        "Embedding": 0.6,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.4,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "restoration_projects.condition_issues[]",
+      "evidence": "This field contains an array of objects, where each object represents a specific issue (location, type, severity, treatment) on the artwork. This is an Embedding of a complex array of entities within a parent document to avoid creating a separate collection for issues. Array and ExtendedReference scores are high due to the nested structure.",
+      "scores": {
+        "Embedding": 0.7,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.3,
+        "Subset": 0.0,
+        "Array": 0.2,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false
+}

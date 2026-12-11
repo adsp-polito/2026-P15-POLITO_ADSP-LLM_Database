@@ -1,0 +1,51 @@
+{
+  "easy3/Run 1": [
+    "fields: 1 identical entries counted once"
+  ],
+  "easy3/Run 2": [
+    "fields: 1 identical entries counted once"
+  ],
+  "easy3/Run 3": [
+    "fields: 1 identical entries counted once"
+  ],
+  "hard10/Run 2": [
+    "datacenters.address: scores sum to 0.950, renormalized to 1",
+    "datacenters.certifications[]: scores sum to 0.950, renormalized to 1",
+    "clusters.datacenter: scores sum to 0.950, renormalized to 1",
+    "clusters.node_pools[]: scores sum to 0.950, renormalized to 1",
+    "clusters.node_pools[].zones[]: scores sum to 0.950, renormalized to 1",
+    "clusters.admins[]: scores sum to 0.950, renormalized to 1",
+    "clusters.enabled_addons[]: scores sum to 0.950, renormalized to 1",
+    "clusters.recent_incidents[]: scores sum to 0.950, renormalized to 1",
+    "nodes.hardware: scores sum to 0.950, renormalized to 1",
+    "nodes.roles[]: scores sum to 0.950, renormalized to 1",
+    "nodes.taints[]: scores sum to 0.950, renormalized to 1",
+    "node_metrics.samples[]: scores sum to 0.950, renormalized to 1"
+  ],
+  "hard12/Run 2": [
+    "sectors.latest_incidents[]: scores sum to 2.000, renormalized to 1"
+  ],
+  "hard9/Run 3": [
+    "playback_telemetry.heartbeats[]: scores sum to 0.950, renormalized to 1"
+  ],
+  "medium5/Run 3": [
+    "journalists.contact: scores sum to 0.950, renormalized to 1",
+    "articles.media: scores sum to 0.950, renormalized to 1",
+    "readers.followed_sections: scores sum to 0.950, renormalized to 1"
+  ],
+  "medium6/Run 1": [
+    "inventory.product: scores sum to 0.950, renormalized to 1",
+    "repair_tickets.customer: scores sum to 0.950, renormalized to 1"
+  ],
+  "medium6/Run 3": [
+    "inventory.product: scores sum to 0.950, renormalized to 1",
+    "repair_tickets.customer: scores sum to 0.950, renormalized to 1"
+  ],
+  "medium8/Run 2": [
+    "reports.exam_ids: scores sum to 0.950, renormalized to 1",
+    "reports.findings: scores sum to 0.950, renormalized to 1"
+  ],
+  "medium8/Run 3": [
+    "pattern 'exams' has no field path (collection-level label)"
+  ]
+}

@@ -1,0 +1,328 @@
+{
+  "collections": [
+    "datacenters",
+    "clusters",
+    "nodes",
+    "engineers",
+    "incidents",
+    "node_metrics"
+  ],
+  "fields": [
+    {
+      "collection": "datacenters",
+      "fields": [
+        "_id",
+        "name",
+        "provider",
+        "region_code",
+        "address",
+        "address.street",
+        "address.city",
+        "address.postal_code",
+        "address.country",
+        "power_capacity_kw",
+        "tier",
+        "certifications[]",
+        "commissioned_at"
+      ]
+    },
+    {
+      "collection": "clusters",
+      "fields": [
+        "_id",
+        "name",
+        "environment",
+        "kubernetes_version",
+        "datacenter",
+        "datacenter.datacenter_id",
+        "datacenter.name",
+        "datacenter.region_code",
+        "api_endpoint",
+        "node_pools[]",
+        "node_pools[].pool_name",
+        "node_pools[].instance_type",
+        "node_pools[].min_nodes",
+        "node_pools[].max_nodes",
+        "node_pools[].zones[]",
+        "admins[]",
+        "enabled_addons[]",
+        "recent_incidents[]",
+        "recent_incidents[]._id",
+        "recent_incidents[].affected_cluster",
+        "recent_incidents[].severity",
+        "recent_incidents[].status",
+        "recent_incidents[].summary",
+        "recent_incidents[].opened_at",
+        "recent_incidents[].resolved_at",
+        "recent_incidents[].assignee",
+        "recent_incidents[].minutes_to_mitigate",
+        "created_at"
+      ]
+    },
+    {
+      "collection": "nodes",
+      "fields": [
+        "_id",
+        "hostname",
+        "assigned_cluster",
+        "pool_name",
+        "ip_address",
+        "os_image",
+        "kernel_version",
+        "cpu_cores",
+        "memory_gib",
+        "status",
+        "hardware",
+        "hardware.vendor",
+        "hardware.model",
+        "hardware.serial_number",
+        "hardware.rack_unit",
+        "roles[]",
+        "taints[]",
+        "last_heartbeat_at"
+      ]
+    },
+    {
+      "collection": "engineers",
+      "fields": [
+        "_id",
+        "full_name",
+        "email",
+        "team",
+        "timezone",
+        "on_call_eligible",
+        "joined_at"
+      ]
+    },
+    {
+      "collection": "incidents",
+      "fields": [
+        "_id",
+        "affected_cluster",
+        "severity",
+        "status",
+        "summary",
+        "opened_at",
+        "resolved_at",
+        "assignee",
+        "minutes_to_mitigate"
+      ]
+    },
+    {
+      "collection": "node_metrics",
+      "fields": [
+        "_id",
+        "host",
+        "window_start",
+        "window_end",
+        "sample_count",
+        "samples[]",
+        "samples[].sampled_at",
+        "samples[].cpu_pct",
+        "samples[].mem_pct",
+        "samples[].load_1m",
+        "samples[].disk_iops"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "clusters.datacenter.datacenter_id",
+      "to_collection": "datacenters"
+    },
+    {
+      "from_field": "clusters.admins[]",
+      "to_collection": "engineers"
+    },
+    {
+      "from_field": "clusters.recent_incidents[]._id",
+      "to_collection": "incidents"
+    },
+    {
+      "from_field": "clusters.recent_incidents[].assignee",
+      "to_collection": "engineers"
+    },
+    {
+      "from_field": "nodes.assigned_cluster",
+      "to_collection": "clusters"
+    },
+    {
+      "from_field": "incidents.affected_cluster",
+      "to_collection": "clusters"
+    },
+    {
+      "from_field": "incidents.assignee",
+      "to_collection": "engineers"
+    },
+    {
+      "from_field": "node_metrics.host",
+      "to_collection": "nodes"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "datacenters.address",
+      "evidence": "Address is a small fixed-structure object embedded within the datacenter document.",
+      "scores": {
+        "Embedding": 1.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "datacenters.certifications[]",
+      "evidence": "A simple list of certification strings.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.datacenter",
+      "evidence": "Contains the datacenter_id plus frequently accessed fields like name and region_code to avoid joins.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 1.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.node_pools[]",
+      "evidence": "An array of objects defining pool configurations that belong exclusively to the cluster.",
+      "scores": {
+        "Embedding": 1.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.admins[]",
+      "evidence": "A list of ObjectIds referencing the engineers collection.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.enabled_addons[]",
+      "evidence": "A simple list of strings.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.recent_incidents[]",
+      "evidence": "A subset of the full incidents collection embedded for quick access to latest events.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 1.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "nodes.hardware",
+      "evidence": "Hardware specifications embedded as a nested object.",
+      "scores": {
+        "Embedding": 1.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "nodes.roles[]",
+      "evidence": "Simple array of strings.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "nodes.taints[]",
+      "evidence": "Simple array of strings.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "node_metrics.samples[]",
+      "evidence": "The document buckets time-series samples for a specific host within a time window.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 1.0
+      }
+    }
+  ],
+  "truncated": false,
+  "meta": {
+    "model": "google/gemma-4-31b-it",
+    "model_returned": "google/gemma-4-31b-it",
+    "provider": "Friendli",
+    "prompt_name": "zero_shot",
+    "prompt_sha256": "6ddcb2173f90",
+    "seed": 1,
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0.0,
+    "presence_penalty": 0.0,
+    "repetition_penalty": 1.0,
+    "max_tokens": 8000,
+    "reasoning": {
+      "effort": "none"
+    },
+    "input_tokens": 12140,
+    "output_tokens": 1709,
+    "reasoning_tokens": 0,
+    "cost_usd": 0.0023832,
+    "finish": "stop",
+    "latency_s": 7.2,
+    "dataset_version": "unset",
+    "dataset_sha256": "d14c9a5c8147",
+    "evaluator_version": "unset",
+    "evaluator_sha256": "75346a1f60dc",
+    "timestamp_utc": "2026-12-04T10:09:10+00:00",
+    "notebook": "Inference_gemma4_31b.ipynb",
+    "thinking": false
+  }
+}

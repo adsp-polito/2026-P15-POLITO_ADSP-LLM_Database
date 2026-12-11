@@ -1,0 +1,227 @@
+{
+  "collections": [
+    "datacenters",
+    "clusters",
+    "nodes",
+    "engineers",
+    "incidents",
+    "node_metrics"
+  ],
+  "fields": [
+    {
+      "collection": "datacenters",
+      "fields": [
+        "_id",
+        "name",
+        "provider",
+        "region_code",
+        "address.street",
+        "address.city",
+        "address.postal_code",
+        "address.country",
+        "power_capacity_kw",
+        "tier",
+        "certifications[]",
+        "commissioned_at"
+      ]
+    },
+    {
+      "collection": "clusters",
+      "fields": [
+        "_id",
+        "name",
+        "environment",
+        "kubernetes_version",
+        "datacenter.datacenter_id",
+        "datacenter.name",
+        "datacenter.region_code",
+        "api_endpoint",
+        "node_pools[]",
+        "node_pools[].pool_name",
+        "node_pools[].instance_type",
+        "node_pools[].min_nodes",
+        "node_pools[].max_nodes",
+        "node_pools[].zones[]",
+        "admins[]",
+        "admins[].<embedded_id>",
+        "enabled_addons[]",
+        "recent_incidents[]",
+        "recent_incidents[].<embedded_id>",
+        "recent_incidents[].affected_cluster",
+        "recent_incidents[].severity",
+        "recent_incidents[].status",
+        "recent_incidents[].summary",
+        "recent_incidents[].opened_at",
+        "recent_incidents[].resolved_at",
+        "recent_incidents[].assignee",
+        "recent_incidents[].minutes_to_mitigate",
+        "created_at"
+      ]
+    },
+    {
+      "collection": "nodes",
+      "fields": [
+        "_id",
+        "hostname",
+        "assigned_cluster",
+        "pool_name",
+        "ip_address",
+        "os_image",
+        "kernel_version",
+        "cpu_cores",
+        "memory_gib",
+        "status",
+        "hardware.vendor",
+        "hardware.model",
+        "hardware.serial_number",
+        "hardware.rack_unit",
+        "roles[]",
+        "taints[]",
+        "last_heartbeat_at"
+      ]
+    },
+    {
+      "collection": "engineers",
+      "fields": [
+        "_id",
+        "full_name",
+        "email",
+        "team",
+        "timezone",
+        "on_call_eligible",
+        "joined_at"
+      ]
+    },
+    {
+      "collection": "incidents",
+      "fields": [
+        "_id",
+        "affected_cluster",
+        "severity",
+        "status",
+        "summary",
+        "opened_at",
+        "resolved_at",
+        "assignee",
+        "minutes_to_mitigate"
+      ]
+    },
+    {
+      "collection": "node_metrics",
+      "fields": [
+        "_id",
+        "host",
+        "window_start",
+        "window_end",
+        "sample_count",
+        "samples[]",
+        "samples[].sampled_at",
+        "samples[].cpu_pct",
+        "samples[].mem_pct",
+        "samples[].load_1m",
+        "samples[].disk_iops"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "clusters.datacenter.datacenter_id",
+      "to_collection": "datacenters"
+    },
+    {
+      "from_field": "clusters.admins[]",
+      "to_collection": "engineers"
+    },
+    {
+      "from_field": "clusters.recent_incidents[].assignee",
+      "to_collection": "engineers"
+    },
+    {
+      "from_field": "nodes.assigned_cluster",
+      "to_collection": "clusters"
+    },
+    {
+      "from_field": "incidents.assignee",
+      "to_collection": "engineers"
+    },
+    {
+      "from_field": "node_metrics.host",
+      "to_collection": "nodes"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "datacenters.address",
+      "evidence": "The 'address' field is an object containing street, city, postal_code, and country. These details are tightly coupled and rarely change independently of the datacenter itself, making them a natural fit for embedding rather than referencing a separate address collection.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.03,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "clusters.datacenter",
+      "evidence": "The 'datacenter' field is an object containing the datacenter_id (reference) plus redundant data (name, region_code). This structure embeds the reference and necessary context within the cluster document to avoid a join, which is a common pattern for reducing query complexity in read-heavy workloads.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.05,
+        "ExtendedReference": 0.03,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "clusters.node_pools[]",
+      "evidence": "This is an array of objects defining configuration for different node groups within a cluster. The items are distinct entities that vary in number and structure per cluster, fitting the definition of an Array of Objects.",
+      "scores": {
+        "Embedding": 0.1,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.9,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.recent_incidents[]",
+      "evidence": "This is an array of objects representing a history of incidents. While the objects contain references (assignee), the container itself is an array of complex data, fitting the Array pattern.",
+      "scores": {
+        "Embedding": 0.15,
+        "Referencing": 0.05,
+        "ExtendedReference": 0.05,
+        "Subset": 0.0,
+        "Array": 0.7,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "nodes.hardware",
+      "evidence": "Similar to 'address', 'hardware' is an object containing vendor, model, serial_number, and rack_unit. These attributes describe the physical hardware and are intrinsic to the node, making embedding the most efficient design.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.03,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "node_metrics.samples[]",
+      "evidence": "This is an array of objects containing time-series data points (cpu_pct, mem_pct, etc.). The high cardinality and temporal nature of the data make an array the only viable pattern.",
+      "scores": {
+        "Embedding": 0.05,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.95,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false
+}

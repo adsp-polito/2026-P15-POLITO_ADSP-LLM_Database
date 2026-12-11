@@ -1,0 +1,7 @@
+GT \ Pred,Embedding,Referencing,ExtendedReference,Subset,Array,Bucket,Conflict
+Embedding,51,0,0,0,3,2,0
+Referencing,1,32,0,2,2,0,0
+ExtendedReference,6,0,8,0,0,0,0
+Subset,7,0,1,5,0,0,0
+Array,1,0,0,0,28,0,2
+Bucket,6,0,0,0,0,4,0

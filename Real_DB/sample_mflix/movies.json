@@ -1,0 +1,511 @@
+[
+  {
+    "_id": {
+      "$oid": "573a13a1f29313caabd06efc"
+    },
+    "plot": "Plainclothes policemen Brian and Mike use an elderly woman's apartment for surveillance, hoping to catch a fugitive gangster. They develop a warm relationship with their hostess, whom they ...",
+    "genres": [
+      "Action",
+      "Crime",
+      "Romance"
+    ],
+    "runtime": {
+      "$numberInt": "92"
+    },
+    "cast": [
+      "Louis Koo",
+      "Francis Ng",
+      "Matt Chow",
+      "Tony Ho"
+    ],
+    "num_mflix_comments": {
+      "$numberInt": "2"
+    },
+    "poster": "https://m.media-amazon.com/images/M/MV5BNTczNjg2MDg5NV5BMl5BanBnXkFtZTcwNDczMDQyMQ@@._V1_SY1000_SX677_AL_.jpg",
+    "title": "Bullets Over Summer",
+    "fullplot": "Plainclothes policemen Brian and Mike use an elderly woman's apartment for surveillance, hoping to catch a fugitive gangster. They develop a warm relationship with their hostess, whom they call \"granny.\" Meanwhile, each man develops a romantic relationship: Brian with a strange wandering teenage girl, and Mike with a pregnant woman at the dry cleaning shop. When the gangster returns to his flat, Brian and Mike are forced into an explosive confrontation.",
+    "languages": [
+      "Cantonese"
+    ],
+    "released": {
+      "$date": {
+        "$numberLong": "933811200000"
+      }
+    },
+    "directors": [
+      "Wilson Yip"
+    ],
+    "writers": [
+      "Ben Cheung",
+      "Matt Chow",
+      "Wilson Yip"
+    ],
+    "awards": {
+      "wins": {
+        "$numberInt": "7"
+      },
+      "nominations": {
+        "$numberInt": "3"
+      },
+      "text": "7 wins & 3 nominations."
+    },
+    "lastupdated": "2015-08-13 00:04:38.287000000",
+    "year": {
+      "$numberInt": "1999"
+    },
+    "imdb": {
+      "rating": {
+        "$numberDouble": "6.7"
+      },
+      "votes": {
+        "$numberInt": "459"
+      },
+      "id": {
+        "$numberInt": "214555"
+      }
+    },
+    "countries": [
+      "Hong Kong"
+    ],
+    "type": "movie",
+    "tomatoes": {
+      "viewer": {
+        "rating": {
+          "$numberDouble": "3.7"
+        },
+        "numReviews": {
+          "$numberInt": "406"
+        },
+        "meter": {
+          "$numberInt": "78"
+        }
+      },
+      "dvd": {
+        "$date": {
+          "$numberLong": "975974400000"
+        }
+      },
+      "lastUpdated": {
+        "$date": {
+          "$numberLong": "1436897222000"
+        }
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "573a13b0f29313caabd340af"
+    },
+    "plot": "A nameless 'noir' detective, still mourning the loss of his wife, investigates a mysterious death in a Buddhist temple, but his logical, left-brained crime-solving skills are useless in the intuitive, non-linear world of Zen.",
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Mystery"
+    ],
+    "runtime": {
+      "$numberInt": "71"
+    },
+    "metacritic": {
+      "$numberInt": "27"
+    },
+    "cast": [
+      "Duane Sharp",
+      "Kim Chan",
+      "Debra Miller",
+      "Ezra Buzzington"
+    ],
+    "num_mflix_comments": {
+      "$numberInt": "2"
+    },
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTIwNjY3MDg0NV5BMl5BanBnXkFtZTcwNjY2MzUzMQ@@._V1_SY1000_SX677_AL_.jpg",
+    "title": "Zen Noir",
+    "fullplot": "A nameless 'noir' detective, still mourning the loss of his wife, investigates a mysterious death in a Buddhist temple, but his logical, left-brained crime-solving skills are useless in the intuitive, non-linear world of Zen.",
+    "languages": [
+      "English"
+    ],
+    "released": {
+      "$date": {
+        "$numberLong": "1082505600000"
+      }
+    },
+    "directors": [
+      "Marc Rosenbush"
+    ],
+    "writers": [
+      "Marc Rosenbush"
+    ],
+    "awards": {
+      "wins": {
+        "$numberInt": "5"
+      },
+      "nominations": {
+        "$numberInt": "1"
+      },
+      "text": "5 wins & 1 nomination."
+    },
+    "lastupdated": "2015-08-26 01:06:09.213000000",
+    "year": {
+      "$numberInt": "2004"
+    },
+    "imdb": {
+      "rating": {
+        "$numberDouble": "6.5"
+      },
+      "votes": {
+        "$numberInt": "259"
+      },
+      "id": {
+        "$numberInt": "407337"
+      }
+    },
+    "countries": [
+      "USA"
+    ],
+    "type": "movie",
+    "tomatoes": {
+      "website": "http://www.zenmovie.com/",
+      "viewer": {
+        "rating": {
+          "$numberDouble": "3.8"
+        },
+        "numReviews": {
+          "$numberInt": "566"
+        },
+        "meter": {
+          "$numberInt": "68"
+        }
+      },
+      "dvd": {
+        "$date": {
+          "$numberLong": "1179187200000"
+        }
+      },
+      "critic": {
+        "rating": {
+          "$numberDouble": "3.4"
+        },
+        "numReviews": {
+          "$numberInt": "14"
+        },
+        "meter": {
+          "$numberInt": "29"
+        }
+      },
+      "lastUpdated": {
+        "$date": {
+          "$numberLong": "1441136038000"
+        }
+      },
+      "rotten": {
+        "$numberInt": "10"
+      },
+      "production": "Magic Lamp Releasing",
+      "fresh": {
+        "$numberInt": "4"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "573a13bbf29313caabd52bf0"
+    },
+    "countries": [
+      "Italy"
+    ],
+    "genres": [
+      "Comedy",
+      "Sci-Fi"
+    ],
+    "runtime": {
+      "$numberInt": "100"
+    },
+    "cast": [
+      "Simona Banchi",
+      "Andrea Blarzino",
+      "Valentina D'Alessandro",
+      "Valeria Ferrari"
+    ],
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTYzMjg2MTM1NF5BMl5BanBnXkFtZTcwNTk4MDg5MQ@@._V1_SY1000_SX677_AL_.jpg",
+    "title": "Fascisti su Marte",
+    "lastupdated": "2015-09-02 00:32:49.193000000",
+    "languages": [
+      "Italian"
+    ],
+    "released": {
+      "$date": {
+        "$numberLong": "1161907200000"
+      }
+    },
+    "directors": [
+      "Corrado Guzzanti",
+      "Igor Skofic"
+    ],
+    "writers": [
+      "Paola Cannatello",
+      "Corrado Guzzanti"
+    ],
+    "awards": {
+      "wins": {
+        "$numberInt": "0"
+      },
+      "nominations": {
+        "$numberInt": "2"
+      },
+      "text": "2 nominations."
+    },
+    "year": {
+      "$numberInt": "2006"
+    },
+    "imdb": {
+      "rating": {
+        "$numberDouble": "6.7"
+      },
+      "votes": {
+        "$numberInt": "636"
+      },
+      "id": {
+        "$numberInt": "888496"
+      }
+    },
+    "type": "movie",
+    "tomatoes": {
+      "viewer": {
+        "rating": {
+          "$numberInt": "0"
+        },
+        "numReviews": {
+          "$numberInt": "0"
+        }
+      },
+      "lastUpdated": {
+        "$date": {
+          "$numberLong": "1438798253000"
+        }
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "573a13bcf29313caabd570ac"
+    },
+    "plot": "This visually stunning directorial debut is set in a place lost in time in northern Argentina. Alvaro is a gay man whose is an outsider. He works for the violent El Turo, a captain of the ...",
+    "genres": [
+      "Drama"
+    ],
+    "runtime": {
+      "$numberInt": "85"
+    },
+    "rated": "UNRATED",
+    "cast": [
+      "Jorge Romèn",
+      "Daniel Valenzuela",
+      "Josè Muèoz",
+      "Alfredo Rivas"
+    ],
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTY0MDY2MDE4MF5BMl5BanBnXkFtZTcwMDI0OTQxMg@@._V1_SY1000_SX677_AL_.jpg",
+    "title": "La leèn",
+    "fullplot": "This visually stunning directorial debut is set in a place lost in time in northern Argentina. Alvaro is a gay man whose is an outsider. He works for the violent El Turo, a captain of the water bus which links isolated communities. But El Turo is threatened by Alvaro's sexuality and starts harassing him.",
+    "languages": [
+      "Spanish"
+    ],
+    "released": {
+      "$date": {
+        "$numberLong": "1223596800000"
+      }
+    },
+    "directors": [
+      "Santiago Otheguy"
+    ],
+    "writers": [
+      "Santiago Otheguy (screenplay)",
+      "Santiago Otheguy (story)",
+      "Juan Solanas (story)"
+    ],
+    "awards": {
+      "wins": {
+        "$numberInt": "4"
+      },
+      "nominations": {
+        "$numberInt": "5"
+      },
+      "text": "4 wins & 5 nominations."
+    },
+    "lastupdated": "2015-07-13 00:25:29.247000000",
+    "year": {
+      "$numberInt": "2007"
+    },
+    "imdb": {
+      "rating": {
+        "$numberDouble": "6.7"
+      },
+      "votes": {
+        "$numberInt": "265"
+      },
+      "id": {
+        "$numberInt": "971170"
+      }
+    },
+    "countries": [
+      "Argentina",
+      "France"
+    ],
+    "type": "movie",
+    "tomatoes": {
+      "viewer": {
+        "rating": {
+          "$numberDouble": "3.5"
+        },
+        "numReviews": {
+          "$numberInt": "278"
+        },
+        "meter": {
+          "$numberInt": "63"
+        }
+      },
+      "dvd": {
+        "$date": {
+          "$numberLong": "1229385600000"
+        }
+      },
+      "critic": {
+        "rating": {
+          "$numberDouble": "6.5"
+        },
+        "numReviews": {
+          "$numberInt": "6"
+        },
+        "meter": {
+          "$numberInt": "83"
+        }
+      },
+      "lastUpdated": {
+        "$date": {
+          "$numberLong": "1437330820000"
+        }
+      },
+      "rotten": {
+        "$numberInt": "1"
+      },
+      "production": "Water Bearer Films",
+      "fresh": {
+        "$numberInt": "5"
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "573a13c0f29313caabd60b63"
+    },
+    "plot": "A Puerto Rican family living in the area of Humboldt Park in west Chicago face what may be their last Christmas together.",
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "runtime": {
+      "$numberInt": "98"
+    },
+    "metacritic": {
+      "$numberInt": "50"
+    },
+    "rated": "PG-13",
+    "cast": [
+      "Alfred Molina",
+      "Elizabeth Peèa",
+      "Freddy Rodrèguez",
+      "Luis Guzmèn"
+    ],
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjAzMzE3NTQxOV5BMl5BanBnXkFtZTcwMzk1OTI5MQ@@._V1_SY1000_SX677_AL_.jpg",
+    "title": "Nothing Like the Holidays",
+    "fullplot": "A Puerto Rican family living in the area of Humboldt Park in west Chicago face what may be their last Christmas together.",
+    "languages": [
+      "English"
+    ],
+    "released": {
+      "$date": {
+        "$numberLong": "1229040000000"
+      }
+    },
+    "directors": [
+      "Alfredo Rodriguez de Villa"
+    ],
+    "writers": [
+      "Alison Swan (screenplay)",
+      "Rick Najera (screenplay)",
+      "Robert Teitel (story)",
+      "Rene M. Rigal (story)"
+    ],
+    "awards": {
+      "wins": {
+        "$numberInt": "1"
+      },
+      "nominations": {
+        "$numberInt": "4"
+      },
+      "text": "1 win & 4 nominations."
+    },
+    "lastupdated": "2015-08-20 00:17:04.720000000",
+    "year": {
+      "$numberInt": "2008"
+    },
+    "imdb": {
+      "rating": {
+        "$numberDouble": "6.2"
+      },
+      "votes": {
+        "$numberInt": "2904"
+      },
+      "id": {
+        "$numberInt": "1151915"
+      }
+    },
+    "countries": [
+      "USA"
+    ],
+    "type": "movie",
+    "tomatoes": {
+      "website": "http://www.nothingliketheholidays.com",
+      "viewer": {
+        "rating": {
+          "$numberInt": "3"
+        },
+        "numReviews": {
+          "$numberInt": "32326"
+        },
+        "meter": {
+          "$numberInt": "41"
+        }
+      },
+      "dvd": {
+        "$date": {
+          "$numberLong": "1256601600000"
+        }
+      },
+      "critic": {
+        "rating": {
+          "$numberDouble": "5.7"
+        },
+        "numReviews": {
+          "$numberInt": "94"
+        },
+        "meter": {
+          "$numberInt": "52"
+        }
+      },
+      "boxOffice": "$7.5M",
+      "consensus": "The performances are the strength of Nothing Like the Holidays, a rather ordinary holiday comedy with a latin twist.",
+      "rotten": {
+        "$numberInt": "45"
+      },
+      "production": "Overture",
+      "lastUpdated": {
+        "$date": {
+          "$numberLong": "1440612530000"
+        }
+      },
+      "fresh": {
+        "$numberInt": "49"
+      }
+    }
+  }
+]

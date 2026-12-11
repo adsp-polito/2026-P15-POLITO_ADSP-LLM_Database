@@ -1,0 +1,296 @@
+{
+  "collections": [
+    "datacenters",
+    "clusters",
+    "nodes",
+    "engineers",
+    "incidents",
+    "node_metrics"
+  ],
+  "fields": [
+    {
+      "collection": "datacenters",
+      "fields": [
+        "_id",
+        "name",
+        "provider",
+        "region_code",
+        "address",
+        "address.street",
+        "address.city",
+        "address.postal_code",
+        "address.country",
+        "power_capacity_kw",
+        "tier",
+        "certifications",
+        "commissioned_at"
+      ]
+    },
+    {
+      "collection": "clusters",
+      "fields": [
+        "_id",
+        "name",
+        "environment",
+        "kubernetes_version",
+        "datacenter",
+        "datacenter.datacenter_id",
+        "datacenter.name",
+        "datacenter.region_code",
+        "api_endpoint",
+        "node_pools",
+        "node_pools[].pool_name",
+        "node_pools[].instance_type",
+        "node_pools[].min_nodes",
+        "node_pools[].max_nodes",
+        "node_pools[].zones",
+        "node_pools[].zones[]",
+        "admins",
+        "admins[]",
+        "enabled_addons",
+        "recent_incidents",
+        "recent_incidents[]",
+        "recent_incidents[].affected_cluster",
+        "recent_incidents[].severity",
+        "recent_incidents[].status",
+        "recent_incidents[].summary",
+        "recent_incidents[].opened_at",
+        "recent_incidents[].assignee",
+        "recent_incidents[].resolved_at",
+        "recent_incidents[].minutes_to_mitigate",
+        "created_at"
+      ]
+    },
+    {
+      "collection": "nodes",
+      "fields": [
+        "_id",
+        "hostname",
+        "assigned_cluster",
+        "pool_name",
+        "ip_address",
+        "os_image",
+        "kernel_version",
+        "cpu_cores",
+        "memory_gib",
+        "status",
+        "hardware",
+        "hardware.vendor",
+        "hardware.model",
+        "hardware.serial_number",
+        "hardware.rack_unit",
+        "roles",
+        "roles[]",
+        "taints",
+        "taints[]",
+        "last_heartbeat_at"
+      ]
+    },
+    {
+      "collection": "engineers",
+      "fields": [
+        "_id",
+        "full_name",
+        "email",
+        "team",
+        "timezone",
+        "on_call_eligible",
+        "joined_at"
+      ]
+    },
+    {
+      "collection": "incidents",
+      "fields": [
+        "_id",
+        "affected_cluster",
+        "severity",
+        "status",
+        "summary",
+        "opened_at",
+        "assignee",
+        "resolved_at",
+        "minutes_to_mitigate"
+      ]
+    },
+    {
+      "collection": "node_metrics",
+      "fields": [
+        "_id",
+        "host",
+        "window_start",
+        "window_end",
+        "sample_count",
+        "samples",
+        "samples[].sampled_at",
+        "samples[].cpu_pct",
+        "samples[].mem_pct",
+        "samples[].load_1m",
+        "samples[].disk_iops"
+      ]
+    },
+    {
+      "collection": "node_metrics",
+      "fields": [
+        "samples",
+        "samples[].sampled_at",
+        "samples[].cpu_pct",
+        "samples[].mem_pct",
+        "samples[].load_1m",
+        "samples[].disk_iops"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "clusters.datacenter.datacenter_id",
+      "to_collection": "datacenters"
+    },
+    {
+      "from_field": "clusters.admins[]",
+      "to_collection": "engineers"
+    },
+    {
+      "from_field": "clusters.recent_incidents[].assignee",
+      "to_collection": "engineers"
+    },
+    {
+      "from_field": "nodes.assigned_cluster",
+      "to_collection": "clusters"
+    },
+    {
+      "from_field": "incidents.assignee",
+      "to_collection": "engineers"
+    },
+    {
+      "from_field": "incidents.affected_cluster",
+      "to_collection": "clusters"
+    },
+    {
+      "from_field": "node_metrics.host",
+      "to_collection": "nodes"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "datacenters.address",
+      "evidence": "Nested object containing address details (street, city, etc.) that do not exist in a separate collection, purely descriptive attributes of the datacenter.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "clusters.datacenter",
+      "evidence": "Embedded object containing the datacenter ID and name. While it holds an ID (reference), the inclusion of 'name' and 'region_code' without a full lookup suggests an embedding pattern optimized for display, though it acts as an extended reference in strict terms. Given the schema requires it, it is a subset of the datacenter document embedded directly.",
+      "scores": {
+        "Embedding": 0.4,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.4,
+        "Subset": 0.2,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.admins[]",
+      "evidence": "An array of objectIds pointing directly to the 'engineers' collection. No attributes are copied.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.node_pools[]",
+      "evidence": "Array of sub-documents describing node pools. These are not in a separate collection.",
+      "scores": {
+        "Embedding": 1.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.enabled_addons[]",
+      "evidence": "Array of plain string values representing a multi-valued attribute.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.recent_incidents[]",
+      "evidence": "Array of embedded sub-documents containing incident summaries. While they reference the full incident document via an embedded ID, the structure (embedded with limited context) and the 'recent' qualifier imply a Subset pattern (latest N incidents).",
+      "scores": {
+        "Embedding": 0.3,
+        "Referencing": 0.1,
+        "ExtendedReference": 0.3,
+        "Subset": 0.3,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "incidents.affected_cluster",
+      "evidence": "String field holding a cluster ID. Although likely a reference to 'clusters', the schema type is 'string' rather than 'objectid', suggesting a normalized stored value or a loose reference implementation rather than a strict direct ObjectId reference.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.4,
+        "ExtendedReference": 0.6,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "nodes.hardware",
+      "evidence": "Nested object with hardware details. Not in a separate collection.",
+      "scores": {
+        "Embedding": 0.98,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "node_metrics.samples[]",
+      "evidence": "Array of time-ordered measurements (cpu, mem, load) within a bounded window. Matches the 'Bucket' definition of grouped time-ordered events.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 1.0
+      }
+    },
+    {
+      "field": "node_metrics.samples[]",
+      "evidence": "Array of objects containing metric samples.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    }
+  ],
+  "truncated": false
+}

@@ -1,0 +1,333 @@
+{
+ "model": "haiku",
+ "slug": "anthropic/claude-haiku-5.5",
+ "reasoning": "medium",
+ "prompt": "final",
+ "raw": {
+  "collections": [
+   "comments",
+   "movies",
+   "sessions",
+   "theaters",
+   "users"
+  ],
+  "fields": [
+   {
+    "collection": "comments",
+    "fields": [
+     "_id",
+     "name",
+     "email",
+     "movie_id",
+     "text",
+     "date"
+    ]
+   },
+   {
+    "collection": "movies",
+    "fields": [
+     "_id",
+     "plot",
+     "genres[]",
+     "runtime",
+     "cast[]",
+     "num_mflix_comments",
+     "poster",
+     "title",
+     "fullplot",
+     "languages[]",
+     "released",
+     "directors[]",
+     "writers[]",
+     "awards",
+     "awards.wins",
+     "awards.nominations",
+     "awards.text",
+     "lastupdated",
+     "year",
+     "imdb",
+     "imdb.rating",
+     "imdb.votes",
+     "imdb.id",
+     "countries[]",
+     "type",
+     "tomatoes",
+     "tomatoes.viewer",
+     "tomatoes.viewer.rating",
+     "tomatoes.viewer.numReviews",
+     "tomatoes.viewer.meter",
+     "tomatoes.dvd",
+     "tomatoes.lastUpdated",
+     "tomatoes.website",
+     "tomatoes.critic",
+     "tomatoes.critic.rating",
+     "tomatoes.critic.numReviews",
+     "tomatoes.critic.meter",
+     "tomatoes.rotten",
+     "tomatoes.production",
+     "tomatoes.fresh",
+     "tomatoes.boxOffice",
+     "tomatoes.consensus",
+     "metacritic",
+     "rated"
+    ]
+   },
+   {
+    "collection": "sessions",
+    "fields": [
+     "_id",
+     "user_id",
+     "jwt"
+    ]
+   },
+   {
+    "collection": "theaters",
+    "fields": [
+     "_id",
+     "theaterId",
+     "location",
+     "location.address",
+     "location.address.street1",
+     "location.address.city",
+     "location.address.state",
+     "location.address.zipcode",
+     "location.address.street2",
+     "location.geo",
+     "location.geo.type",
+     "location.geo.coordinates[]"
+    ]
+   },
+   {
+    "collection": "users",
+    "fields": [
+     "_id",
+     "name",
+     "email",
+     "password"
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "from_field": "comments.movie_id",
+    "to_collection": "movies"
+   },
+   {
+    "from_field": "sessions.user_id",
+    "to_collection": "users"
+   }
+  ],
+  "patterns": [
+   {
+    "field": "comments.movie_id",
+    "evidence": "Single ObjectId pointing to a movies _id; no movie attributes are copied into the comment, so it is a plain reference.",
+    "scores": {
+     "Embedding": 0.0,
+     "Referencing": 1.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 0.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "sessions.user_id",
+    "evidence": "String holding the user's email (matching the email in the jwt identity), pointing to a users document; only the identifier is stored, so it is a plain reference.",
+    "scores": {
+     "Embedding": 0.0,
+     "Referencing": 1.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 0.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "movies.awards",
+    "evidence": "Nested object with wins, nominations and text that exists only inside the movie document.",
+    "scores": {
+     "Embedding": 1.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 0.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "movies.imdb",
+    "evidence": "Nested object with rating, votes and id describing the movie, stored only inside the movie.",
+    "scores": {
+     "Embedding": 1.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 0.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "movies.tomatoes",
+    "evidence": "Large nested object with viewer, critic, dates and review statistics, stored only inside the movie.",
+    "scores": {
+     "Embedding": 1.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 0.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "movies.tomatoes.viewer",
+    "evidence": "Nested object with rating, numReviews and meter inside the tomatoes object.",
+    "scores": {
+     "Embedding": 1.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 0.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "movies.tomatoes.critic",
+    "evidence": "Nested object with rating, numReviews and meter inside the tomatoes object.",
+    "scores": {
+     "Embedding": 1.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 0.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "movies.genres[]",
+    "evidence": "Bounded list of plain string values such as Action, Crime and Romance.",
+    "scores": {
+     "Embedding": 0.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 1.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "movies.cast[]",
+    "evidence": "Bounded list of actor name strings, ordinary multi-valued attribute.",
+    "scores": {
+     "Embedding": 0.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 1.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "movies.languages[]",
+    "evidence": "Bounded list of plain language strings such as Cantonese or English.",
+    "scores": {
+     "Embedding": 0.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 1.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "movies.directors[]",
+    "evidence": "Bounded list of director name strings, not identifiers of another collection.",
+    "scores": {
+     "Embedding": 0.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 1.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "movies.writers[]",
+    "evidence": "Bounded list of writer name strings, not identifiers of another collection.",
+    "scores": {
+     "Embedding": 0.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 1.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "movies.countries[]",
+    "evidence": "Bounded list of plain country name strings.",
+    "scores": {
+     "Embedding": 0.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 1.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "theaters.location",
+    "evidence": "Nested object holding address and geo data, stored only inside the theater document.",
+    "scores": {
+     "Embedding": 1.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 0.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "theaters.location.address",
+    "evidence": "Nested address object with street, city, state and zipcode inside the location.",
+    "scores": {
+     "Embedding": 1.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 0.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "theaters.location.geo",
+    "evidence": "Nested GeoJSON-style object with type and coordinates inside the location.",
+    "scores": {
+     "Embedding": 1.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 0.0,
+     "Bucket": 0.0
+    }
+   },
+   {
+    "field": "theaters.location.geo.coordinates[]",
+    "evidence": "Fixed pair of plain double values giving longitude and latitude, not objects or identifiers.",
+    "scores": {
+     "Embedding": 0.0,
+     "Referencing": 0.0,
+     "ExtendedReference": 0.0,
+     "Subset": 0.0,
+     "Array": 1.0,
+     "Bucket": 0.0
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 10928,
+  "output_tokens": 5673,
+  "cost_usd": 0.0039293,
+  "seconds": 23
+ }
+}

@@ -1,0 +1,338 @@
+{
+  "collections": [
+    "studios",
+    "titles",
+    "reviews",
+    "subscribers",
+    "plans",
+    "playback_telemetry"
+  ],
+  "fields": [
+    {
+      "collection": "studios",
+      "fields": [
+        "_id",
+        "name",
+        "country",
+        "founded_year",
+        "headquarters",
+        "headquarters.street",
+        "headquarters.city",
+        "headquarters.postal_code",
+        "contact_email",
+        "website"
+      ]
+    },
+    {
+      "collection": "titles",
+      "fields": [
+        "_id",
+        "display_name",
+        "kind",
+        "release_year",
+        "season_count",
+        "runtime_minutes",
+        "maturity_rating",
+        "genres",
+        "genres[]",
+        "audio_languages",
+        "audio_languages[]",
+        "available_from",
+        "studio",
+        "studio.studio_id",
+        "studio.name",
+        "studio.country",
+        "cast",
+        "cast[].performer",
+        "cast[].character",
+        "cast[].billing_order",
+        "recent_reviews",
+        "recent_reviews[]._id",
+        "recent_reviews[].rated_title",
+        "recent_reviews[].author",
+        "recent_reviews[].rating",
+        "recent_reviews[].headline",
+        "recent_reviews[].body",
+        "recent_reviews[].posted_at",
+        "recent_reviews[].helpful_votes",
+        "recent_reviews[].contains_spoilers"
+      ]
+    },
+    {
+      "collection": "reviews",
+      "fields": [
+        "_id",
+        "rated_title",
+        "author",
+        "rating",
+        "headline",
+        "body",
+        "posted_at",
+        "helpful_votes",
+        "contains_spoilers"
+      ]
+    },
+    {
+      "collection": "subscribers",
+      "fields": [
+        "_id",
+        "email",
+        "account_holder",
+        "signup_date",
+        "status",
+        "billing_address",
+        "billing_address.street",
+        "billing_address.city",
+        "billing_address.postal_code",
+        "billing_address.country",
+        "plan",
+        "plan.plan_id",
+        "plan.name",
+        "plan.monthly_price",
+        "profiles",
+        "profiles[].profile_name",
+        "profiles[].is_kids",
+        "profiles[].maturity_limit",
+        "profiles[].preferred_languages",
+        "profiles[].preferred_languages[]",
+        "watchlist",
+        "watchlist[]",
+        "marketing_opt_in"
+      ]
+    },
+    {
+      "collection": "plans",
+      "fields": [
+        "_id",
+        "name",
+        "monthly_price",
+        "currency",
+        "max_streams",
+        "max_resolution",
+        "ad_supported",
+        "features",
+        "features[]",
+        "available_since"
+      ]
+    },
+    {
+      "collection": "playback_telemetry",
+      "fields": [
+        "_id",
+        "account",
+        "content",
+        "device_type",
+        "window_start",
+        "window_end",
+        "event_count",
+        "heartbeats",
+        "heartbeats[].recorded_at",
+        "heartbeats[].position_sec",
+        "heartbeats[].bitrate_kbps",
+        "heartbeats[].buffer_ms",
+        "cdn_region"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "titles.studio.studio_id",
+      "to_collection": "studios"
+    },
+    {
+      "from_field": "reviews.rated_title",
+      "to_collection": "titles"
+    },
+    {
+      "from_field": "reviews.author",
+      "to_collection": "subscribers"
+    },
+    {
+      "from_field": "subscribers.plan.plan_id",
+      "to_collection": "plans"
+    },
+    {
+      "from_field": "subscribers.watchlist[]",
+      "to_collection": "titles"
+    },
+    {
+      "from_field": "playback_telemetry.account",
+      "to_collection": "subscribers"
+    },
+    {
+      "from_field": "playback_telemetry.content",
+      "to_collection": "titles"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "titles.cast",
+      "evidence": "Cast members are stored only as an array of objects inside each title and no collection keeps them as separate documents.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.01,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
+        "Array": 0.01,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "titles.studio",
+      "evidence": "The studio object holds the studio_id plus copied name and country of the studio document, so the title keeps part of its parent studio to avoid a lookup.",
+      "scores": {
+        "Embedding": 0.03,
+        "Referencing": 0.07,
+        "ExtendedReference": 0.9,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "titles.recent_reviews",
+      "evidence": "Each title embeds only a few recent reviews while the full set of reviews lives in the separate reviews collection, linked by rated_title.",
+      "scores": {
+        "Embedding": 0.2,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.8,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "titles.genres",
+      "evidence": "Genres is a short list of plain string values such as drama and thriller, an ordinary multi-valued attribute.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.01,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.97,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "titles.audio_languages",
+      "evidence": "Audio languages is a bounded list of plain language codes such as en, fr and de, an ordinary multi-valued attribute.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.01,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.97,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "reviews.rated_title",
+      "evidence": "The field holds only the identifier of a title document, such as TT-20481, with no copied title attributes.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.97,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "reviews.author",
+      "evidence": "The field holds only a subscriber ObjectId and no copied subscriber attributes.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.02,
+        "Subset": 0.01,
+        "Array": 0.0,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "subscribers.plan",
+      "evidence": "The plan object holds plan_id together with copied name and monthly_price of the plans document, so it is a copy of part of the referenced plan.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.08,
+        "ExtendedReference": 0.9,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "subscribers.profiles",
+      "evidence": "Profiles are sub-objects that exist only inside each subscriber document and are not stored in their own collection.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.01,
+        "ExtendedReference": 0.0,
+        "Subset": 0.01,
+        "Array": 0.02,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "subscribers.watchlist",
+      "evidence": "The watchlist is a list of title identifiers such as TT-20590 with no copied title attributes.",
+      "scores": {
+        "Embedding": 0.03,
+        "Referencing": 0.92,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.05,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "plans.features",
+      "evidence": "Features is a short list of plain strings such as offline_downloads and hdr10, an ordinary multi-valued attribute.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.01,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.97,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "playback_telemetry.heartbeats",
+      "evidence": "One telemetry document groups a time window of several timestamped heartbeat measurements with position, bitrate and buffer values, bounded by the window_start and window_end range.",
+      "scores": {
+        "Embedding": 0.08,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.02,
+        "Bucket": 0.9
+      }
+    },
+    {
+      "field": "playback_telemetry.account",
+      "evidence": "The field holds only a subscriber ObjectId identifying the viewing account, with no copied attributes.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.02,
+        "Subset": 0.01,
+        "Array": 0.0,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "playback_telemetry.content",
+      "evidence": "The field holds only a title identifier such as TT-20590, with no copied title attributes.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.02,
+        "Subset": 0.01,
+        "Array": 0.0,
+        "Bucket": 0.01
+      }
+    }
+  ],
+  "truncated": false
+}

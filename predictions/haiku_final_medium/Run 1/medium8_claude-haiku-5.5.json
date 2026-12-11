@@ -1,0 +1,258 @@
+{
+  "collections": [
+    "patients",
+    "exams",
+    "scanners",
+    "radiologists",
+    "reports"
+  ],
+  "fields": [
+    {
+      "collection": "patients",
+      "fields": [
+        "_id",
+        "mrn",
+        "first_name",
+        "last_name",
+        "birth_date",
+        "sex",
+        "phone",
+        "email",
+        "address",
+        "address.line1",
+        "address.line2",
+        "address.city",
+        "address.state",
+        "address.postal_code",
+        "recent_exams",
+        "recent_exams[]",
+        "recent_exams[]._id",
+        "recent_exams[].accession_number",
+        "recent_exams[].patient_id",
+        "recent_exams[].scanner_id",
+        "recent_exams[].protocoled_by",
+        "recent_exams[].modality",
+        "recent_exams[].procedure_code",
+        "recent_exams[].procedure_name",
+        "recent_exams[].body_part",
+        "recent_exams[].laterality",
+        "recent_exams[].priority",
+        "recent_exams[].status",
+        "recent_exams[].performed_at",
+        "recent_exams[].contrast_used",
+        "recent_exams[].radiation_dose_mgy",
+        "registered_at"
+      ]
+    },
+    {
+      "collection": "exams",
+      "fields": [
+        "_id",
+        "accession_number",
+        "patient_id",
+        "scanner_id",
+        "protocoled_by",
+        "modality",
+        "procedure_code",
+        "procedure_name",
+        "body_part",
+        "laterality",
+        "priority",
+        "status",
+        "performed_at",
+        "contrast_used",
+        "radiation_dose_mgy"
+      ]
+    },
+    {
+      "collection": "scanners",
+      "fields": [
+        "_id",
+        "station_aet",
+        "modality",
+        "manufacturer",
+        "model",
+        "serial_number",
+        "installed_on",
+        "slice_count",
+        "field_strength_t",
+        "last_service_date",
+        "location",
+        "location.site_name",
+        "location.building",
+        "location.floor",
+        "location.room",
+        "active"
+      ]
+    },
+    {
+      "collection": "radiologists",
+      "fields": [
+        "_id",
+        "npi",
+        "first_name",
+        "last_name",
+        "credentials",
+        "subspecialty",
+        "email",
+        "phone",
+        "hire_date",
+        "active"
+      ]
+    },
+    {
+      "collection": "reports",
+      "fields": [
+        "_id",
+        "exam_ids",
+        "exam_ids[]",
+        "signed_by",
+        "report_status",
+        "signed_at",
+        "amended_at",
+        "turnaround_minutes",
+        "impression",
+        "critical_result",
+        "findings",
+        "findings[]",
+        "findings[].anatomic_site",
+        "findings[].observation",
+        "findings[].laterality",
+        "findings[].size_mm"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "exams.patient_id",
+      "to_collection": "patients"
+    },
+    {
+      "from_field": "exams.scanner_id",
+      "to_collection": "scanners"
+    },
+    {
+      "from_field": "exams.protocoled_by",
+      "to_collection": "radiologists"
+    },
+    {
+      "from_field": "reports.exam_ids[]",
+      "to_collection": "exams"
+    },
+    {
+      "from_field": "reports.signed_by",
+      "to_collection": "radiologists"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "patients.address",
+      "evidence": "Nested object holding the patient's postal address, stored only inside the patient document with no separate collection.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.01,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
+        "Array": 0.01,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "patients.recent_exams[]",
+      "evidence": "Array of full exam copies (same fields as exams) holding only the latest few exams of the patient, while the full set lives in the exams collection.",
+      "scores": {
+        "Embedding": 0.04,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.07,
+        "Subset": 0.85,
+        "Array": 0.01,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "exams.patient_id",
+      "evidence": "ObjectId pointing to the owning document in patients; only the identifier is stored, no patient attributes are copied.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.96,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
+        "Array": 0.0,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "exams.scanner_id",
+      "evidence": "ObjectId matching the _id of a document in scanners; only the identifier is stored.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.96,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
+        "Array": 0.0,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "exams.protocoled_by",
+      "evidence": "ObjectId matching the _id of a radiologist document; only the identifier is stored.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.96,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
+        "Array": 0.0,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "scanners.location",
+      "evidence": "Nested object describing the room where the scanner sits, stored only inside the scanner document.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.01,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
+        "Array": 0.01,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "reports.exam_ids[]",
+      "evidence": "List of ObjectIds referencing exams documents; no exam attributes are copied.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.97,
+        "ExtendedReference": 0.0,
+        "Subset": 0.01,
+        "Array": 0.01,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "reports.signed_by",
+      "evidence": "ObjectId matching the _id of a radiologist document; only the identifier is stored.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.96,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
+        "Array": 0.0,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "reports.findings[]",
+      "evidence": "Array of sub-documents (anatomic site, observation, laterality, size) that exist only inside the report and are not stored as documents of their own.",
+      "scores": {
+        "Embedding": 0.94,
+        "Referencing": 0.01,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
+        "Array": 0.02,
+        "Bucket": 0.01
+      }
+    }
+  ],
+  "truncated": false
+}

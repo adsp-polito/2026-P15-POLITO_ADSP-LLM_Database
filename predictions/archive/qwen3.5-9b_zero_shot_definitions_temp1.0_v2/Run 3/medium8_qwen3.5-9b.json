@@ -1,0 +1,191 @@
+{
+  "collections": [
+    "patients",
+    "exams",
+    "scanners",
+    "radiologists",
+    "reports"
+  ],
+  "fields": [
+    {
+      "collection": "patients",
+      "fields": [
+        "patients._id",
+        "patients.mrn",
+        "patients.first_name",
+        "patients.last_name",
+        "patients.birth_date",
+        "patients.sex",
+        "patients.phone",
+        "patients.email",
+        "patients.address.line1",
+        "patients.address.line2",
+        "patients.address.city",
+        "patients.address.state",
+        "patients.address.postal_code",
+        "patients.recent_exams[]._id",
+        "patients.recent_exams[].accession_number",
+        "patients.recent_exams[].patient_id",
+        "patients.recent_exams[].scanner_id",
+        "patients.recent_exams[].protocoled_by",
+        "patients.recent_exams[].modality",
+        "patients.recent_exams[].procedure_code",
+        "patients.recent_exams[].procedure_name",
+        "patients.recent_exams[].body_part",
+        "patients.recent_exams[].laterality",
+        "patients.recent_exams[].priority",
+        "patients.recent_exams[].status",
+        "patients.recent_exams[].performed_at",
+        "patients.recent_exams[].contrast_used",
+        "patients.recent_exams[].radiation_dose_mgy",
+        "patients.registered_at"
+      ]
+    },
+    {
+      "collection": "exams",
+      "fields": [
+        "exams._id",
+        "exams.accession_number",
+        "exams.patient_id",
+        "exams.scanner_id",
+        "exams.protocoled_by",
+        "exams.modality",
+        "exams.procedure_code",
+        "exams.procedure_name",
+        "exams.body_part",
+        "exams.laterality",
+        "exams.priority",
+        "exams.status",
+        "exams.performed_at",
+        "exams.contrast_used",
+        "exams.radiation_dose_mgy"
+      ]
+    },
+    {
+      "collection": "scanners",
+      "fields": [
+        "scanners._id",
+        "scanners.station_aet",
+        "scanners.modality",
+        "scanners.manufacturer",
+        "scanners.model",
+        "scanners.serial_number",
+        "scanners.installed_on",
+        "scanners.slice_count",
+        "scanners.field_strength_t",
+        "scanners.last_service_date",
+        "scanners.location.site_name",
+        "scanners.location.building",
+        "scanners.location.floor",
+        "scanners.location.room",
+        "scanners.active"
+      ]
+    },
+    {
+      "collection": "radiologists",
+      "fields": [
+        "radiologists._id",
+        "radiologists.npi",
+        "radiologists.first_name",
+        "radiologists.last_name",
+        "radiologists.credentials",
+        "radiologists.subspecialty",
+        "radiologists.email",
+        "radiologists.phone",
+        "radiologists.hire_date",
+        "radiologists.active"
+      ]
+    },
+    {
+      "collection": "reports",
+      "fields": [
+        "reports._id",
+        "reports.exam_ids[]",
+        "reports.signed_by",
+        "reports.report_status",
+        "reports.signed_at",
+        "reports.amended_at",
+        "reports.turnaround_minutes",
+        "reports.impression",
+        "reports.critical_result",
+        "reports.findings[].anatomic_site",
+        "reports.findings[].observation",
+        "reports.findings[].laterality",
+        "reports.findings[].size_mm"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "patients.recent_exams[]._id",
+      "to_collection": "exams"
+    },
+    {
+      "from_field": "patients.recent_exams[].scanner_id",
+      "to_collection": "scanners"
+    },
+    {
+      "from_field": "patients.recent_exams[].protocoled_by",
+      "to_collection": "radiologists"
+    },
+    {
+      "from_field": "exams.patient_id",
+      "to_collection": "patients"
+    },
+    {
+      "from_field": "exams.scanner_id",
+      "to_collection": "scanners"
+    },
+    {
+      "from_field": "exams.protocoled_by",
+      "to_collection": "radiologists"
+    },
+    {
+      "from_field": "reports.exam_ids[]",
+      "to_collection": "exams"
+    },
+    {
+      "from_field": "reports.signed_by",
+      "to_collection": "radiologists"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "patients.recent_exams[]",
+      "evidence": "The field contains a bounded list of exam summaries embedded directly inside the patient document. Key identifiers like patient_id and scanner_id are referenced objects not copied, but accion numbers and modality names are partially embedded. This looks like a Subset pattern where a patient keeps their last N exams for convenience.",
+      "scores": {
+        "Embedding": 0.15,
+        "Referencing": 0.15,
+        "ExtendedReference": 0.1,
+        "Subset": 0.55,
+        "Array": 0.03,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "reports.exam_ids[]",
+      "evidence": "The field is an array containing only ObjectId values that reference the _id of exams in the exams collection. No attributes of the exams are copied into the report document.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.0,
+        "Subset": 0.01,
+        "Array": 0.01,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "reports.findings[]",
+      "evidence": "This is a nested array of objects inside the report document. Each object describes a finding specific to the report context. No other collection stores these findings; they are fully embedded.",
+      "scores": {
+        "Embedding": 0.98,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.01,
+        "Array": 0.005,
+        "Bucket": 0.005
+      }
+    }
+  ],
+  "truncated": false
+}

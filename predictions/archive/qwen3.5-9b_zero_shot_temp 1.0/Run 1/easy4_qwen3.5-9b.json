@@ -1,0 +1,91 @@
+{
+  "collections": [
+    "teams",
+    "hosts",
+    "host_metrics"
+  ],
+  "fields": [
+    {
+      "collection": "teams",
+      "fields": [
+        "teams._id",
+        "teams.name",
+        "teams.oncall_email",
+        "teams.slack_channel",
+        "teams.timezone",
+        "teams.created_at"
+      ]
+    },
+    {
+      "collection": "hosts",
+      "fields": [
+        "hosts._id",
+        "hosts.hostname",
+        "hosts.ip_address",
+        "hosts.datacenter",
+        "hosts.environment",
+        "hosts.os",
+        "hosts.cpu_cores",
+        "hosts.memory_gb",
+        "hosts.agent_version",
+        "hosts.status",
+        "hosts.team_id",
+        "hosts.registered_at",
+        "hosts.last_seen_at"
+      ]
+    },
+    {
+      "collection": "host_metrics",
+      "fields": [
+        "host_metrics._id",
+        "host_metrics.host_id",
+        "host_metrics.metric",
+        "host_metrics.unit",
+        "host_metrics.interval_sec",
+        "host_metrics.start",
+        "host_metrics.end",
+        "host_metrics.count",
+        "host_metrics.samples[]",
+        "host_metrics.samples[].ts",
+        "host_metrics.samples[].value"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "hosts.team_id",
+      "to_collection": "teams"
+    },
+    {
+      "from_field": "host_metrics.host_id",
+      "to_collection": "hosts"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "hosts.team_id",
+      "evidence": "hosts",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.98,
+        "ExtendedReference": 0.02,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "host_metrics.host_id",
+      "evidence": "host_metrics",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.98,
+        "ExtendedReference": 0.02,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false
+}

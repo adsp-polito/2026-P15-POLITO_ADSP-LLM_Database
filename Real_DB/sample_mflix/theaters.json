@@ -1,0 +1,139 @@
+[
+  {
+    "_id": {
+      "$oid": "59a47286cfa9a3a73e51e849"
+    },
+    "theaterId": {
+      "$numberInt": "1465"
+    },
+    "location": {
+      "address": {
+        "street1": "7297 Battle Hill Dr",
+        "city": "Mechanicsville",
+        "state": "VA",
+        "zipcode": "23111"
+      },
+      "geo": {
+        "type": "Point",
+        "coordinates": [
+          {
+            "$numberDouble": "-77.356461"
+          },
+          {
+            "$numberDouble": "37.607933"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "59a47287cfa9a3a73e51e8eb"
+    },
+    "theaterId": {
+      "$numberInt": "1916"
+    },
+    "location": {
+      "address": {
+        "street1": "5959 Triangle Town Blvd",
+        "street2": "Suite 1018",
+        "city": "Raleigh",
+        "state": "NC",
+        "zipcode": "27616"
+      },
+      "geo": {
+        "type": "Point",
+        "coordinates": [
+          {
+            "$numberDouble": "-78.571493"
+          },
+          {
+            "$numberDouble": "35.864931"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "59a47287cfa9a3a73e51ea09"
+    },
+    "theaterId": {
+      "$numberInt": "2833"
+    },
+    "location": {
+      "address": {
+        "street1": "5000 Shelbyville Rd",
+        "street2": "#1760",
+        "city": "Louisville",
+        "state": "KY",
+        "zipcode": "40207"
+      },
+      "geo": {
+        "type": "Point",
+        "coordinates": [
+          {
+            "$numberDouble": "-85.623345"
+          },
+          {
+            "$numberDouble": "38.250156"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "59a47287cfa9a3a73e51eb35"
+    },
+    "theaterId": {
+      "$numberInt": "435"
+    },
+    "location": {
+      "address": {
+        "street1": "1400 Apalachee Pkwy",
+        "city": "Tallahassee",
+        "state": "FL",
+        "zipcode": "32301"
+      },
+      "geo": {
+        "type": "Point",
+        "coordinates": [
+          {
+            "$numberDouble": "-84.25943"
+          },
+          {
+            "$numberDouble": "30.436726"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "_id": {
+      "$oid": "59a47287cfa9a3a73e51ebd6"
+    },
+    "theaterId": {
+      "$numberInt": "58"
+    },
+    "location": {
+      "address": {
+        "street1": "9378 N Central Expy",
+        "city": "Dallas",
+        "state": "TX",
+        "zipcode": "75231"
+      },
+      "geo": {
+        "type": "Point",
+        "coordinates": [
+          {
+            "$numberDouble": "-96.768257"
+          },
+          {
+            "$numberDouble": "32.876068"
+          }
+        ]
+      }
+    }
+  }
+]

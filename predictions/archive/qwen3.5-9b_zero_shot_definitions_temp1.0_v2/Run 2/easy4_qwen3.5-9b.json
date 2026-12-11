@@ -1,0 +1,101 @@
+{
+  "collections": [
+    "teams",
+    "hosts",
+    "host_metrics"
+  ],
+  "fields": [
+    {
+      "collection": "teams",
+      "fields": [
+        "_id[]",
+        "name[]",
+        "oncall_email[]",
+        "timezone[]",
+        "created_at[]",
+        "slack_channel[]"
+      ]
+    },
+    {
+      "collection": "hosts",
+      "fields": [
+        "_id[]",
+        "hostname[]",
+        "ip_address[]",
+        "datacenter[]",
+        "environment[]",
+        "os[]",
+        "cpu_cores[]",
+        "memory_gb[]",
+        "agent_version[]",
+        "status[]",
+        "team_id[]",
+        "registered_at[]",
+        "last_seen_at[]"
+      ]
+    },
+    {
+      "collection": "host_metrics",
+      "fields": [
+        "_id[]",
+        "host_id[]",
+        "metric[]",
+        "unit[]",
+        "interval_sec[]",
+        "start[]",
+        "end[]",
+        "count[]",
+        "samples[][subfields: { ts[], value[] }]"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "hosts.team_id[]",
+      "to_collection": "teams"
+    },
+    {
+      "from_field": "host_metrics.host_id[]",
+      "to_collection": "hosts"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "hosts.host_metrics.samples[]",
+      "evidence": "The 'samples' field in 'host_metrics' follows the 'Bucket' pattern. It groups multiple time-ordered measurements. Each entry is an object with a timestamp (ts) and a metric value. The 'host_metrics' document itself defines a time range ('start' and 'end') and a count of these samples, fitting the definition of agglomerated time-series data.",
+      "scores": {
+        "Embedding": 0.15,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.15,
+        "Array": 0.45,
+        "Bucket": 0.25
+      }
+    },
+    {
+      "field": "hosts.samples[]",
+      "evidence": "No such field in the data.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "hosts.samples[]",
+      "evidence": "No such field in the data.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false
+}

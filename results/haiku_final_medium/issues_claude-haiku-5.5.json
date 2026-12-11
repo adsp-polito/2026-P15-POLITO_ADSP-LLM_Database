@@ -1,0 +1,68 @@
+{
+  "easy1/Run 1": [
+    "fields: 2 identical entries counted once"
+  ],
+  "easy1/Run 2": [
+    "fields: 2 identical entries counted once"
+  ],
+  "easy2/Run 2": [
+    "relationship from 'boat_id': 'boat_id' is not among the declared collections",
+    "relationship from 'customer_id': 'customer_id' is not among the declared collections"
+  ],
+  "easy3/Run 1": [
+    "fields: 3 identical entries counted once",
+    "relationship from 'artwork_id': 'artwork_id' is not among the declared collections",
+    "relationship from 'conservator_id': 'conservator_id' is not among the declared collections"
+  ],
+  "easy3/Run 2": [
+    "fields: 3 identical entries counted once"
+  ],
+  "easy3/Run 3": [
+    "fields: 3 identical entries counted once"
+  ],
+  "easy4/Run 3": [
+    "fields: 1 identical entries counted once"
+  ],
+  "hard11/Run 2": [
+    "fields: 4 identical entries counted once"
+  ],
+  "hard11/Run 3": [
+    "fields: 3 identical entries counted once"
+  ],
+  "hard12/Run 2": [
+    "fields: 4 identical entries counted once"
+  ],
+  "hard9/Run 3": [
+    "fields: 5 identical entries counted once"
+  ],
+  "medium5/Run 1": [
+    "fields: 7 identical entries counted once"
+  ],
+  "medium5/Run 3": [
+    "fields: 7 identical entries counted once"
+  ],
+  "medium6/Run 1": [
+    "fields: 3 identical entries counted once"
+  ],
+  "medium6/Run 2": [
+    "fields: 1 identical entries counted once"
+  ],
+  "medium6/Run 3": [
+    "fields: 3 identical entries counted once"
+  ],
+  "medium7/Run 1": [
+    "fields: 3 identical entries counted once"
+  ],
+  "medium7/Run 2": [
+    "fields: 3 identical entries counted once"
+  ],
+  "medium7/Run 3": [
+    "fields: 3 identical entries counted once"
+  ],
+  "medium8/Run 1": [
+    "fields: 3 identical entries counted once"
+  ],
+  "medium8/Run 2": [
+    "fields: 3 identical entries counted once"
+  ]
+}

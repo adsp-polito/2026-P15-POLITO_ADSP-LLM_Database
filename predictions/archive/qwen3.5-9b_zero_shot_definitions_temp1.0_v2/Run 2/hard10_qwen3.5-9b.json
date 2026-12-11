@@ -1,0 +1,283 @@
+{
+  "collections": [
+    "datacenters",
+    "clusters",
+    "nodes",
+    "engineers",
+    "incidents",
+    "node_metrics"
+  ],
+  "fields": [
+    {
+      "collection": "datacenters",
+      "fields": [
+        "_id",
+        "name",
+        "provider",
+        "region_code",
+        "address",
+        "power_capacity_kw",
+        "tier",
+        "certifications",
+        "commissioned_at"
+      ]
+    },
+    {
+      "collection": "datacenters.address",
+      "fields": [
+        "street",
+        "city",
+        "postal_code",
+        "country"
+      ]
+    },
+    {
+      "collection": "datacenters.certifications",
+      "fields": []
+    },
+    {
+      "collection": "clusters",
+      "fields": [
+        "_id",
+        "name",
+        "environment",
+        "kubernetes_version",
+        "datacenter",
+        "api_endpoint",
+        "node_pools",
+        "admins",
+        "enabled_addons",
+        "recent_incidents",
+        "created_at"
+      ]
+    },
+    {
+      "collection": "clusters.datacenter",
+      "fields": [
+        "datacenter_id",
+        "name",
+        "region_code"
+      ]
+    },
+    {
+      "collection": "clusters.node_pools[]",
+      "fields": [
+        "pool_name",
+        "instance_type",
+        "min_nodes",
+        "max_nodes",
+        "zones"
+      ]
+    },
+    {
+      "collection": "clusters.node_pools[].zones[]",
+      "fields": []
+    },
+    {
+      "collection": "clusters.admins[]",
+      "fields": []
+    },
+    {
+      "collection": "clusters.enabled_addons[]",
+      "fields": []
+    },
+    {
+      "collection": "clusters.recent_incidents[]",
+      "fields": [
+        "_id",
+        "affected_cluster",
+        "severity",
+        "status",
+        "summary",
+        "opened_at",
+        "assignee",
+        "minutes_to_mitigate",
+        "resolved_at"
+      ]
+    },
+    {
+      "collection": "nodes",
+      "fields": [
+        "_id",
+        "hostname",
+        "assigned_cluster",
+        "pool_name",
+        "ip_address",
+        "status",
+        "roles",
+        "taints",
+        "last_heartbeat_at",
+        "hardware",
+        "os_image",
+        "kernel_version",
+        "cpu_cores",
+        "memory_gib"
+      ]
+    },
+    {
+      "collection": "nodes.hardware",
+      "fields": [
+        "vendor",
+        "model",
+        "serial_number",
+        "rack_unit"
+      ]
+    },
+    {
+      "collection": "nodes.roles[]",
+      "fields": []
+    },
+    {
+      "collection": "nodes.taints[]",
+      "fields": []
+    },
+    {
+      "collection": "engineers",
+      "fields": [
+        "_id",
+        "full_name",
+        "email",
+        "team",
+        "timezone",
+        "on_call_eligible",
+        "joined_at"
+      ]
+    },
+    {
+      "collection": "incidents",
+      "fields": [
+        "_id",
+        "affected_cluster",
+        "severity",
+        "status",
+        "summary",
+        "opened_at",
+        "assignee",
+        "resolved_at",
+        "minutes_to_mitigate"
+      ]
+    },
+    {
+      "collection": "node_metrics",
+      "fields": [
+        "_id",
+        "host",
+        "window_start",
+        "window_end",
+        "sample_count",
+        "samples"
+      ]
+    },
+    {
+      "collection": "node_metrics.samples[]",
+      "fields": [
+        "sampled_at",
+        "cpu_pct",
+        "mem_pct",
+        "load_1m",
+        "disk_iops"
+      ]
+    },
+    {
+      "collection": "incidents.recent.incidents[].resolved_at",
+      "fields": []
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "clusters.datacenter.datacenter_id",
+      "to_collection": "datacenters"
+    },
+    {
+      "from_field": "clusters.recent_incidents[].assignee",
+      "to_collection": "engineers"
+    },
+    {
+      "from_field": "nodes.assigned_cluster",
+      "to_collection": "clusters"
+    },
+    {
+      "from_field": "incidents.assignee",
+      "to_collection": "engineers"
+    },
+    {
+      "from_field": "node_metrics.host",
+      "to_collection": "nodes"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "datacenters.address",
+      "evidence": "Stores all physical location details (street, city, country) as a nested object. None of this information exists in a separate collection. The constraints on `city`, `postal_code`, and `country` imply a relational structure that is flattened here.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.05,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "nodes.hardware",
+      "evidence": "Aggregate attributes about physical server attributes (vendor, model, serial) are grouped into a single nested object. If these were stored elsewhere (e.g., as a catalog of hardware), this would be a reference; however, given the specificity and lack of a corresponding collection, this is a local aggregate of detail.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.1,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.datacenter",
+      "evidence": "Embeds selected related data (datacenter name and region_code) directly within the cluster document. While `datacenter_id` is also present, which indicates a relationship exists in the schema, the specific fields inside the `datacenter` object go beyond just IDs.",
+      "scores": {
+        "Embedding": 0.8,
+        "Referencing": 0.2,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "node_metrics.samples",
+      "evidence": "Stores a time-ordered list of measurements (CPU, memory, load) as sub-documents. The pattern relies on a time range defined by `window_start` and `window_end` and consists of bounded but potentially frequent measurements, not just a simple list of scalar values.",
+      "scores": {
+        "Embedding": 0.8,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.2
+      }
+    },
+    {
+      "field": "clusters.enabled_addons[]",
+      "evidence": "A simple array of strings representing attributes (e.g., 'cilium', 'cert-manager') without child document attributes. This fits the definition of an Array of tags.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.95,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "datacenters.certifications[]",
+      "evidence": "A list of strings representing attribute tags. This is a classic Array pattern for multi-valued attributes.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.95,
+        "Bucket": 0.05
+      }
+    }
+  ],
+  "truncated": false
+}

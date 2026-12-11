@@ -1,0 +1,243 @@
+{
+  "collections": [
+    "datacenters",
+    "clusters",
+    "nodes",
+    "engineers",
+    "incidents",
+    "node_metrics"
+  ],
+  "fields": [
+    {
+      "collection": "datacenters",
+      "fields": [
+        "_id",
+        "address",
+        "address.city",
+        "address.country",
+        "address.postal_code",
+        "address.street",
+        "certifications",
+        "commissioned_at",
+        "name",
+        "power_capacity_kw",
+        "provider",
+        "region_code",
+        "tier"
+      ]
+    },
+    {
+      "collection": "clusters",
+      "fields": [
+        "_id",
+        "admins",
+        "api_endpoint",
+        "created_at",
+        "datacenter",
+        "datacenter.name",
+        "datacenter.region_code",
+        "datacenter.datacenter_id",
+        "enabled_addons",
+        "environment",
+        "kubernetes_version",
+        "name",
+        "node_pools",
+        "node_pools.instance_type",
+        "node_pools.max_nodes",
+        "node_pools.min_nodes",
+        "node_pools.pool_name",
+        "node_pools.zones",
+        "node_pools.zones",
+        "recent_incidents",
+        "recent_incidents._id",
+        "recent_incidents.affected_cluster",
+        "recent_incidents.assignee",
+        "recent_incidents.minutes_to_mitigate",
+        "recent_incidents.opened_at",
+        "recent_incidents.resolved_at",
+        "recent_incidents.severity",
+        "recent_incidents.status",
+        "recent_incidents.summary",
+        "resolved_at"
+      ]
+    },
+    {
+      "collection": "nodes",
+      "fields": [
+        "_id",
+        "assigned_cluster",
+        "cpu_cores",
+        "hardware",
+        "hardware.model",
+        "hardware.rack_unit",
+        "hardware.serial_number",
+        "hardware.vendor",
+        "hostname",
+        "ip_address",
+        "kernel_version",
+        "last_heartbeat_at",
+        "memory_gib",
+        "os_image",
+        "pool_name",
+        "roles",
+        "status",
+        "taints"
+      ]
+    },
+    {
+      "collection": "engineers",
+      "fields": [
+        "_id",
+        "email",
+        "full_name",
+        "joined_at",
+        "on_call_eligible",
+        "team",
+        "timezone"
+      ]
+    },
+    {
+      "collection": "incidents",
+      "fields": [
+        "_id",
+        "affected_cluster",
+        "assignee",
+        "minutes_to_mitigate",
+        "opened_at",
+        "resolved_at",
+        "severity",
+        "status",
+        "summary"
+      ]
+    },
+    {
+      "collection": "node_metrics",
+      "fields": [
+        "_id",
+        "host",
+        "samples",
+        "samples.cpu_pct",
+        "samples.disk_iops",
+        "samples.load_1m",
+        "samples.mem_pct",
+        "samples.sampled_at",
+        "sample_count",
+        "window_end",
+        "window_start"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "clusters.datacenter.datacenter_id",
+      "to_collection": "datacenters"
+    },
+    {
+      "from_field": "nodes.assigned_cluster",
+      "to_collection": "clusters"
+    },
+    {
+      "from_field": "engineers._id",
+      "to_collection": "engineers"
+    },
+    {
+      "from_field": "nodes.hardware._id",
+      "to_collection": "nodes"
+    },
+    {
+      "from_field": "incidents.assigned_cluster",
+      "to_collection": "incidents"
+    },
+    {
+      "from_field": "node_metrics.host",
+      "to_collection": "nodes"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "datacenters.certifications",
+      "evidence": "Array of strings containing certification names.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.node_pools",
+      "evidence": "Array of objects describing configuration pools within a cluster.",
+      "scores": {
+        "Embedding": 1.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "nodes.roles",
+      "evidence": "Array of strings defining functional roles for a node.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "nodes.taints",
+      "evidence": "Array of strings listing Kubernetes taints applied to a node.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "engineers.on_call_eligible",
+      "evidence": "Boolean field used to categorize engineers into eligible/non-eligible groups.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 1.0
+      }
+    },
+    {
+      "field": "node_metrics.samples",
+      "evidence": "Array of objects containing time-series metric samples.",
+      "scores": {
+        "Embedding": 1.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.recent_incidents",
+      "evidence": "Array of embedded incident objects with their own _id, status, and other fields.",
+      "scores": {
+        "Embedding": 1.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false
+}

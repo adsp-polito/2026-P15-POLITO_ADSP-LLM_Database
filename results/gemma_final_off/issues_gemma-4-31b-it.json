@@ -1,0 +1,68 @@
+{
+  "easy1/Run 1": [
+    "fields: 2 identical entries counted once"
+  ],
+  "easy3/Run 1": [
+    "fields: 2 identical entries counted once"
+  ],
+  "easy3/Run 2": [
+    "fields: 2 identical entries counted once"
+  ],
+  "easy3/Run 3": [
+    "fields: 3 identical entries counted once",
+    "restoration_projects.condition_issues[]: repeated with the same label (Embedding), counted once"
+  ],
+  "easy4/Run 2": [
+    "pattern 'host_metrics' has no field path (collection-level label)"
+  ],
+  "hard10/Run 1": [
+    "clusters.recent_incidents[].assignee: no positive score, no prediction"
+  ],
+  "hard10/Run 2": [
+    "pattern 'node_metrics' has no field path (collection-level label)"
+  ],
+  "hard11/Run 1": [
+    "fields: 1 identical entries counted once"
+  ],
+  "hard12/Run 1": [
+    "fields: 5 identical entries counted once"
+  ],
+  "hard9/Run 1": [
+    "fields: 3 identical entries counted once"
+  ],
+  "hard9/Run 2": [
+    "fields: 3 identical entries counted once"
+  ],
+  "hard9/Run 3": [
+    "fields: 3 identical entries counted once"
+  ],
+  "medium6/Run 1": [
+    "fields: 1 identical entries counted once"
+  ],
+  "medium6/Run 2": [
+    "fields: 1 identical entries counted once"
+  ],
+  "medium6/Run 3": [
+    "fields: 1 identical entries counted once"
+  ],
+  "medium7/Run 1": [
+    "pattern 'scooter_telemetry' has no field path (collection-level label)"
+  ],
+  "medium7/Run 2": [
+    "fields: 2 identical entries counted once",
+    "pattern 'scooter_telemetry' has no field path (collection-level label)"
+  ],
+  "medium7/Run 3": [
+    "fields: 2 identical entries counted once",
+    "pattern 'scooter_telemetry' has no field path (collection-level label)"
+  ],
+  "medium8/Run 1": [
+    "fields: 1 identical entries counted once"
+  ],
+  "medium8/Run 2": [
+    "fields: 1 identical entries counted once"
+  ],
+  "medium8/Run 3": [
+    "fields: 1 identical entries counted once"
+  ]
+}

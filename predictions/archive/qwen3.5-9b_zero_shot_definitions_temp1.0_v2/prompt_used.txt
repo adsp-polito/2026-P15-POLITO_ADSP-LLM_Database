@@ -1,0 +1,72 @@
+You are given a MongoDB database, described by its JSON schema and its sample documents.
+
+Analyze it and return 4 separate and independent elements:
+
+1. The list of collections.
+
+2. For each collection, the list of ALL its fields, including plain ones such
+   as _id, names, dates and numbers. Use dot notation without the collection
+   name. For a nested object or array, list the field itself AND every field
+   inside it, as separate entries: an object gives <object> plus
+   <object>.<subfield> for each subfield, an array of objects gives <array>[]
+   plus <array>[].<subfield> for each subfield. An array of plain values has
+   no subfields: write it as <array>[] with nothing after the brackets.
+
+3. The relationships between collections: one entry for every field that
+   holds the identifier of a document in another collection. Write the field
+   as <collection>.<path> and give the name of the target collection.
+
+4. A separate list with only the fields that follow one of these data
+   modeling patterns: Embedding, Referencing, ExtendedReference, Subset,
+   Array, Bucket. This list is independent from point 3: a field reported as
+   a relationship can also appear here. Most fields follow no pattern, so this
+   list is much shorter than the list of point 2: plain fields such as
+   strings, numbers, dates or booleans stay in point 2 but are not reported
+   here.
+   Write each field as <collection>.<path>, with the same notation as in
+   point 2. When a pattern involves a whole object or array, report only that
+   object or array, not the fields inside it.
+   For each reported field, return a probability for each of the six
+   patterns; the six probabilities must sum to 1.0. Give probability to more
+   than one pattern only if you are genuinely unsure between them.
+   Add a short explanation in plain natural language of why this field
+   follows the pattern and what in the data shows it.
+   
+  To help the classification, these are the definitions of the patterns you may encounter:
+    
+ 
+- Embedding: related data stored as a nested object or array of objects inside
+  the parent document. The nested items exist only inside the parent: no
+  collection stores them as documents of their own.
+- Referencing: a field holds only the identifier, or a list of identifiers, of
+  documents in another collection. No attribute of the referenced document is
+  copied.
+- ExtendedReference: a document holds the identifier of a document in another
+  collection together with a few copied fields of that document (a piece of the
+  other collection), to avoid a lookup. Direction: many-to-one, the child keeps
+  some fields of its parent.
+- Subset: a parent document embeds a bounded number N of its related items (for
+  example the latest 3) out of a larger set. The full set lives in a separate
+  collection linked by reference. Direction: one-to-many, the parent keeps some
+  of its children.
+- Array: a field stores a bounded list of plain scalar values (strings, numbers)
+  that are ordinary attribute values, to represent a multi-valued attribute (for
+  example tags or amenities). It does not apply to lists of sub-documents, to
+  lists of identifiers of another collection, or to time-ordered measurements.
+- Bucket: one document groups multiple time-ordered measurements or events, with
+  a time range (start and end) and a count, bounded in size. The grouped items
+  belong to this pattern and are not labeled Embedding or Array. 
+  
+  To help with the relationships, keep in mind:
+
+- If an object holds an identifier together with a few copied fields of the
+  referenced document, the identifier field inside it is a relationship
+  (<collection>.<object>.<id_field>).
+- The identifiers inside full copies of documents from another collection,
+  such as the items of a Subset, are not new relationships: they are already
+  reported in the collection the copies come from.
+- A field can hold a reference even if its name does not end in _id and its
+  values are not ObjectIds.
+- A list of identifiers of another collection is Referencing, not Array,
+  and it is also a relationship: one entry for the whole list
+  (<collection>.<array>[]).

@@ -1,0 +1,13 @@
+mode,level,db,n_runs,fields_tp,fields_fp,fields_fn,fields_f1,relationships_tp,relationships_fp,relationships_fn,relationships_f1,detection_tp,detection_fp,detection_fn,detection_f1,e2e_tp,e2e_fp,e2e_fn,e2e_f1,classification_acc
+normalized,easy,easy1,3,105,0,0,1.0,6,0,0,1.0,6,0,6,0.667,6,0,6,0.667,1.0
+normalized,easy,easy2,3,135,0,9,0.968,6,0,0,1.0,9,0,6,0.75,9,0,6,0.75,1.0
+normalized,easy,easy3,3,98,10,10,0.907,6,0,0,1.0,9,0,6,0.75,9,0,6,0.75,1.0
+normalized,easy,easy4,3,84,0,6,0.966,6,0,0,1.0,9,0,0,1.0,9,0,0,1.0,1.0
+normalized,hard,hard10,3,244,0,14,0.972,15,4,3,0.811,26,0,22,0.703,26,0,22,0.703,1.0
+normalized,hard,hard11,3,318,0,27,0.959,15,7,3,0.75,32,0,16,0.8,23,9,25,0.575,0.719
+normalized,hard,hard12,3,250,0,35,0.935,20,5,7,0.769,24,0,36,0.571,21,3,39,0.5,0.875
+normalized,hard,hard9,3,246,0,24,0.953,12,3,9,0.667,24,0,27,0.64,17,7,34,0.453,0.708
+normalized,medium,medium5,3,158,0,7,0.978,18,4,0,0.9,11,0,25,0.468,9,2,27,0.383,0.818
+normalized,medium,medium6,3,261,0,12,0.978,20,1,1,0.952,18,0,18,0.667,18,0,18,0.667,1.0
+normalized,medium,medium7,3,177,0,39,0.901,9,6,6,0.6,14,0,7,0.8,14,0,7,0.8,1.0
+normalized,medium,medium8,3,256,0,2,0.996,15,10,0,0.75,11,4,16,0.524,9,6,18,0.429,0.818

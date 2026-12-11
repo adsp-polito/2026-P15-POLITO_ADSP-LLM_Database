@@ -1,0 +1,122 @@
+{
+  "collections": [
+    "members",
+    "books",
+    "loans"
+  ],
+  "fields": [
+    {
+      "collection": "members",
+      "fields": [
+        "_id",
+        "card_number",
+        "first_name",
+        "last_name",
+        "email",
+        "phone",
+        "membership_type",
+        "registered_at",
+        "card_expires_on",
+        "notification_channels",
+        "notification_channels[]",
+        "account_status"
+      ]
+    },
+    {
+      "collection": "books",
+      "fields": [
+        "_id",
+        "isbn",
+        "book_title",
+        "author",
+        "publisher",
+        "publication_year",
+        "language",
+        "format",
+        "subjects",
+        "subjects[]",
+        "page_count",
+        "shelf_location",
+        "copies_total",
+        "copies_available",
+        "added_on"
+      ]
+    },
+    {
+      "collection": "loans",
+      "fields": [
+        "_id",
+        "member_id",
+        "book_id",
+        "branch",
+        "checked_out_at",
+        "due_at",
+        "returned_at",
+        "renewal_count",
+        "status",
+        "late_fee"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "loans.member_id",
+      "to_collection": "members"
+    },
+    {
+      "from_field": "loans.book_id",
+      "to_collection": "books"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "loans.member_id",
+      "evidence": "Holds an ObjectId that matches the _id values of documents in the members collection (for example 6532a1f47c9e2b0d18f3a101). It is a single identifier with no copied member attributes, so it is a plain reference.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.96,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
+        "Array": 0.01,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "loans.book_id",
+      "evidence": "Holds an ObjectId that matches the _id values of documents in the books collection (for example 6532a0e19d4c7f2a5b81c3e1). It is a single identifier with no copied book attributes, so it is a plain reference.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.96,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
+        "Array": 0.01,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "members.notification_channels[]",
+      "evidence": "A bounded list of plain string values from a fixed enum (email, sms, app, phone) that represents a multi-valued attribute of the member. It is not a list of sub-documents or identifiers.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.01,
+        "ExtendedReference": 0.0,
+        "Subset": 0.01,
+        "Array": 0.95,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "books.subjects[]",
+      "evidence": "A short list of plain descriptive strings (for example Historical fiction, Maritime trade, Family sagas) that acts as a multi-valued attribute of each book. It is not a list of sub-documents or identifiers.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.01,
+        "ExtendedReference": 0.0,
+        "Subset": 0.01,
+        "Array": 0.95,
+        "Bucket": 0.01
+      }
+    }
+  ],
+  "truncated": false
+}

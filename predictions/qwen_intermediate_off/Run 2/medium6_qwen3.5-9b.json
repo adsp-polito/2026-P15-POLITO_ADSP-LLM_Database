@@ -1,0 +1,228 @@
+{
+  "collections": [
+    "stores",
+    "products",
+    "customers",
+    "inventory",
+    "repair_tickets"
+  ],
+  "fields": [
+    {
+      "collection": "stores",
+      "fields": [
+        "_id",
+        "store_code",
+        "name",
+        "address.street",
+        "address.city",
+        "address.province",
+        "address.postal_code",
+        "address.country",
+        "phone",
+        "email",
+        "opening_hours[]",
+        "opening_hours[].days",
+        "opening_hours[].opens",
+        "opening_hours[].closes",
+        "floor_area_sqm",
+        "opened_on",
+        "has_click_and_collect",
+        "status"
+      ]
+    },
+    {
+      "collection": "products",
+      "fields": [
+        "_id",
+        "sku",
+        "name",
+        "brand",
+        "category",
+        "model_number",
+        "list_price",
+        "currency",
+        "energy_class",
+        "warranty_months",
+        "dimensions.width_cm",
+        "dimensions.height_cm",
+        "dimensions.depth_cm",
+        "dimensions.weight_kg",
+        "launched_on",
+        "is_active"
+      ]
+    },
+    {
+      "collection": "customers",
+      "fields": [
+        "_id",
+        "loyalty_number",
+        "first_name",
+        "last_name",
+        "email",
+        "home_store",
+        "wishlist[]",
+        "addresses[]",
+        "addresses[].label",
+        "addresses[].street",
+        "addresses[].city",
+        "addresses[].province",
+        "addresses[].postal_code",
+        "addresses[].floor",
+        "addresses[].has_elevator",
+        "loyalty_tier",
+        "marketing_opt_in",
+        "registered_at",
+        "birth_date",
+        "phone"
+      ]
+    },
+    {
+      "collection": "inventory",
+      "fields": [
+        "_id",
+        "location",
+        "product.product_id",
+        "product.sku",
+        "product.name",
+        "product.brand",
+        "on_hand",
+        "reserved",
+        "reorder_point",
+        "aisle",
+        "last_counted_at"
+      ]
+    },
+    {
+      "collection": "repair_tickets",
+      "fields": [
+        "_id",
+        "ticket_number",
+        "opened_at",
+        "closed_at",
+        "status",
+        "intake_store",
+        "appliance",
+        "customer.customer_id",
+        "customer.first_name",
+        "customer.last_name",
+        "customer.phone",
+        "serial_number",
+        "purchase_date",
+        "under_warranty",
+        "reported_fault",
+        "parts_used[]",
+        "parts_used[].part_number",
+        "parts_used[].part_name",
+        "parts_used[].quantity",
+        "parts_used[].unit_cost",
+        "labor_cost",
+        "total_charged"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "customers.home_store",
+      "to_collection": "stores"
+    },
+    {
+      "from_field": "customers.wishlist[]",
+      "to_collection": "products"
+    },
+    {
+      "from_field": "inventory.location",
+      "to_collection": "stores"
+    },
+    {
+      "from_field": "inventory.product",
+      "to_collection": "products"
+    },
+    {
+      "from_field": "repair_tickets.intake_store",
+      "to_collection": "stores"
+    },
+    {
+      "from_field": "repair_tickets.appliance",
+      "to_collection": "products"
+    },
+    {
+      "from_field": "repair_tickets.customer.customer_id",
+      "to_collection": "customers"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "stores.opening_hours[]",
+      "evidence": "Stores contain an array of objects defining hours for different days. These objects are embedded directly in the store document.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "customers.wishlist[]",
+      "evidence": "Customers contain an array of ObjectIds referencing products. This is a list of identifiers, not a list of embedded objects or plain scalars.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "customers.addresses[]",
+      "evidence": "Customers contain an array of objects representing addresses. These are full address objects embedded within the customer document.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "inventory.product",
+      "evidence": "Inventory holds a copy of product attributes (sku, name, brand) alongside the product_id. This is a denormalized reference to avoid joining with the products collection.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.95,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "repair_tickets.customer",
+      "evidence": "Repair tickets hold a copy of customer attributes (first_name, last_name, phone) alongside the customer_id. This is a denormalized reference to avoid joining with the customers collection.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.95,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "repair_tickets.parts_used[]",
+      "evidence": "Repair tickets contain an array of objects detailing parts used. These are embedded objects describing the repair, not references to a separate parts collection.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    }
+  ],
+  "truncated": false
+}
