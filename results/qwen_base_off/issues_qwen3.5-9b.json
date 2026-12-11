@@ -5,39 +5,34 @@
   "easy3/Run 3": [
     "restoration_projects.condition_issues[]: scores sum to 2.000, renormalized to 1"
   ],
-  "hard11/Run 1": [
-    "aircraft.seat_config: scores sum to 0.900, renormalized to 1",
-    "aircraft.cabin_features[]: scores sum to 0.900, renormalized to 1",
-    "aircraft.recent_work_orders[]: scores sum to 1.800, renormalized to 1",
-    "crew_members.home_address: scores sum to 0.900, renormalized to 1",
-    "crew_members.languages[]: scores sum to 0.900, renormalized to 1",
-    "crew_members.licences[]: scores sum to 1.800, renormalized to 1",
-    "flights.aircraft: scores sum to 0.900, renormalized to 1",
-    "flights.pilots[]: scores sum to 1.800, renormalized to 1",
-    "flights.dispatch_release: scores sum to 0.900, renormalized to 1",
-    "flights.block_times: scores sum to 0.900, renormalized to 1",
-    "flights.load_figures[]: scores sum to 1.800, renormalized to 1",
-    "engine_trend_logs.samples[]: scores sum to 1.800, renormalized to 1"
+  "hard10/Run 3": [
+    "node_metrics.samples[]: scores sum to 1.100, renormalized to 1"
   ],
-  "hard12/Run 2": [
-    "officers.languages: scores sum to 1.400, renormalized to 1",
-    "officers.emergency_contact: scores sum to 1.200, renormalized to 1",
-    "sectors.command_post: scores sum to 1.200, renormalized to 1",
-    "sectors.latest_incidents: scores sum to 2.100, renormalized to 1",
-    "patrol_shifts.sector: scores sum to 1.200, renormalized to 1",
+  "hard11/Run 1": [
+    "aircraft.recent_work_orders[]: scores sum to 0.990, renormalized to 1",
+    "work_orders.reported_by: scores sum to 0.990, renormalized to 1",
+    "crew_members.home_address: scores sum to 0.990, renormalized to 1",
+    "crew_members.licences[]: scores sum to 0.990, renormalized to 1",
+    "flights.aircraft: scores sum to 0.980, renormalized to 1",
+    "flights.pilots[]: scores sum to 0.990, renormalized to 1",
+    "flights.dispatch_release: scores sum to 0.990, renormalized to 1",
+    "flights.block_times: scores sum to 0.990, renormalized to 1",
+    "flights.load_figures[]: scores sum to 0.990, renormalized to 1",
+    "engine_trend_logs.samples[]: scores sum to 0.990, renormalized to 1"
+  ],
+  "hard12/Run 3": [
+    "sectors.latest_incidents: scores sum to 2.000, renormalized to 1",
     "patrol_shifts.crew: scores sum to 2.000, renormalized to 1",
-    "patrol_shifts.equipment_issued: scores sum to 2.100, renormalized to 1",
-    "patrol_shifts.debrief: scores sum to 1.200, renormalized to 1",
-    "vehicles.last_service: scores sum to 1.200, renormalized to 1",
-    "vehicle_tracks.points: scores sum to 2.100, renormalized to 1"
+    "patrol_shifts.equipment_issued: scores sum to 2.000, renormalized to 1",
+    "vehicle_tracks.points: scores sum to 2.000, renormalized to 1"
   ],
   "medium7/Run 1": [
     "scooters.home_zone: scores sum to 0.980, renormalized to 1",
-    "trips.scooter_id: scores sum to 0.990, renormalized to 1"
+    "trips.scooter_id: scores sum to 0.980, renormalized to 1"
   ],
   "medium7/Run 2": [
-    "scooters.home_zone: scores sum to 0.950, renormalized to 1",
-    "trips.scooter_id: scores sum to 0.950, renormalized to 1"
+    "scooters.home_zone: scores sum to 0.980, renormalized to 1",
+    "trips.scooter_id: scores sum to 0.990, renormalized to 1"
   ],
   "medium7/Run 3": [
     "fields: 1 identical entries counted once",
@@ -66,18 +61,10 @@
     "field 'size_mm': 'reports.findings[]' is not among the declared collections"
   ],
   "medium8/Run 2": [
-    "pattern 'exams[]' has no field path (collection-level label)"
+    "fields: 10 identical entries counted once"
   ],
   "medium8/Run 3": [
-    "patients.recent_exams[].patient_id: scores sum to 0.900, renormalized to 1",
-    "patients.recent_exams[].scanner_id: scores sum to 0.900, renormalized to 1",
-    "patients.recent_exams[].protocoled_by: scores sum to 0.900, renormalized to 1",
-    "exams.patient_id: scores sum to 0.900, renormalized to 1",
-    "exams.scanner_id: scores sum to 0.900, renormalized to 1",
-    "exams.protocoled_by: scores sum to 0.900, renormalized to 1",
-    "reports.exam_ids[]: scores sum to 0.900, renormalized to 1",
-    "reports.signed_by: scores sum to 0.900, renormalized to 1",
-    "scanners.location: scores sum to 0.900, renormalized to 1",
-    "reports.findings[]: scores sum to 0.900, renormalized to 1"
+    "pattern 'exams' has no field path (collection-level label)",
+    "exams: scores sum to 0.950, renormalized to 1"
   ]
 }
