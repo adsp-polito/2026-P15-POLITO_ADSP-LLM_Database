@@ -58,8 +58,6 @@
         "first_name",
         "last_name",
         "email",
-        "phone",
-        "birth_date",
         "home_store",
         "wishlist[]",
         "addresses[].label",
@@ -119,36 +117,20 @@
   ],
   "relationships": [
     {
-      "from_field": "stores.address",
-      "to_collection": "N/A (Embedded Object)"
-    },
-    {
-      "from_field": "stores.opening_hours",
-      "to_collection": "N/A (Embedded Array)"
-    },
-    {
-      "from_field": "products.dimensions",
-      "to_collection": "N/A (Embedded Object)"
-    },
-    {
       "from_field": "customers.home_store",
       "to_collection": "stores"
     },
     {
-      "from_field": "customers.wishlist",
+      "from_field": "customers.wishlist[]",
       "to_collection": "products"
-    },
-    {
-      "from_field": "customers.addresses",
-      "to_collection": "N/A (Embedded Array)"
     },
     {
       "from_field": "inventory.location",
       "to_collection": "stores"
     },
     {
-      "from_field": "inventory.product",
-      "to_collection": "N/A (Embedded Object)"
+      "from_field": "inventory.product.product_id",
+      "to_collection": "products"
     },
     {
       "from_field": "repair_tickets.intake_store",
@@ -159,21 +141,17 @@
       "to_collection": "products"
     },
     {
-      "from_field": "repair_tickets.customer",
-      "to_collection": "N/A (Embedded Object)"
-    },
-    {
-      "from_field": "repair_tickets.parts_used",
-      "to_collection": "N/A (Embedded Array)"
+      "from_field": "repair_tickets.customer.customer_id",
+      "to_collection": "customers"
     }
   ],
   "patterns": [
     {
       "field": "stores.address",
-      "evidence": "Contains nested fields (street, city, province, etc.) that are always present together as a single unit.",
+      "evidence": "stores.address",
       "scores": {
-        "Embedding": 0.95,
-        "Referencing": 0.05,
+        "Embedding": 0.9,
+        "Referencing": 0.1,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
@@ -181,23 +159,23 @@
       }
     },
     {
-      "field": "stores.opening_hours",
-      "evidence": "An array of objects containing day-specific schedule details, grouped logically.",
+      "field": "stores.opening_hours[]",
+      "evidence": "stores.opening_hours[]",
       "scores": {
-        "Embedding": 0.95,
-        "Referencing": 0.05,
+        "Embedding": 0.1,
+        "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
-        "Array": 0.0,
+        "Array": 0.9,
         "Bucket": 0.0
       }
     },
     {
       "field": "products.dimensions",
-      "evidence": "A nested object holding physical specifications (width, height, depth) that belong exclusively to the product.",
+      "evidence": "products.dimensions",
       "scores": {
-        "Embedding": 0.95,
-        "Referencing": 0.05,
+        "Embedding": 0.9,
+        "Referencing": 0.1,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
@@ -205,48 +183,24 @@
       }
     },
     {
-      "field": "customers.home_store",
-      "evidence": "Holds an ObjectId referencing a document in the 'stores' collection.",
+      "field": "customers.wishlist[]",
+      "evidence": "customers.wishlist[]",
       "scores": {
         "Embedding": 0.0,
-        "Referencing": 0.95,
-        "ExtendedReference": 0.05,
-        "Subset": 0.0,
-        "Array": 0.0,
-        "Bucket": 0.0
-      }
-    },
-    {
-      "field": "customers.wishlist",
-      "evidence": "An array of ObjectIds referencing documents in the 'products' collection.",
-      "scores": {
-        "Embedding": 0.0,
-        "Referencing": 0.95,
-        "ExtendedReference": 0.05,
-        "Subset": 0.0,
-        "Array": 0.0,
-        "Bucket": 0.0
-      }
-    },
-    {
-      "field": "customers.addresses",
-      "evidence": "An array of objects containing detailed address information, repeated for multiple locations.",
-      "scores": {
-        "Embedding": 0.95,
-        "Referencing": 0.05,
+        "Referencing": 0.9,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
-        "Array": 0.0,
+        "Array": 0.1,
         "Bucket": 0.0
       }
     },
     {
-      "field": "inventory.location",
-      "evidence": "Holds an ObjectId referencing a document in the 'stores' collection.",
+      "field": "customers.addresses[]",
+      "evidence": "customers.addresses[]",
       "scores": {
-        "Embedding": 0.0,
-        "Referencing": 0.95,
-        "ExtendedReference": 0.05,
+        "Embedding": 0.9,
+        "Referencing": 0.1,
+        "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
         "Bucket": 0.0
@@ -254,35 +208,11 @@
     },
     {
       "field": "inventory.product",
-      "evidence": "Contains a nested object with product details (sku, name, brand) embedded directly in the inventory document.",
+      "evidence": "inventory.product",
       "scores": {
-        "Embedding": 0.95,
-        "Referencing": 0.05,
+        "Embedding": 0.9,
+        "Referencing": 0.1,
         "ExtendedReference": 0.0,
-        "Subset": 0.0,
-        "Array": 0.0,
-        "Bucket": 0.0
-      }
-    },
-    {
-      "field": "repair_tickets.intake_store",
-      "evidence": "Holds an ObjectId referencing a document in the 'stores' collection.",
-      "scores": {
-        "Embedding": 0.0,
-        "Referencing": 0.95,
-        "ExtendedReference": 0.05,
-        "Subset": 0.0,
-        "Array": 0.0,
-        "Bucket": 0.0
-      }
-    },
-    {
-      "field": "repair_tickets.appliance",
-      "evidence": "Holds an ObjectId referencing a document in the 'products' collection.",
-      "scores": {
-        "Embedding": 0.0,
-        "Referencing": 0.95,
-        "ExtendedReference": 0.05,
         "Subset": 0.0,
         "Array": 0.0,
         "Bucket": 0.0
@@ -290,10 +220,10 @@
     },
     {
       "field": "repair_tickets.customer",
-      "evidence": "Contains a nested object with customer details (name, phone) embedded directly in the ticket document.",
+      "evidence": "repair_tickets.customer",
       "scores": {
-        "Embedding": 0.95,
-        "Referencing": 0.05,
+        "Embedding": 0.9,
+        "Referencing": 0.1,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
@@ -301,14 +231,14 @@
       }
     },
     {
-      "field": "repair_tickets.parts_used",
-      "evidence": "An array of objects listing the specific parts used for a repair, repeated for each part.",
+      "field": "repair_tickets.parts_used[]",
+      "evidence": "repair_tickets.parts_used[]",
       "scores": {
-        "Embedding": 0.95,
-        "Referencing": 0.05,
+        "Embedding": 0.1,
+        "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
-        "Array": 0.0,
+        "Array": 0.9,
         "Bucket": 0.0
       }
     }

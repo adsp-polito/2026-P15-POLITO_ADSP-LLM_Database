@@ -145,7 +145,7 @@
     },
     {
       "field": "articles.media[]",
-      "evidence": "This is an array of objects describing media assets (kind, url, caption, credit). The full asset metadata is embedded directly in the article document rather than referencing a separate 'media' collection, allowing the article to be read with its visual context in a single query.",
+      "evidence": "This is an array of objects describing media assets (kind, url, caption, credit). The data is embedded directly in the article document rather than referencing a separate 'media' collection, allowing the article to be read with its visual context in a single query.",
       "scores": {
         "Embedding": 0.95,
         "Referencing": 0.05,
@@ -157,7 +157,7 @@
     },
     {
       "field": "readers.followed_sections[]",
-      "evidence": "This is an array of ObjectIds referencing the 'sections' collection. It represents a many-to-many relationship where a reader can follow multiple sections. This is a standard referencing pattern for linking user preferences to content categories.",
+      "evidence": "This is an array of ObjectIds referencing the 'sections' collection. It represents a many-to-many relationship (readers can follow many sections, sections can be followed by many readers) efficiently stored as an array of references.",
       "scores": {
         "Embedding": 0.0,
         "Referencing": 0.95,
@@ -169,83 +169,11 @@
     },
     {
       "field": "articles.contributors[]",
-      "evidence": "This is an array of ObjectIds referencing the 'journalists' collection. It links an article to multiple authors. This is a standard referencing pattern for many-to-many relationships between articles and people.",
+      "evidence": "This is an array of ObjectIds referencing the 'journalists' collection. It represents a many-to-many relationship where an article can have multiple authors and a journalist can write multiple articles.",
       "scores": {
         "Embedding": 0.0,
         "Referencing": 0.95,
         "ExtendedReference": 0.05,
-        "Subset": 0.0,
-        "Array": 0.0,
-        "Bucket": 0.0
-      }
-    },
-    {
-      "field": "comments.commenter",
-      "evidence": "This field holds an ObjectId referencing a document in the 'readers' collection. It identifies the user who wrote the comment. This is a direct referencing pattern.",
-      "scores": {
-        "Embedding": 0.0,
-        "Referencing": 0.95,
-        "ExtendedReference": 0.05,
-        "Subset": 0.0,
-        "Array": 0.0,
-        "Bucket": 0.0
-      }
-    },
-    {
-      "field": "comments.article",
-      "evidence": "This field holds an ObjectId referencing a document in the 'articles' collection. It identifies which article the comment belongs to. This is a direct referencing pattern.",
-      "scores": {
-        "Embedding": 0.0,
-        "Referencing": 0.95,
-        "ExtendedReference": 0.05,
-        "Subset": 0.0,
-        "Array": 0.0,
-        "Bucket": 0.0
-      }
-    },
-    {
-      "field": "articles.section",
-      "evidence": "This field holds an ObjectId referencing a document in the 'sections' collection. It categorizes the article. This is a direct referencing pattern.",
-      "scores": {
-        "Embedding": 0.0,
-        "Referencing": 0.95,
-        "ExtendedReference": 0.05,
-        "Subset": 0.0,
-        "Array": 0.0,
-        "Bucket": 0.0
-      }
-    },
-    {
-      "field": "sections.editor",
-      "evidence": "This field holds an ObjectId referencing a document in the 'journalists' collection. It identifies the person responsible for the section. This is a direct referencing pattern.",
-      "scores": {
-        "Embedding": 0.0,
-        "Referencing": 0.95,
-        "ExtendedReference": 0.05,
-        "Subset": 0.0,
-        "Array": 0.0,
-        "Bucket": 0.0
-      }
-    },
-    {
-      "field": "articles.recent_comments[].commenter",
-      "evidence": "This is a field inside an embedded array. It holds an ObjectId referencing a 'readers' document. While the array itself is embedded, this specific field inside it acts as a reference to another collection.",
-      "scores": {
-        "Embedding": 0.45,
-        "Referencing": 0.45,
-        "ExtendedReference": 0.1,
-        "Subset": 0.0,
-        "Array": 0.0,
-        "Bucket": 0.0
-      }
-    },
-    {
-      "field": "articles.recent_comments[].article",
-      "evidence": "This is a field inside an embedded array. It holds an ObjectId referencing the parent 'articles' document (self-reference). This is a reference pattern within an embedded structure.",
-      "scores": {
-        "Embedding": 0.45,
-        "Referencing": 0.45,
-        "ExtendedReference": 0.1,
         "Subset": 0.0,
         "Array": 0.0,
         "Bucket": 0.0

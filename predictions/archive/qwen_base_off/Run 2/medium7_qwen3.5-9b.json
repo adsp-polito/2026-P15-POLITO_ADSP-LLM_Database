@@ -62,9 +62,6 @@
       "fields": [
         "_id",
         "rider",
-        "rider.rider_id",
-        "rider.full_name",
-        "rider.email",
         "scooter_id",
         "started_at",
         "ended_at",
@@ -89,18 +86,10 @@
       "fields": [
         "_id",
         "vehicle",
-        "vehicle.scooter_id",
-        "vehicle.serial_number",
-        "vehicle.model",
         "window_start",
         "window_end",
         "sample_count",
         "samples[]",
-        "samples[].recorded_at",
-        "samples[].battery_pct",
-        "samples[].speed_kmh",
-        "samples[].lat",
-        "samples[].lng",
         "network"
       ]
     }
@@ -145,7 +134,7 @@
       "evidence": "ObjectId referencing service_zones",
       "scores": {
         "Embedding": 0.0,
-        "Referencing": 0.98,
+        "Referencing": 0.95,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
@@ -154,7 +143,7 @@
     },
     {
       "field": "trips.rider",
-      "evidence": "Embedded object containing rider_id (ObjectId) and cached details, representing a reference to the riders collection",
+      "evidence": "Embedded object containing rider_id (ObjectId) and redundant data, but the primary purpose is to link to the rider document",
       "scores": {
         "Embedding": 0.45,
         "Referencing": 0.55,
@@ -166,10 +155,10 @@
     },
     {
       "field": "trips.scooter_id",
-      "evidence": "ObjectId referencing scooters collection",
+      "evidence": "ObjectId referencing scooters",
       "scores": {
         "Embedding": 0.0,
-        "Referencing": 0.99,
+        "Referencing": 0.95,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
@@ -178,7 +167,7 @@
     },
     {
       "field": "scooter_telemetry.vehicle",
-      "evidence": "Embedded object containing scooter_id (ObjectId) and cached details, representing a reference to the scooters collection",
+      "evidence": "Embedded object containing scooter_id and redundant data (serial_number, model), used to link to the scooter document",
       "scores": {
         "Embedding": 0.45,
         "Referencing": 0.55,
@@ -192,12 +181,12 @@
       "field": "scooter_telemetry.samples[]",
       "evidence": "Array of objects containing telemetry data points",
       "scores": {
-        "Embedding": 0.0,
+        "Embedding": 0.9,
         "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
-        "Array": 0.95,
-        "Bucket": 0.05
+        "Array": 0.1,
+        "Bucket": 0.0
       }
     }
   ],

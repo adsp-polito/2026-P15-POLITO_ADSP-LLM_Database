@@ -27,7 +27,7 @@
         "seat_config.premium_economy",
         "seat_config.economy",
         "cabin_features[]",
-        "recent_work_orders[]",
+        "recent_work_orders[]._id",
         "recent_work_orders[].wo_number",
         "recent_work_orders[].airframe",
         "recent_work_orders[].check_type",
@@ -81,7 +81,6 @@
         "home_address.postal_code",
         "home_address.country",
         "languages[]",
-        "licences[]",
         "licences[].kind",
         "licences[].number",
         "licences[].authority",
@@ -112,7 +111,6 @@
         "block_times.takeoff",
         "block_times.landing",
         "block_times.on_block",
-        "load_figures[]",
         "load_figures[].cabin",
         "load_figures[].booked",
         "load_figures[].boarded",
@@ -131,7 +129,6 @@
         "window_start",
         "window_end",
         "sample_count",
-        "samples[]",
         "samples[].recorded_at",
         "samples[].flight_phase",
         "samples[].altitude_ft",
@@ -144,7 +141,15 @@
   ],
   "relationships": [
     {
+      "from_field": "aircraft.recent_work_orders[]._id",
+      "to_collection": "work_orders"
+    },
+    {
       "from_field": "aircraft.recent_work_orders[].reported_by",
+      "to_collection": "crew_members"
+    },
+    {
+      "from_field": "work_orders.reported_by",
       "to_collection": "crew_members"
     },
     {
@@ -167,7 +172,7 @@
   "patterns": [
     {
       "field": "aircraft.seat_config",
-      "evidence": "Contains nested counts for different cabin classes (business, economy) which are attributes of the aircraft itself, not separate documents.",
+      "evidence": "Contains multiple related attributes (business, premium_economy, economy) that describe a single concept (seating layout) rather than being separate documents.",
       "scores": {
         "Embedding": 0.95,
         "Referencing": 0.0,
@@ -179,7 +184,7 @@
     },
     {
       "field": "aircraft.cabin_features[]",
-      "evidence": "A list of simple string values describing features (wifi, usb_power) belonging to the aircraft.",
+      "evidence": "A list of simple string values representing features, stored as an array of plain values.",
       "scores": {
         "Embedding": 0.0,
         "Referencing": 0.0,
@@ -191,19 +196,19 @@
     },
     {
       "field": "aircraft.recent_work_orders[]",
-      "evidence": "An array of objects containing full work order details (dates, labor hours, descriptions) embedded directly within the aircraft document.",
+      "evidence": "An array of embedded objects containing detailed maintenance history specific to the aircraft, avoiding separate collection lookups for each order.",
       "scores": {
-        "Embedding": 0.95,
+        "Embedding": 0.9,
         "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
-        "Array": 0.05,
+        "Array": 0.1,
         "Bucket": 0.0
       }
     },
     {
       "field": "crew_members.home_address",
-      "evidence": "Nested object containing street, city, postal_code, and country details specific to the crew member.",
+      "evidence": "A single object containing multiple related fields (street, city, etc.) describing one address, grouped together for context.",
       "scores": {
         "Embedding": 0.95,
         "Referencing": 0.0,
@@ -215,7 +220,7 @@
     },
     {
       "field": "crew_members.languages[]",
-      "evidence": "Array of plain string values representing languages spoken by the crew member.",
+      "evidence": "An array of plain string values listing languages known by the crew member.",
       "scores": {
         "Embedding": 0.0,
         "Referencing": 0.0,
@@ -227,31 +232,31 @@
     },
     {
       "field": "crew_members.licences[]",
-      "evidence": "Array of objects containing detailed license information (kind, number, authority, dates) belonging to the crew member.",
+      "evidence": "An array of embedded objects, each representing a specific license with its own attributes (kind, number, authority, etc.).",
       "scores": {
-        "Embedding": 0.95,
+        "Embedding": 0.9,
         "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
-        "Array": 0.05,
+        "Array": 0.1,
         "Bucket": 0.0
       }
     },
     {
       "field": "flights.aircraft",
-      "evidence": "Nested object containing aircraft_id, registration, and type_code. While it references the aircraft collection, the schema shows it embeds the minimal necessary data for the flight record rather than holding a full reference or an ID only.",
+      "evidence": "An embedded object containing aircraft details (aircraft_id, registration, type_code) relevant to the specific flight, reducing the need for a join.",
       "scores": {
-        "Embedding": 0.6,
-        "Referencing": 0.4,
+        "Embedding": 0.9,
+        "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
-        "Bucket": 0.0
+        "Bucket": 0.1
       }
     },
     {
       "field": "flights.pilots[]",
-      "evidence": "Array of ObjectIds referencing crew members. This is a pure reference list.",
+      "evidence": "An array of ObjectIds referencing the crew_members collection, indicating which pilots are assigned to the flight.",
       "scores": {
         "Embedding": 0.0,
         "Referencing": 0.95,
@@ -263,19 +268,19 @@
     },
     {
       "field": "flights.dispatch_release",
-      "evidence": "Nested object containing release details (time, fuel, accepted_by). The 'accepted_by' field is a reference, but the whole object is embedded.",
+      "evidence": "An embedded object containing specific release details (released_at, fuel, accepted_by) relevant to the flight event.",
       "scores": {
         "Embedding": 0.9,
-        "Referencing": 0.1,
+        "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
-        "Bucket": 0.0
+        "Bucket": 0.1
       }
     },
     {
       "field": "flights.block_times",
-      "evidence": "Nested object containing specific timestamp data for the flight phases.",
+      "evidence": "An embedded object grouping related time stamps (off_block, takeoff, landing, on_block) for the flight.",
       "scores": {
         "Embedding": 0.95,
         "Referencing": 0.0,
@@ -287,19 +292,19 @@
     },
     {
       "field": "flights.load_figures[]",
-      "evidence": "Array of objects detailing booking and boarding numbers per cabin class for the flight.",
+      "evidence": "An array of embedded objects detailing passenger counts per cabin class for the flight.",
       "scores": {
-        "Embedding": 0.95,
+        "Embedding": 0.9,
         "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
-        "Array": 0.05,
+        "Array": 0.1,
         "Bucket": 0.0
       }
     },
     {
       "field": "engine_trend_logs.samples[]",
-      "evidence": "Array of objects containing high-frequency sensor data points (altitude, engine parameters) for the flight segment.",
+      "evidence": "An array of embedded objects containing high-frequency sensor data points recorded during the flight window.",
       "scores": {
         "Embedding": 0.95,
         "Referencing": 0.0,

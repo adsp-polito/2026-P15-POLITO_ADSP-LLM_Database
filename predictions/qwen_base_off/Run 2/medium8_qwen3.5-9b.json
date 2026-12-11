@@ -18,18 +18,15 @@
         "sex",
         "phone",
         "email",
+        "address",
+        "recent_exams",
+        "registered_at",
         "address.line1",
         "address.line2",
         "address.city",
         "address.state",
         "address.postal_code",
-        "recent_exams",
-        "registered_at"
-      ]
-    },
-    {
-      "collection": "patients",
-      "fields": [
+        "recent_exams[]",
         "recent_exams[]._id",
         "recent_exams[].accession_number",
         "recent_exams[].patient_id",
@@ -80,11 +77,12 @@
         "slice_count",
         "field_strength_t",
         "last_service_date",
+        "location",
+        "active",
         "location.site_name",
         "location.building",
         "location.floor",
-        "location.room",
-        "active"
+        "location.room"
       ]
     },
     {
@@ -114,24 +112,44 @@
         "turnaround_minutes",
         "impression",
         "critical_result",
-        "findings"
-      ]
-    },
-    {
-      "collection": "reports",
-      "fields": [
+        "findings",
+        "findings[]",
         "findings[].anatomic_site",
         "findings[].observation",
         "findings[].laterality",
         "findings[].size_mm"
       ]
+    },
+    {
+      "collection": "patients",
+      "fields": [
+        "recent_exams[]"
+      ]
+    },
+    {
+      "collection": "exams",
+      "fields": [
+        "patient_id",
+        "scanner_id",
+        "protocoled_by"
+      ]
+    },
+    {
+      "collection": "scanners",
+      "fields": [
+        "location"
+      ]
+    },
+    {
+      "collection": "reports",
+      "fields": [
+        "exam_ids",
+        "signed_by",
+        "findings[]"
+      ]
     }
   ],
   "relationships": [
-    {
-      "from_field": "patients.recent_exams[]._id",
-      "to_collection": "exams"
-    },
     {
       "from_field": "patients.recent_exams[].patient_id",
       "to_collection": "patients"
@@ -157,7 +175,11 @@
       "to_collection": "radiologists"
     },
     {
-      "from_field": "reports.exam_ids[]",
+      "from_field": "scanners.location",
+      "to_collection": "scanners"
+    },
+    {
+      "from_field": "reports.exam_ids",
       "to_collection": "exams"
     },
     {
@@ -167,56 +189,8 @@
   ],
   "patterns": [
     {
-      "field": "patients.recent_exams[]",
-      "evidence": "Array of objects containing exam details stored directly within the patient document, reducing the need for joins.",
-      "scores": {
-        "Embedding": 0.95,
-        "Referencing": 0.05,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
-        "Array": 0.0,
-        "Bucket": 0.0
-      }
-    },
-    {
-      "field": "exams[]",
-      "evidence": "The 'exams' collection contains objects that are also embedded as arrays in the 'patients' collection, representing a split between master data and embedded history.",
-      "scores": {
-        "Embedding": 0.5,
-        "Referencing": 0.5,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
-        "Array": 0.0,
-        "Bucket": 0.0
-      }
-    },
-    {
-      "field": "reports.exam_ids[]",
-      "evidence": "Array of ObjectIds referencing the 'exams' collection, allowing a single report to cover multiple exams.",
-      "scores": {
-        "Embedding": 0.0,
-        "Referencing": 0.9,
-        "ExtendedReference": 0.1,
-        "Subset": 0.0,
-        "Array": 0.0,
-        "Bucket": 0.0
-      }
-    },
-    {
-      "field": "reports.findings[]",
-      "evidence": "Array of objects describing specific findings within a report, stored directly in the report document to keep the report self-contained.",
-      "scores": {
-        "Embedding": 0.9,
-        "Referencing": 0.1,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
-        "Array": 0.0,
-        "Bucket": 0.0
-      }
-    },
-    {
-      "field": "scanners.location",
-      "evidence": "Nested object containing site details (site_name, building, floor, room) stored within the scanner document to avoid a separate location collection.",
+      "field": "patients.recent_exams",
+      "evidence": "The field is an array of objects containing detailed exam data (accession numbers, dates, procedures). This is an Embedding pattern because the exam details are stored directly within the patient document rather than as separate documents linked by ID.",
       "scores": {
         "Embedding": 0.95,
         "Referencing": 0.05,
@@ -228,10 +202,94 @@
     },
     {
       "field": "patients.address",
-      "evidence": "Nested object containing address details (line1, city, state, etc.) stored within the patient document.",
+      "evidence": "The field is an object containing nested address details (line1, city, state, etc.). This is an Embedding pattern because the address data is stored directly within the patient document.",
       "scores": {
-        "Embedding": 0.95,
-        "Referencing": 0.05,
+        "Embedding": 0.98,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "exams.patient_id",
+      "evidence": "This field holds an ObjectId referencing a document in the 'patients' collection. This is a Referencing pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.99,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "exams.scanner_id",
+      "evidence": "This field holds an ObjectId referencing a document in the 'scanners' collection. This is a Referencing pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.99,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "exams.protocoled_by",
+      "evidence": "This field holds an ObjectId referencing a document in the 'radiologists' collection. This is a Referencing pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.99,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "scanners.location",
+      "evidence": "The field is an object containing nested location details (site_name, building, floor, room). This is an Embedding pattern because the location data is stored directly within the scanner document.",
+      "scores": {
+        "Embedding": 0.98,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "reports.exam_ids",
+      "evidence": "This field is an array of ObjectIds referencing documents in the 'exams' collection. This is a Referencing pattern (specifically a Many-to-Many relationship implementation).",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.98,
+        "ExtendedReference": 0.02,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "reports.signed_by",
+      "evidence": "This field holds an ObjectId referencing a document in the 'radiologists' collection. This is a Referencing pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.99,
+        "ExtendedReference": 0.01,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "reports.findings",
+      "evidence": "The field is an array of objects containing detailed finding data (anatomic site, observation, size). This is an Embedding pattern because the specific findings are stored directly within the report document.",
+      "scores": {
+        "Embedding": 0.96,
+        "Referencing": 0.04,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,

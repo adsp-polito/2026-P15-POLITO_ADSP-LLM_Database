@@ -62,7 +62,7 @@
   "patterns": [
     {
       "field": "hosts.team_id",
-      "evidence": "The field type is ObjectId and matches the _id type in the 'teams' collection. The sample data shows specific team IDs (e.g., '65f1c0a2b7e94d1a3c8e2a13') linking hosts to teams.",
+      "evidence": "The field contains an ObjectId that matches the _id format of documents in the 'teams' collection, linking specific hosts to specific teams.",
       "scores": {
         "Embedding": 0.0,
         "Referencing": 1.0,
@@ -74,7 +74,7 @@
     },
     {
       "field": "host_metrics.host_id",
-      "evidence": "The field type is ObjectId and matches the _id type in the 'hosts' collection. The sample data links metric records to specific host IDs.",
+      "evidence": "The field contains an ObjectId that matches the _id format of documents in the 'hosts' collection, linking specific metric records to specific hosts.",
       "scores": {
         "Embedding": 0.0,
         "Referencing": 1.0,
@@ -86,7 +86,7 @@
     },
     {
       "field": "host_metrics.samples[]",
-      "evidence": "This is an array of objects containing timestamp and value pairs. It represents a collection of related data points belonging to a single metric record, which is the definition of embedding.",
+      "evidence": "This is an array of objects containing timestamped metric values. It aggregates multiple data points into a single document to avoid excessive document fragmentation.",
       "scores": {
         "Embedding": 1.0,
         "Referencing": 0.0,

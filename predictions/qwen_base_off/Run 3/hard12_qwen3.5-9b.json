@@ -171,7 +171,7 @@
     },
     {
       "field": "sectors.command_post",
-      "evidence": "Contains address, phone, and services details directly within the sector document to avoid joins.",
+      "evidence": "Nested object containing address details specific to the sector, stored inline rather than as a separate document.",
       "scores": {
         "Embedding": 1.0,
         "Referencing": 0.0,
@@ -183,10 +183,22 @@
     },
     {
       "field": "sectors.latest_incidents",
-      "evidence": "Array of incident objects stored directly in the sector document for quick access to recent events.",
+      "evidence": "Array of objects containing incident summaries stored directly within the sector document for quick access.",
       "scores": {
         "Embedding": 1.0,
         "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "incidents.sector_id",
+      "evidence": "String field holding the ID of the sector document, linking the incident to its location.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
@@ -195,7 +207,7 @@
     },
     {
       "field": "patrol_shifts.sector",
-      "evidence": "Stores sector details (id, name, district) directly in the shift document.",
+      "evidence": "Nested object containing sector details (id, name, district) embedded directly in the shift document.",
       "scores": {
         "Embedding": 1.0,
         "Referencing": 0.0,
@@ -207,7 +219,19 @@
     },
     {
       "field": "patrol_shifts.crew",
-      "evidence": "Array of officer IDs representing the team assigned to the shift.",
+      "evidence": "Array of ObjectIds referencing officer documents, representing a list of personnel.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "patrol_shifts.assigned_vehicle",
+      "evidence": "ObjectId referencing a specific vehicle document.",
       "scores": {
         "Embedding": 0.0,
         "Referencing": 1.0,
@@ -219,31 +243,19 @@
     },
     {
       "field": "patrol_shifts.equipment_issued",
-      "evidence": "Array of objects detailing specific equipment items issued during the shift.",
+      "evidence": "Array of objects detailing equipment items issued during the shift, stored inline.",
       "scores": {
         "Embedding": 1.0,
         "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
-        "Array": 0.0,
+        "Array": 1.0,
         "Bucket": 0.0
       }
     },
     {
       "field": "patrol_shifts.debrief",
-      "evidence": "Contains detailed notes and metrics about the shift directly within the document.",
-      "scores": {
-        "Embedding": 1.0,
-        "Referencing": 0.0,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
-        "Array": 0.0,
-        "Bucket": 0.0
-      }
-    },
-    {
-      "field": "vehicles.last_service",
-      "evidence": "Stores service history details directly in the vehicle document.",
+      "evidence": "Nested object containing shift statistics and notes, stored inline.",
       "scores": {
         "Embedding": 1.0,
         "Referencing": 0.0,
@@ -266,14 +278,26 @@
       }
     },
     {
-      "field": "vehicle_tracks.points",
-      "evidence": "Array of coordinate objects representing the path of the vehicle.",
+      "field": "vehicles.last_service",
+      "evidence": "Nested object containing service history details stored inline.",
       "scores": {
         "Embedding": 1.0,
         "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "vehicle_tracks.points",
+      "evidence": "Array of objects containing GPS coordinates and timestamps for vehicle movement, stored inline.",
+      "scores": {
+        "Embedding": 1.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
         "Bucket": 0.0
       }
     }

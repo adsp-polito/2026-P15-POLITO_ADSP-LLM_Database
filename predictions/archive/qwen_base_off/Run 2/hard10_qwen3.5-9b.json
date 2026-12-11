@@ -43,10 +43,16 @@
         "node_pools[].max_nodes",
         "node_pools[].zones[]",
         "admins[]",
-        "admins[].<subfield>",
         "enabled_addons[]",
         "recent_incidents[]",
-        "recent_incidents[].<subfield>",
+        "recent_incidents[].affected_cluster",
+        "recent_incidents[].severity",
+        "recent_incidents[].status",
+        "recent_incidents[].summary",
+        "recent_incidents[].opened_at",
+        "recent_incidents[].resolved_at",
+        "recent_incidents[].assignee",
+        "recent_incidents[].minutes_to_mitigate",
         "created_at"
       ]
     },
@@ -144,73 +150,73 @@
   "patterns": [
     {
       "field": "datacenters.address",
-      "evidence": "Contains nested street, city, postal_code, country; represents a single complex entity.",
+      "evidence": "Contains nested fields (street, city, postal_code, country) describing a single entity.",
       "scores": {
         "Embedding": 0.95,
-        "Referencing": 0.05,
+        "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
-        "Bucket": 0.0
+        "Bucket": 0.05
       }
     },
     {
       "field": "clusters.datacenter",
-      "evidence": "Contains nested datacenter_id, name, region_code; embeds datacenter details directly in the cluster document.",
+      "evidence": "Contains nested fields (datacenter_id, name, region_code) describing a single entity.",
       "scores": {
         "Embedding": 0.95,
-        "Referencing": 0.05,
+        "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
-        "Bucket": 0.0
+        "Bucket": 0.05
       }
     },
     {
       "field": "clusters.node_pools[]",
-      "evidence": "Array of objects defining pool configuration; each item is a distinct logical unit.",
+      "evidence": "Array of objects describing configuration details for a single logical group.",
       "scores": {
         "Embedding": 0.9,
-        "Referencing": 0.1,
+        "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
-        "Array": 0.0,
+        "Array": 0.1,
         "Bucket": 0.0
       }
     },
     {
       "field": "clusters.recent_incidents[]",
-      "evidence": "Array of objects containing incident details; represents a collection of related events.",
+      "evidence": "Array of objects describing a single logical group of historical events.",
       "scores": {
         "Embedding": 0.9,
-        "Referencing": 0.1,
+        "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
-        "Array": 0.0,
+        "Array": 0.1,
         "Bucket": 0.0
       }
     },
     {
       "field": "nodes.hardware",
-      "evidence": "Nested object with vendor, model, serial_number, rack_unit; describes specific hardware attributes.",
+      "evidence": "Contains nested fields (vendor, model, serial_number, rack_unit) describing a single entity.",
       "scores": {
         "Embedding": 0.95,
-        "Referencing": 0.05,
+        "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
-        "Bucket": 0.0
+        "Bucket": 0.05
       }
     },
     {
       "field": "node_metrics.samples[]",
-      "evidence": "Array of objects containing timestamped metric readings; represents a time-series subset.",
+      "evidence": "Array of objects describing a single logical group of time-series data points.",
       "scores": {
-        "Embedding": 0.85,
-        "Referencing": 0.15,
+        "Embedding": 0.9,
+        "Referencing": 0.0,
         "ExtendedReference": 0.0,
-        "Subset": 0.1,
-        "Array": 0.0,
+        "Subset": 0.0,
+        "Array": 0.1,
         "Bucket": 0.0
       }
     }

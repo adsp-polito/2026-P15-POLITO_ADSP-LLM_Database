@@ -175,7 +175,7 @@
     },
     {
       "field": "sectors.command_post",
-      "evidence": "Embedded object containing address details specific to the sector's command post.",
+      "evidence": "Embedded object containing address details specific to the sector.",
       "scores": {
         "Embedding": 1.0,
         "Referencing": 0.0,
@@ -187,7 +187,7 @@
     },
     {
       "field": "sectors.latest_incidents",
-      "evidence": "Array of embedded incident documents relevant to the sector.",
+      "evidence": "Array of embedded incident objects relevant to the sector.",
       "scores": {
         "Embedding": 1.0,
         "Referencing": 0.0,
@@ -199,7 +199,7 @@
     },
     {
       "field": "patrol_shifts.sector",
-      "evidence": "Embedded object containing sector details relevant to the shift.",
+      "evidence": "Embedded object containing sector details within the shift document.",
       "scores": {
         "Embedding": 1.0,
         "Referencing": 0.0,
@@ -211,7 +211,7 @@
     },
     {
       "field": "patrol_shifts.crew",
-      "evidence": "Array of ObjectIds referencing officer documents.",
+      "evidence": "Array of ObjectIds referencing officers.",
       "scores": {
         "Embedding": 0.0,
         "Referencing": 1.0,
@@ -223,7 +223,7 @@
     },
     {
       "field": "patrol_shifts.equipment_issued",
-      "evidence": "Array of embedded objects detailing equipment issued during the shift.",
+      "evidence": "Array of embedded objects detailing issued equipment.",
       "scores": {
         "Embedding": 1.0,
         "Referencing": 0.0,
@@ -235,7 +235,7 @@
     },
     {
       "field": "patrol_shifts.debrief",
-      "evidence": "Embedded object containing post-shift statistics and notes.",
+      "evidence": "Embedded object containing shift summary data.",
       "scores": {
         "Embedding": 1.0,
         "Referencing": 0.0,
@@ -247,7 +247,7 @@
     },
     {
       "field": "vehicles.last_service",
-      "evidence": "Embedded object containing details of the last service performed.",
+      "evidence": "Embedded object containing service history details.",
       "scores": {
         "Embedding": 1.0,
         "Referencing": 0.0,
@@ -259,7 +259,7 @@
     },
     {
       "field": "vehicle_tracks.points",
-      "evidence": "Array of embedded objects representing GPS points along the track.",
+      "evidence": "Array of embedded objects representing GPS track points.",
       "scores": {
         "Embedding": 1.0,
         "Referencing": 0.0,

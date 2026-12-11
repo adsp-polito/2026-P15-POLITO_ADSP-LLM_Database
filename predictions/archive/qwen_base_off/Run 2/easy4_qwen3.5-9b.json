@@ -64,7 +64,7 @@
   "patterns": [
     {
       "field": "hosts.team_id",
-      "evidence": "The field is an ObjectId referencing a document in the 'teams' collection. The sample data shows IDs like '65f1c0a2b7e94d1a3c8e2a13' which match the _id format of 'teams' documents. This is a classic Referencing pattern where a child document points to a parent.",
+      "evidence": "The field contains an ObjectId that matches the _id format of documents in the 'teams' collection, linking specific hosts to their responsible team.",
       "scores": {
         "Embedding": 0.0,
         "Referencing": 1.0,
@@ -76,7 +76,7 @@
     },
     {
       "field": "host_metrics.host_id",
-      "evidence": "The field is an ObjectId referencing a document in the 'hosts' collection. The sample data shows IDs like '6603e4b19d2c7f5a81b49c31' which match the _id format of 'hosts' documents. This is a classic Referencing pattern.",
+      "evidence": "The field holds an ObjectId referencing a specific document in the 'hosts' collection, establishing a parent-child relationship for metrics data.",
       "scores": {
         "Embedding": 0.0,
         "Referencing": 1.0,
@@ -88,13 +88,13 @@
     },
     {
       "field": "host_metrics.samples",
-      "evidence": "The field is an array of objects containing timestamp and value pairs. This represents a collection of related data points stored within a single document to avoid multiple queries or joins. This is an Embedding pattern.",
+      "evidence": "This field is an array of objects containing timestamp and value pairs, representing a collection of related data points rather than a reference to another document.",
       "scores": {
-        "Embedding": 1.0,
+        "Embedding": 0.0,
         "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
-        "Array": 0.0,
+        "Array": 1.0,
         "Bucket": 0.0
       }
     }

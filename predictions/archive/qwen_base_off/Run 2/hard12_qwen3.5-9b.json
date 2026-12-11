@@ -136,6 +136,10 @@
       "to_collection": "incidents"
     },
     {
+      "from_field": "incidents.sector_id",
+      "to_collection": "sectors"
+    },
+    {
       "from_field": "patrol_shifts.sector",
       "to_collection": "sectors"
     },
@@ -152,6 +156,10 @@
       "to_collection": "officers"
     },
     {
+      "from_field": "vehicles.last_service.service_date",
+      "to_collection": "vehicles"
+    },
+    {
       "from_field": "vehicle_tracks.vehicle_id",
       "to_collection": "vehicles"
     },
@@ -165,33 +173,57 @@
       "field": "officers.languages",
       "evidence": "Array of strings representing languages spoken by an officer.",
       "scores": {
-        "Embedding": 0.0,
-        "Referencing": 0.0,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
-        "Array": 1.0,
+        "Embedding": 0.1,
+        "Referencing": 0.1,
+        "ExtendedReference": 0.1,
+        "Subset": 0.1,
+        "Array": 0.9,
+        "Bucket": 0.1
+      }
+    },
+    {
+      "field": "officers.emergency_contact",
+      "evidence": "Nested object containing contact details, embedded directly within the officer document.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.1,
+        "ExtendedReference": 0.1,
+        "Subset": 0.1,
+        "Array": 0.0,
         "Bucket": 0.0
       }
     },
     {
       "field": "sectors.command_post",
-      "evidence": "Embedded object containing address details specific to the sector.",
+      "evidence": "Nested object containing address and service details, embedded directly within the sector document.",
       "scores": {
-        "Embedding": 1.0,
-        "Referencing": 0.0,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
+        "Embedding": 0.9,
+        "Referencing": 0.1,
+        "ExtendedReference": 0.1,
+        "Subset": 0.1,
         "Array": 0.0,
         "Bucket": 0.0
       }
     },
     {
       "field": "sectors.latest_incidents",
-      "evidence": "Array of embedded incident objects relevant to the sector.",
+      "evidence": "Array of incident objects embedded directly within the sector document to store recent history.",
       "scores": {
-        "Embedding": 1.0,
-        "Referencing": 0.0,
-        "ExtendedReference": 0.0,
+        "Embedding": 0.9,
+        "Referencing": 0.1,
+        "ExtendedReference": 0.1,
+        "Subset": 0.1,
+        "Array": 0.9,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "incidents.sector_id",
+      "evidence": "String identifier referencing a document in the sectors collection.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.1,
         "Subset": 0.0,
         "Array": 0.0,
         "Bucket": 0.0
@@ -199,73 +231,97 @@
     },
     {
       "field": "patrol_shifts.sector",
-      "evidence": "Embedded object containing sector details within the shift document.",
+      "evidence": "Nested object containing sector details, embedded directly within the patrol shift document.",
       "scores": {
-        "Embedding": 1.0,
-        "Referencing": 0.0,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
+        "Embedding": 0.9,
+        "Referencing": 0.1,
+        "ExtendedReference": 0.1,
+        "Subset": 0.1,
         "Array": 0.0,
         "Bucket": 0.0
       }
     },
     {
       "field": "patrol_shifts.crew",
-      "evidence": "Array of ObjectIds referencing officers.",
+      "evidence": "Array of ObjectIds referencing officers assigned to the shift.",
+      "scores": {
+        "Embedding": 0.1,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.1,
+        "Subset": 0.0,
+        "Array": 0.9,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "patrol_shifts.assigned_vehicle",
+      "evidence": "ObjectId referencing a specific vehicle document.",
       "scores": {
         "Embedding": 0.0,
-        "Referencing": 1.0,
-        "ExtendedReference": 0.0,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.1,
         "Subset": 0.0,
         "Array": 0.0,
         "Bucket": 0.0
       }
     },
     {
-      "field": "patrol_shifts.equipment_issued",
-      "evidence": "Array of embedded objects detailing issued equipment.",
+      "field": "patrol_shifts.objectives",
+      "evidence": "Array of strings listing goals for the shift.",
       "scores": {
-        "Embedding": 1.0,
+        "Embedding": 0.0,
         "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
-        "Array": 0.0,
+        "Array": 0.9,
+        "Bucket": 0.1
+      }
+    },
+    {
+      "field": "patrol_shifts.equipment_issued",
+      "evidence": "Array of objects detailing equipment, embedded within the shift document.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.1,
+        "ExtendedReference": 0.1,
+        "Subset": 0.1,
+        "Array": 0.9,
         "Bucket": 0.0
       }
     },
     {
       "field": "patrol_shifts.debrief",
-      "evidence": "Embedded object containing shift summary data.",
+      "evidence": "Nested object containing shift statistics and notes, embedded directly within the patrol shift document.",
       "scores": {
-        "Embedding": 1.0,
-        "Referencing": 0.0,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
+        "Embedding": 0.9,
+        "Referencing": 0.1,
+        "ExtendedReference": 0.1,
+        "Subset": 0.1,
         "Array": 0.0,
         "Bucket": 0.0
       }
     },
     {
       "field": "vehicles.last_service",
-      "evidence": "Embedded object containing service history details.",
+      "evidence": "Nested object containing service history, embedded directly within the vehicle document.",
       "scores": {
-        "Embedding": 1.0,
-        "Referencing": 0.0,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
+        "Embedding": 0.9,
+        "Referencing": 0.1,
+        "ExtendedReference": 0.1,
+        "Subset": 0.1,
         "Array": 0.0,
         "Bucket": 0.0
       }
     },
     {
       "field": "vehicle_tracks.points",
-      "evidence": "Array of embedded objects representing GPS track points.",
+      "evidence": "Array of objects containing GPS coordinates, embedded directly within the track document.",
       "scores": {
-        "Embedding": 1.0,
-        "Referencing": 0.0,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
-        "Array": 0.0,
+        "Embedding": 0.9,
+        "Referencing": 0.1,
+        "ExtendedReference": 0.1,
+        "Subset": 0.1,
+        "Array": 0.9,
         "Bucket": 0.0
       }
     }

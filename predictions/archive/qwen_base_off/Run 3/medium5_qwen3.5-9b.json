@@ -1,0 +1,259 @@
+{
+  "collections": [
+    "journalists",
+    "sections",
+    "articles",
+    "comments",
+    "readers"
+  ],
+  "fields": [
+    {
+      "collection": "journalists",
+      "fields": [
+        "_id",
+        "full_name",
+        "email",
+        "desk",
+        "hired_at",
+        "contact",
+        "contact.phone",
+        "contact.x_handle",
+        "contact.office",
+        "beats"
+      ]
+    },
+    {
+      "collection": "sections",
+      "fields": [
+        "_id",
+        "name",
+        "slug",
+        "editor",
+        "display_order",
+        "is_paywalled",
+        "sponsor_label"
+      ]
+    },
+    {
+      "collection": "articles",
+      "fields": [
+        "_id",
+        "headline",
+        "slug",
+        "section",
+        "contributors",
+        "status",
+        "published_at",
+        "updated_at",
+        "word_count",
+        "is_premium",
+        "keywords",
+        "media",
+        "media[].kind",
+        "media[].url",
+        "media[].caption",
+        "media[].credit",
+        "recent_comments",
+        "recent_comments[].article",
+        "recent_comments[].commenter",
+        "recent_comments[].body",
+        "recent_comments[].posted_at",
+        "recent_comments[].upvotes",
+        "recent_comments[].flagged"
+      ]
+    },
+    {
+      "collection": "comments",
+      "fields": [
+        "_id",
+        "article",
+        "commenter",
+        "body",
+        "posted_at",
+        "upvotes",
+        "flagged"
+      ]
+    },
+    {
+      "collection": "readers",
+      "fields": [
+        "_id",
+        "username",
+        "email",
+        "subscription_tier",
+        "registered_at",
+        "followed_sections",
+        "newsletter_topics"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "sections.editor",
+      "to_collection": "journalists"
+    },
+    {
+      "from_field": "articles.section",
+      "to_collection": "sections"
+    },
+    {
+      "from_field": "articles.contributors",
+      "to_collection": "journalists"
+    },
+    {
+      "from_field": "articles.recent_comments[].article",
+      "to_collection": "articles"
+    },
+    {
+      "from_field": "articles.recent_comments[].commenter",
+      "to_collection": "readers"
+    },
+    {
+      "from_field": "comments.article",
+      "to_collection": "articles"
+    },
+    {
+      "from_field": "comments.commenter",
+      "to_collection": "readers"
+    },
+    {
+      "from_field": "readers.followed_sections",
+      "to_collection": "sections"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "journalists.contact",
+      "evidence": "The 'contact' field is an object containing phone, x_handle, and office. This is an embedding pattern as the contact details are stored directly within the journalist document rather than as a separate document.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "journalists.beats",
+      "evidence": "The 'beats' field is an array of strings representing topics. It is an array pattern because it holds a list of values.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.99,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "sections.editor",
+      "evidence": "The 'editor' field holds an ObjectId referencing a document in the 'journalists' collection. This is a referencing pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.99,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "articles.section",
+      "evidence": "The 'section' field holds an ObjectId referencing a document in the 'sections' collection. This is a referencing pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.99,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "articles.contributors",
+      "evidence": "The 'contributors' field is an array of ObjectIds referencing 'journalists' documents. While it contains references, the array structure makes it primarily an Array pattern, though it also functions as a reference list.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.45,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.55,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "articles.media",
+      "evidence": "The 'media' field is an array of objects containing image/video details. This is an embedding pattern because the full media metadata is stored inline.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.05,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "articles.recent_comments",
+      "evidence": "The 'recent_comments' field is an array of objects containing comment data. This is an embedding pattern as the comments are stored inline within the article document.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.05,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "comments.article",
+      "evidence": "The 'article' field holds an ObjectId referencing a document in the 'articles' collection. This is a referencing pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.99,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "comments.commenter",
+      "evidence": "The 'commenter' field holds an ObjectId referencing a document in the 'readers' collection. This is a referencing pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.99,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "readers.followed_sections",
+      "evidence": "The 'followed_sections' field is an array of ObjectIds referencing 'sections' documents. It is an array pattern holding references.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.45,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.55,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "readers.newsletter_topics",
+      "evidence": "The 'newsletter_topics' field is an array of strings. This is an array pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.99,
+        "Bucket": 0.01
+      }
+    }
+  ],
+  "truncated": false
+}
