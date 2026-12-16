@@ -1,4 +1,4 @@
-"""Dear LLM, Can You Explain my MongoDB Database?  Prediction-only demo.
+"""BSONLens: Dear LLM, Can You Explain my MongoDB Database?  Prediction-only demo.
 
 Run locally:   streamlit run app/streamlit_app.py
 Deploy:        Streamlit Community Cloud, main file app/streamlit_app.py
@@ -9,6 +9,7 @@ With an OpenRouter key the user can analyze an example or their own database liv
 
 from __future__ import annotations
 
+import html
 import json
 import sys
 from pathlib import Path
@@ -20,8 +21,13 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 from predict import Pipeline, infer_schema, load_inputs, normalize_prediction  # noqa: E402
 from normalize import CANONICAL_PATTERNS  # noqa: E402
+sys.path.insert(0, str(Path(__file__).parent))
+from doc_viewer import doc_viewer  # noqa: E402
+from graph_clicks import graph_clicks  # noqa: E402
 
-st.set_page_config(page_title="Dear LLM · MongoDB Explainer", page_icon="🍃", layout="wide")
+ASSETS = Path(__file__).parent / "assets"
+st.set_page_config(page_title="BSONLens", page_icon=str(ASSETS / "icon.png"), layout="wide")
+st.logo(str(ASSETS / "logo.svg"), icon_image=str(ASSETS / "icon.svg"), size="large")
 
 EXAMPLES_DIR = Path(__file__).parent / "examples"
 EXAMPLES = {"hard10": "hard10 · data centers (test set)",
@@ -38,6 +44,9 @@ MAX_ARRAY_ITEMS = 20
 COLOR = {"Embedding": "#2563eb", "Referencing": "#475569", "ExtendedReference": "#7c3aed",
          "Subset": "#db2777", "Array": "#0891b2", "Bucket": "#8b5e34", "Conflict": "#a1a1aa"}
 LEVEL_HEX = {"Confirmed": "#16a34a", "Plausible": "#d97706"}
+SHORT = {"Embedding": "nested inside", "Referencing": "id of another doc",
+         "ExtendedReference": "id + copied fields", "Subset": "a few full copies",
+         "Array": "list of values", "Bucket": "grouped measurements"}
 DESCRIPTION = {
     "Embedding": "related data nested inside the document",
     "Referencing": "holds the id of a document in another collection",
@@ -48,45 +57,115 @@ DESCRIPTION = {
 }
 
 st.html("""<style>
-  .block-container {padding-top: 2.2rem; max-width: 1250px}
-  [data-testid="stSidebar"] {border-right: 1px solid #e2e0d9; background: #efede8}
+  .block-container {max-width: 1250px}
   [class*="st-key-card"] {background: #ffffff}
-  [data-testid="stMetric"] {background: #ffffff}
   .stTabs [data-baseweb="tab-list"] {background: transparent}
-  .pfield {border-left: 4px solid var(--c); padding: 0.15rem 0 0.15rem 0.7rem; border-radius: 2px}
-  .chips {display:flex; flex-wrap:wrap; gap:8px; margin: 0.2rem 0 0.6rem 0}
-  .chip {background:#fff; border:1px solid #e4e2dc; border-radius:999px; padding:3px 12px 3px 9px; font-size:0.88rem; color:#3f3f46}
-  .chip b {color: var(--c); margin-right:4px}
-  .chip i {display:inline-block; width:9px; height:9px; border-radius:50%; background: var(--c); margin-right:6px}
-  [data-testid="stSidebar"] h3 {margin-bottom: 0}
   .muted {color: #71717a; font-size: 0.92rem}
-  .hero {font-size: 1.05rem; color: #3f3f46; max-width: 760px}
-  .legend span {display:inline-block; margin-right: 14px; font-size: 0.85rem; color:#52525b}
-  .legend i {display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px}
-  .field {font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.95rem; font-weight: 600; color:#18181b}
-  .why {color:#52525b; font-size:0.88rem; line-height:1.35; margin-top:-0.4rem}
-  hr.sep {margin: 0.1rem 0 0.4rem 0; border: none; border-top: 1px solid #f0f0f2}
-  .chead {display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;
-           background:#eef0fb; border-left:5px solid #4f46e5; border-radius:6px; padding:10px 14px; margin-bottom:0.6rem}
-  .chead > div:first-child {display:flex; align-items:baseline; gap:10px}
-  .ctag {font-size:0.7rem; text-transform:uppercase; letter-spacing:0.08em; color:#4f46e5; font-weight:600}
-  .pbadge {display:inline-block; padding:1px 9px; border-radius:6px; font-size:0.82rem; font-weight:600;
-            color: var(--c); background: color-mix(in srgb, var(--c) 12%, white);
-            border: 1px solid color-mix(in srgb, var(--c) 30%, white)}
-  .prow {display:flex; justify-content:space-between; align-items:flex-start; gap:12px}
-  .prow .left {display:flex; align-items:center; flex-wrap:wrap; gap:8px}
-  .conf {display:inline-flex; align-items:center; gap:7px; white-space:nowrap; font-size:0.82rem; color:#52525b}
+  .mono {font-family: ui-monospace, SFMono-Regular, Menlo, monospace}
+  .field {font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.93rem; font-weight: 600; color:#18181b}
+  .pbadge {display:inline-block; padding:1px 8px; border-radius:6px; font-size:0.8rem; font-weight:600; line-height:1.45;
+           color: var(--c); background: color-mix(in srgb, var(--c) 10%, white);
+           border: 1px solid color-mix(in srgb, var(--c) 28%, white)}
+  /* legend */
+  .legend {display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; font-size:0.84rem; color:#52525b}
+  .legend i {display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:6px}
+  .legend .note {color:#a1a1aa}
+  /* summary card: numbers + pattern breakdown */
+  .summary {background:#fff; border:1px solid #dedbea; border-radius:10px}
+  .stats {display:grid; grid-template-columns: repeat(4, 1fr)}
+  .stats div {padding:12px 18px; border-right:1px solid #ecebf3}
+  .stats div:last-child {border-right:none}
+  .stats b {display:block; font-size:1.5rem; line-height:1.15; font-weight:650; color:#18181b; font-variant-numeric: tabular-nums}
+  .stats span {font-size:0.82rem; color:#71717a}
+  .chips {display:flex; flex-wrap:wrap; gap:6px; padding:10px 18px; border-top:1px solid #ecebf3}
+  .chip {display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:2px 10px 2px 8px;
+         font-size:0.84rem; color:#3f3f46; background: color-mix(in srgb, var(--c) 7%, white)}
+  .chip i {width:8px; height:8px; border-radius:50%; background: var(--c)}
+  .chip b {color: var(--c); font-variant-numeric: tabular-nums}
+  /* pattern cards */
+  .chead {display:flex; align-items:baseline; gap:10px; padding:0 0 10px 0; border-bottom:1px solid #ecebf3}
+  .cname {font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:1.1rem; font-weight:700; color:#1e1b4b}
+  .prow {display:grid; grid-template-columns: 1fr auto; column-gap:16px; align-items:center;
+         border-left:3px solid var(--c); padding:2px 0 2px 12px; margin:12px 0 0 0}
+  .prow .left {display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-height:1.6rem}
+  .prow .why {grid-column: 1 / -1; color:#52525b; font-size:0.88rem; line-height:1.4; margin-top:2px}
+  .prow:first-child {margin-top:0}
+  .alt {font-size:0.8rem; color:#71717a}
+  .conf {display:inline-flex; align-items:center; gap:8px; white-space:nowrap; font-size:0.82rem; color:#52525b}
   .conf .bar {display:inline-block; width:64px; height:6px; border-radius:3px; background:#ececec; overflow:hidden}
   .conf .bar span {display:block; height:100%}
-  .conf .num {font-variant-numeric: tabular-nums}
+  .conf .num {font-variant-numeric: tabular-nums; width:2.2em; text-align:right}
   .plaus {color:#b45309; background:#fef3c7; border-radius:5px; padding:0 7px; font-weight:600}
-  .alt {font-size:0.8rem; color:#71717a}
-  .stats {display:flex; gap:0; background:#fff; border:1px solid #e4e2dc; border-radius:10px; margin:0.2rem 0 0.7rem 0}
-  .stats div {flex:1; padding:10px 18px; border-right:1px solid #efeee9}
-  .stats div:last-child {border-right:none}
-  .stats b {display:block; font-size:1.6rem; line-height:1.2; color:#18181b}
-  .stats span {font-size:0.82rem; color:#71717a}
-  .cname {font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:1.2rem; font-weight:700; color:#1e1b4b}
+  .opts {font-size:0.84rem; color:#52525b; white-space:nowrap}
+  /* key-value list */
+  .kv {display:grid; grid-template-columns: max-content 1fr; gap:8px 24px; font-size:0.92rem; margin:0; padding:0}
+  .kv .mono {font-size:0.86rem}
+  .kv dt {color:#71717a}
+  .kv dd {margin:0; color:#18181b}
+  /* landing */
+  .pgrid {display:grid; grid-template-columns: repeat(3, 1fr); gap:18px 28px}
+  .pgrid div {display:flex; flex-direction:column; align-items:flex-start; gap:4px}
+  .pgrid span.muted {font-size:0.88rem; color:#3f3f46}
+  /* graph side panel */
+  .dlist {display:flex; flex-direction:column; gap:8px; margin-bottom:4px; min-width:0}
+  .dlist .row {display:grid; grid-template-columns: minmax(0, 1fr) auto; align-items:center; gap:8px;
+               border-left:3px solid var(--c); padding-left:10px}
+  .dlist .row > span:first-child {display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; min-width:0}
+  .dlist .field {font-size:0.86rem; overflow-wrap:break-word}
+  .dlist .muted {font-size:0.86rem}
+  .dlist .conf .bar {width:40px}
+  .dhead {font-size:0.8rem; font-weight:600; color:#52525b; margin:6px 0 2px 0}
+  /* annotated document (mongo shell look) */
+  .doc {background:#fff; border:1px solid #dedbea; border-radius:10px; padding:10px 0; overflow-x:auto}
+  .ln {display:grid; grid-template-columns: minmax(0, 1fr) 21rem; align-items:center; min-height:1.7rem;
+       padding-right:16px; border-left:3px solid transparent}
+  details.ln {display:block; padding-right:0}
+  details.ln > summary {display:grid; grid-template-columns: minmax(0, 1fr) 21rem; align-items:center; min-height:1.7rem;
+       padding-right:16px; cursor:pointer; list-style:none}
+  details.ln > summary::-webkit-details-marker {display:none}
+  .ln.hit {border-left-color: var(--c); background: color-mix(in srgb, var(--c) 5%, white)}
+  .ln.hit:hover, details.ln[open] {background: color-mix(in srgb, var(--c) 9%, white)}
+  .doc code {font: 0.84rem/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; color:#71717a; white-space:pre;
+             background:none; padding:0; overflow:hidden; text-overflow:ellipsis}
+  .doc .k {color:#18181b; font-weight:600} .doc .v {color:#0f766e} .doc .s {color:#a1a1aa}
+  .hit .k {color: var(--c)}
+  .doc.compact .ln, .doc.compact details.ln > summary {grid-template-columns: minmax(0, 1fr) 11.5rem}
+  .doc.compact .ann .conf, .doc.compact .ann em, .doc.compact .ann .ref {display:none}
+  .ann {display:flex; align-items:center; gap:8px; font-size:0.82rem; white-space:nowrap; min-width:0}
+  .ann b {color: var(--c); font-weight:700}
+  .ann em {font-style:normal; color:#52525b; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.8rem}
+  .ann .ref {color:#a1a1aa}
+  .ann .conf {margin-left:auto}
+  .doc .why {font-size:0.86rem; color:#3f3f46; padding:2px 16px 8px 0; margin-left:0.3rem; line-height:1.4; max-width:62rem}
+  .doc .why::before {content:"Why: "; color: var(--c); font-weight:600}
+  [class*="st-key-doc_coll"] label p {font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.9rem}
+  .hero h1 {font-size:2.6rem; line-height:1.1; margin:0 0 0.6rem 0; letter-spacing:-0.01em}
+  .hero p {font-size:1.08rem; color:#3f3f46; margin:0; max-width:30rem; line-height:1.5}
+  .plist {display:grid; grid-template-columns: max-content 1fr; gap:8px 14px; align-items:center; font-size:0.88rem; color:#52525b}
+  .meta {display:inline-flex; flex-wrap:wrap; gap:6px; align-items:center}
+  .meta span {background:#e6e3fa; color:#3b3290; border-radius:6px; padding:2px 9px; font-size:0.8rem;
+              font-weight:600; line-height:1.5; font-variant-numeric: tabular-nums; white-space:nowrap}
+  .chead {align-items:center !important}
+  .plegend {display:grid; grid-template-columns: repeat(2, max-content); gap:6px 32px; white-space:nowrap; margin-top:12px; font-size:0.82rem; color:#3f3f46}
+  .plegend i {display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:6px}
+  .plegend b {font-weight:600; margin-right:3px}
+  .hmeta {display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; margin:-0.4rem 0 0.4rem 0}
+  .meta.counts span {background:#fff; color:#3f3f46; border:1px solid #dedbea; font-weight:500}
+  .meta.counts b {color:#16142b; font-weight:700}
+  .found {display:flex; flex-wrap:wrap; gap:4px 26px; margin:-0.5rem 0 0.5rem 0; font-size:0.95rem; color:#3f3f46}
+  .found b {color:#16142b; font-weight:700; margin-right:5px; font-variant-numeric: tabular-nums}
+  .runinfo {display:inline-flex; align-items:center; gap:0; border:1px solid #dedbea; border-radius:8px; background:#fff;
+            font-size:0.84rem; color:#3f3f46; white-space:nowrap; overflow:hidden}
+  .runinfo > * {padding:0 11px; line-height:calc(2.5rem - 2px)}
+  .runinfo b {background:#e6e3fa; color:#3b3290; font-weight:700}
+  .runinfo span + span {border-left:1px solid #ecebf3}
+  .st-key-card_detail {position:relative}
+  .st-key-card_detail .chead {flex-direction:column; align-items:flex-start !important; gap:6px}
+  .st-key-graph_close {position:absolute; top:0.6rem; right:0.6rem; z-index:2; width:auto}
+  .st-key-card_1 g.node {cursor:pointer; transition:transform .15s ease, filter .15s ease}
+  .st-key-card_1 g.node:hover {transform:translateY(-3px); filter:drop-shadow(0 6px 10px rgba(91,75,219,.30))}
+  .st-key-card_1 g.node:hover path, .st-key-card_1 g.node:hover polygon {stroke:#5b4bdb; stroke-width:2px; fill:#f5f3ff}
+  @media (prefers-reduced-motion: reduce) {.st-key-card_1 g.node {transition:none} .st-key-card_1 g.node:hover {transform:none}}
 </style>""")
 
 
@@ -101,6 +180,11 @@ def get_pipeline() -> Pipeline:
 def badge(p: str) -> str:
     c = COLOR.get(p, "#71717a")
     return f"<span class='pbadge' style='--c:{c}'>{p}</span>"
+
+
+def meta(*items: str) -> str:
+    """Small tinted tags for secondary info (counts, model, run type) instead of grey text."""
+    return "<span class='meta'>" + "".join(f"<span>{i}</span>" for i in items if i) + "</span>"
 
 
 def conf_bar(conf: float) -> str:
@@ -162,6 +246,84 @@ def alternative(scores: dict, main: str) -> tuple[str, float] | None:
     return rest[0] if rest and rest[0][1] >= ALT_MIN else None
 
 
+def _ext(v):
+    """Extended JSON scalars as the mongo shell shows them."""
+    if isinstance(v, dict) and len(v) == 1:
+        (k, x), = v.items()
+        if k == "$oid":
+            return f'ObjectId("{x}")'
+        if k == "$date":
+            return f'ISODate("{x.get("$numberLong", x) if isinstance(x, dict) else x}")'
+        if k in ("$numberLong", "$numberInt", "$numberDouble", "$numberDecimal"):
+            return str(x)
+    return None
+
+
+def _scalar(v) -> str:
+    if isinstance(v, list):
+        s = "[" + ", ".join(_ext(x) or json.dumps(x, ensure_ascii=False, default=str) for x in v) + "]"
+    else:
+        s = _ext(v) or json.dumps(v, ensure_ascii=False, default=str)
+    return html.escape(s if len(s) <= 56 else s[:53] + "…")
+
+
+def annotated_doc(coll: str, doc: dict, pats: dict, unc: dict, rels: dict, max_lines: int | None = None,
+                  compact: bool = False) -> str:
+    """One sample document as in the mongo shell, each field with a pattern highlighted and annotated.
+    A highlighted line is a <details>: click it to read the model's explanation."""
+    lines: list[str] = []
+
+    def ann(key: str, path: str) -> tuple[str, str, str]:
+        p = pats.get((coll, key)) or pats.get((coll, path))
+        u = unc.get((coll, key)) or unc.get((coll, path))
+        t = rels.get((coll, key)) or rels.get((coll, path))
+        to = f"<em>→ {t}</em>" if t else ""
+        if p and p["pattern"] in COLOR:
+            alt = alternative(p["scores"], p["pattern"])
+            return (COLOR[p["pattern"]],
+                    f"<span class='ann'><b>{p['pattern']}</b>{to}"
+                    + (f"<span class='alt'>or {alt[0]} {alt[1]:.2f}</span>" if alt else "")
+                    + f"{conf_bar(p['confidence'])}</span>", p["evidence"])
+        if u:
+            top = sorted(u["scores"].items(), key=lambda kv: -kv[1])[:2]
+            opts = (" or ".join(u.get("candidates", [])) if u["pattern"] == "Conflict"
+                    else " or ".join(f"{k} {v:.2f}" for k, v in top))
+            return ("#a1a1aa", f"<span class='ann'><b>Uncertain</b><span class='alt'>{opts}</span></span>", u["evidence"])
+        if t:
+            return ("", f"<span class='ann'><span class='ref'>reference</span>{to}</span>", "")
+        return ("", "", "")
+
+    def line(depth: int, code: str, key: str = "", path: str = ""):
+        c, a, why = ann(key, path) if key else ("", "", "")
+        pad = f"padding-left:{depth * 1.35:.2f}rem"
+        body = f"<code style='{pad}'>{code}</code>{a}"
+        if c and why:
+            lines.append(f"<details class='ln hit' style='--c:{c}'><summary>{body}</summary>"
+                         f"<div class='why' style='{pad}'>{html.escape(why)}</div></details>")
+        else:
+            lines.append(f"<div class='ln{' ref' if a else ''}'>{body}</div>")
+
+    def walk(obj: dict, prefix: str, depth: int):
+        for k, v in obj.items():
+            path = f"{prefix}{k}"
+            kk = f"<span class='k'>{html.escape(k)}</span>"
+            if isinstance(v, dict) and not _ext(v):
+                line(depth, f"{kk}: {{", path, path)
+                walk(v, path + ".", depth + 1)
+                line(depth, "}")
+            elif isinstance(v, list) and v and isinstance(v[0], dict) and not _ext(v[0]):
+                line(depth, f"{kk}: [ {{", path + "[]", path)
+                walk(v[0], path + "[].", depth + 1)
+                line(depth, "} ]" + (f" <span class='s'>+{len(v) - 1} more</span>" if len(v) > 1 else ""))
+            else:
+                line(depth, f"{kk}: <span class='v'>{_scalar(v)}</span>", path + ("[]" if isinstance(v, list) else ""), path)
+
+    walk(doc, "", 1)
+    if max_lines and len(lines) > max_lines:
+        lines = lines[:max_lines] + ["<div class='ln'><code style='padding-left:1.35rem'><span class='s'>…</span></code></div>"]
+    return f"<div class='doc{' compact' if compact else ''}'>" + "".join(lines) + "</div>"
+
+
 @st.cache_data
 def load_example(db: str, model: str) -> dict:
     d = EXAMPLES_DIR / db
@@ -179,8 +341,7 @@ def load_example(db: str, model: str) -> dict:
 
 # ================================================================ sidebar
 with st.sidebar:
-    st.markdown("### 🍃 Dear LLM")
-    st.caption("Can you explain my MongoDB database?")
+    st.caption("Dear LLM, can you explain my MongoDB database?")
 
     st.markdown("**1 · Database**")
     source = st.segmented_control("Source", ["Example", "Upload"], default="Example",
@@ -190,19 +351,24 @@ with st.sidebar:
         doc_files = schema_files = None
     else:
         doc_files = st.file_uploader(
-            "Sample documents", type=["json", "jsonl"], accept_multiple_files=True,
-            help="One file per collection (e.g. users.json from mongoexport) or one file {collection: [documents]}.")
+            "Sample documents", type=["bson", "json", "jsonl"], accept_multiple_files=True,
+            help="One file per collection: users.bson from mongodump or users.json from mongoexport. "
+                 "Or one JSON file {collection: [documents]}.")
         schema_files = st.file_uploader(
             "JSON schema (optional)", type=["json"], accept_multiple_files=True,
             help="{collection: {\"$jsonSchema\": ...}}, or one file per collection. Inferred if missing.")
-        st.caption(f"Up to {DOCS_PER_COLLECTION} documents per collection are sent to the model. "
-                   "Consistent documents (ids that point to documents in the other files) give a better prediction.")
+        st.caption(f"{DOCS_PER_COLLECTION} documents per collection are sent. "
+                   "Ids that match across files give a better prediction.")
 
     st.markdown("**2 · Model**")
     model = st.segmented_control("Model", list(MODELS), default="gemma", format_func=MODELS_SHORT.get,
                                  label_visibility="collapsed") or "gemma"
-    reasoning = st.toggle("Reasoning", value=True)
-    st.caption("Gemma predicts better with reasoning, but it takes longer (about 1 to 2 minutes).")
+    if model == "haiku":                                    # Haiku always reasons: nothing to choose
+        reasoning = st.toggle("Reasoning", value=True, disabled=True, key="reasoning_haiku")
+        st.caption("Always on for Haiku.")
+    else:
+        reasoning = st.toggle("Reasoning", value=True, key="reasoning_gemma")
+        st.caption("Gemma is more accurate with reasoning, but slower (1 to 2 min).")
 
     st.markdown("**3 · Run**")
     want_live = source == "Upload" or st.toggle("Run live with my OpenRouter key", value=False)
@@ -216,7 +382,7 @@ with st.sidebar:
     can_run = live or (source == "Example" and reasoning)
     label = "Analyze" if live else "Show prediction"
     run = st.button(label, type="primary", width="stretch", icon=":material/play_arrow:", disabled=not can_run)
-    st.caption("Without a key you see a saved prediction." if not live else "Live call through OpenRouter.")
+    st.caption("Saved prediction, no key needed." if not live else "Live call through OpenRouter.")
 
 
 # ================================================================ run
@@ -261,17 +427,26 @@ if run:
 # ================================================================ landing page
 r = st.session_state.get("result")
 if not r:
-    st.title("Can you explain my MongoDB database?")
-    st.markdown("<p class='hero'>Give an LLM the JSON schema and a few sample documents of a MongoDB database: "
-                "it reconstructs the <b>collections</b>, the <b>relationships</b> between them and the "
-                "<b>data modeling patterns</b> used in each field, with a confidence and an explanation.</p>",
-                unsafe_allow_html=True)
-    cols = st.columns(3)
-    for c, p in zip(cols * 2, CANONICAL_PATTERNS):
-        c.markdown(f"{badge(p)}  \n<span class='muted'>{DESCRIPTION[p]}</span>", unsafe_allow_html=True)
-    st.divider()
-    st.markdown("<span class='muted'>Pick an example or upload your database in the sidebar, then press "
-                "<b>Show prediction</b> (no key needed) or <b>Analyze</b>.</span>", unsafe_allow_html=True)
+    demo = load_example("hard10", "gemma")
+    dn = demo["normalized"]
+    d_pats = pattern_of(dn)
+    d_rels = {(x["collection"], x["field"]): x["to_collection"] for x in dn["relationships"]}
+    left, right = st.columns([1, 1.35], gap="large", vertical_alignment="center")
+    with left:
+        st.html("<div class='hero'><h1>Can you explain my MongoDB database?</h1>"
+                "<p>Give an LLM the schema and a few sample documents. It finds the relationships between "
+                "collections and the data modeling pattern of every field.</p></div>")
+        if st.button("Try the example", type="primary", icon=":material/play_arrow:"):
+            st.session_state.result = demo
+            st.rerun()
+        st.caption("Saved prediction on a test database, no key needed. Use the sidebar to upload your own.")
+    with right:
+        st.html("<div class='chead' style='border:none; padding-bottom:6px'><span class='cname'>clusters</span>"
+                + meta("hard10", "Gemma 4 31B") + "</div>"
+                + annotated_doc("clusters", demo["samples"]["clusters"][0], d_pats, {}, d_rels, max_lines=16, compact=True)
+                + "<div class='plegend'>" + "".join(
+                    f"<span><i style='background:{COLOR[p]}'></i><b style='color:{COLOR[p]}'>{p}</b> {SHORT[p]}</span>"
+                    for p in CANONICAL_PATTERNS) + "</div>")
     st.stop()
 
 
@@ -284,38 +459,34 @@ n_fields = sum(len(v) for v in norm["fields"].values())
 uncertain = norm["below_threshold"] + [p for p in norm["patterns"] if p["pattern"] == "Conflict"]
 confident = [p for p in norm["patterns"] if p["pattern"] != "Conflict"]
 
-head, actions = st.columns([3, 1], vertical_alignment="bottom")
-with head:
-    st.title(r["name"])
-    st.markdown(f"<span class='muted'>Predicted by <b>{MODELS[r['model']]}</b> · reasoning "
-                f"{'on' if r['reasoning'] else 'off'} · {'live run' if r['live'] else 'saved prediction'}</span>",
-                unsafe_allow_html=True)
-with actions:
+with st.container(horizontal=True, vertical_alignment="center"):
+    st.title(r["name"], width="stretch")
+    st.html(f"<span class='runinfo' title='Model and run'><b>{MODELS[r['model']]}</b>"
+            f"<span>reasoning {'on' if r['reasoning'] else 'off'}</span>"
+            f"<span>{'live run' if r['live'] else 'saved prediction'}</span></span>", width="content")
     out = {k: v for k, v in norm.items() if k not in ("threshold", "normalize_mode")}
     st.download_button("Download prediction", json.dumps(out, indent=2, ensure_ascii=False),
                        file_name=f"{r['name']}_prediction.json", mime="application/json",
-                       width="stretch", icon=":material/download:")
+                       icon=":material/download:")
+st.html("<div class='found'>" + "".join(f"<span><b>{n}</b>{lbl}</span>" for n, lbl in [
+    (len(colls), "collections"), (n_fields, "fields"), (len(norm["relationships"]), "relationships"),
+    (len(confident), "patterns")] + ([(len(uncertain), "uncertain")] if uncertain else [])) + "</div>")
 
-st.html("<div class='stats'>"
-        f"<div><b>{len(colls)}</b><span>collections</span></div>"
-        f"<div><b>{n_fields}</b><span>fields, nested included</span></div>"
-        f"<div><b>{len(norm['relationships'])}</b><span>relationships</span></div>"
-        f"<div><b>{len(confident)}</b><span>patterns" + (f", {len(uncertain)} uncertain" if uncertain else "") + "</span></div>"
-        "</div>")
-
-counts = {p: sum(x["pattern"] == p for x in confident) for p in CANONICAL_PATTERNS}
-st.html("<div class='chips'>" + "".join(
-    f"<span class='chip' style='--c:{COLOR[p]}'><i></i><b>{n}</b>{p}</span>" for p, n in counts.items() if n)
-    + (f"<span class='chip' style='--c:#a1a1aa'><i></i><b>{len(uncertain)}</b>Uncertain</span>" if uncertain else "")
-    + "</div>")
-
-tab_graph, tab_pat, tab_coll, tab_info = st.tabs(
-    [":material/hub: Graph", f":material/category: Patterns ({len(confident)})",
-     ":material/table_rows: Collections & fields", ":material/info: Prediction info"])
+tab_graph, tab_docs, tab_info = st.tabs(
+    [":material/hub: Graph", f":material/data_object: Documents ({len(confident)} patterns)",
+     ":material/info: Prediction info"])
 
 # ---------------------------------------------------------------- graph
+def _graph_pick(name: str | None = None):
+    if name is None:
+        name = (st.session_state.get("graph_clicks") or {}).get("select")
+    st.session_state.graph_sel = name or None
+
+
 with tab_graph:
-    sel = st.pills("Select a collection", colls, default=None, key="graph_sel")
+    if st.session_state.get("graph_sel") not in colls:
+        st.session_state.graph_sel = None
+    sel = st.session_state.graph_sel
     nf = {c: len(v) for c, v in norm["fields"].items()}
     out_rels = {c: [x for x in norm["relationships"] if x["collection"] == c] for c in colls}
     in_rels = {c: [x for x in norm["relationships"] if x["to_collection"] == c] for c in colls}
@@ -344,8 +515,8 @@ with tab_graph:
         on = c == sel
         dot.append(f'"{c}" [label=<<b>{c}</b><br/><font point-size="12" color="#71717a">{nf.get(c, 0)} fields · '
                    f'{len(r["samples"].get(c, []))} docs</font>{dots(c)}> tooltip="{tooltip(c)}" '
-                   f'fillcolor="{"#eef2ff" if on else "white"}" '
-                   f'color="{"#4f46e5" if on else "#d4d4d8"}" penwidth={2 if on else 1.2}];')
+                   f'fillcolor="{"#f5f3ff" if on else "white"}" '
+                   f'color="{"#5b4bdb" if on else "#d4d4d8"}" penwidth={2 if on else 1.2}];')
     for rel in norm["relationships"]:
         p = nearest_pattern(pats, rel["collection"], rel["field"])
         hot = sel is None or sel in (rel["collection"], rel["to_collection"])
@@ -360,137 +531,98 @@ with tab_graph:
     g_col, d_col = st.columns([2.3, 1]) if sel else (st.container(), None)
     with g_col:
         with st.container(border=True, key="card_1"):
-            st.graphviz_chart("\n".join(dot), width="stretch", height=520)
+            st.graphviz_chart("\n".join(dot), width="stretch", height=560)
+            graph_clicks(target="card_1", selected=sel, key="graph_clicks", on_select=_graph_pick)
             st.html("<div class='legend'>" + "".join(
                 f"<span><i style='background:{COLOR[p]}'></i>{p}</span>"
                 for p in CANONICAL_PATTERNS) +
-                "<span>Dots in a box = its patterns. Hover a box for a summary, select a collection above for details.</span></div>")
+                "<span class='note'>Click a collection for details.</span></div>")
     if sel:
-        with d_col, st.container(border=True, key="card_detail"):
-            st.markdown(f"#### {sel}")
-            st.markdown(f"<span class='muted'>{nf.get(sel, 0)} fields · {len(r['samples'].get(sel, []))} sample documents"
-                        f"</span>", unsafe_allow_html=True)
+        with d_col, st.container(border=True, key="card_detail", gap="small"):
+            st.button("", icon=":material/close:", key="graph_close", type="tertiary",
+                      help="Close", on_click=_graph_pick, args=("",))
+            st.html(f"<div class='chead' style='padding-right:28px'><span class='cname'>{sel}</span>"
+                    + meta(f"{nf.get(sel, 0)} fields", f"{len(r['samples'].get(sel, []))} docs") + "</div>")
+            parts = []
             if pats_of[sel]:
-                st.markdown("**Patterns**")
-                for x in pats_of[sel]:
-                    st.markdown(f"<div class='pfield' style='--c:{COLOR[x['pattern']]}; margin-bottom:6px'>"
-                                f"<span class='field'>{x['field']}</span><br>"
-                                f"{badge(x['pattern'])} {conf_bar(x['confidence'])}"
-                                f"</div>", unsafe_allow_html=True)
+                parts.append("<div class='dhead'>Patterns</div><div class='dlist'>" + "".join(
+                    f"<div class='row' style='--c:{COLOR[x['pattern']]}'><span><span class='field'>{x['field']}</span> {badge(x['pattern'])}</span>"
+                    f"{conf_bar(x['confidence'])}</div>" for x in pats_of[sel]) + "</div>")
+            if out_rels[sel]:
+                parts.append("<div class='dhead'>References</div><div class='dlist'>" + "".join(
+                    f"<div><span class='field'>{x['field']}</span> <span class='muted'>→ {x['to_collection']}</span></div>"
+                    for x in out_rels[sel]) + "</div>")
+            if in_rels[sel]:
+                parts.append("<div class='dhead'>Referenced by</div><div class='dlist'>" + "".join(
+                    f"<div><span class='muted'>{x['collection']}.</span><span class='field'>{x['field']}</span></div>"
+                    for x in in_rels[sel]) + "</div>")
+            if parts:
+                st.html("".join(parts))
             else:
                 st.caption("No pattern: only plain fields.")
-            if out_rels[sel]:
-                st.markdown("**References**")
-                for x in out_rels[sel]:
-                    st.markdown(f"<span class='field'>{x['field']}</span> <span class='muted'>→ {x['to_collection']}</span>",
-                                unsafe_allow_html=True)
-            if in_rels[sel]:
-                st.markdown("**Referenced by**")
-                for x in in_rels[sel]:
-                    st.markdown(f"<span class='muted'>{x['collection']}.</span><span class='field'>{x['field']}</span>",
-                                unsafe_allow_html=True)
             with st.expander("Sample document"):
                 docs = r["samples"].get(sel, [])
                 st.json(docs[0] if docs else {}, expanded=1)
 
-# ---------------------------------------------------------------- patterns
-with tab_pat:
-    present = [p for p in CANONICAL_PATTERNS if any(x["pattern"] == p for x in confident)]
-    flt = st.pills("Pattern", present, selection_mode="multi", default=None, key="pat_flt")
-    mid, right, _ = st.columns([1.2, 1.5, 2], vertical_alignment="bottom")
-    lvl = mid.pills("Confidence", ["Confirmed", "Plausible"], selection_mode="multi", default=None, key="pat_lvl")
-    coll_flt = right.selectbox("Collection", ["All collections"] + colls, key="pat_coll")
+# ---------------------------------------------------------------- documents
+def _goto():
+    target = (st.session_state.get("viewer") or {}).get("goto")
+    if target:
+        st.session_state.doc_coll = target
+
+
+with tab_docs:
     rels = {(x["collection"], x["field"]): x["to_collection"] for x in norm["relationships"]}
-    st.html(f"<div class='legend'><span><i style='background:#16a34a'></i>Confirmed: confidence ≥ {CONFIRMED}</span>"
-            f"<span><i style='background:#d97706'></i>Plausible: {THRESHOLD} to {CONFIRMED} (tagged)</span>"
-            "<span>Below that the field is listed under Uncertain.</span></div>")
-
-    def target(p):
-        t = rels.get((p["collection"], p["field"]))
-        return t or next((v for (c, f), v in rels.items()
-                          if c == p["collection"] and (f.startswith(p["field"] + ".") or f.startswith(p["field"] + "[]"))), None)
-
-    shown = [x for x in confident if (not flt or x["pattern"] in flt)
-             and (not lvl or level(x["confidence"]) in lvl)
-             and (coll_flt == "All collections" or x["collection"] == coll_flt)]
-    if not shown:
-        st.info("No pattern matches the filters.")
-    for c in colls:
-        items = [x for x in shown if x["collection"] == c]
-        if not items:
-            continue
-        with st.container(border=True, key=f"card_pat_{c}"):
-            st.html(f"<div class='chead'><div><span class='ctag'>collection</span>"
-                    f"<span class='cname'>{c}</span>"
-                    f"<span class='muted'>{len(items)} pattern{'s' if len(items) > 1 else ''}</span></div></div>")
-            for i, x in enumerate(items):
-                if i:
-                    st.html("<hr class='sep'>")
-                t = target(x)
-                alt = alternative(x["scores"], x["pattern"])
-                st.html(f"<div class='pfield' style='--c:{COLOR[x['pattern']]}'><div class='prow'><div class='left'>"
-                        f"<span class='field'>{x['field']}</span>"
-                        + (f"<span class='muted'>→ {t}</span>" if t else "")
-                        + badge(x["pattern"])
-                        + (f"<span class='alt'>or {alt[0]} ({alt[1]:.2f})</span>" if alt else "")
-                        + f"</div>{conf_bar(x['confidence'])}</div>"
-                        f"<div class='why' style='margin-top:0.3rem'>{x['evidence']}</div></div>")
-
-    if uncertain:
-        st.markdown("#### Uncertain")
-        st.caption(f"Fields where the model is not confident (no pattern above {THRESHOLD}) "
-                   "or gave two different patterns. Worth a manual check.")
-        with st.container(border=True, key="card_3"):
-            for i, x in enumerate(uncertain):
-                if i:
-                    st.html("<hr class='sep'>")
-                top = sorted(x["scores"].items(), key=lambda kv: -kv[1])[:2]
-                opts = (" or ".join(x.get("candidates", [])) if x["pattern"] == "Conflict"
-                        else " or ".join(f"{k} ({v:.2f})" for k, v in top))
-                f, o = st.columns([2.2, 3])
-                f.markdown(f"<div class='pfield' style='--c:#a1a1aa'><span class='field'>{x['collection']}.{x['field']}</span>"
-                           f"<div class='why' style='margin-top:0.25rem'>{x['evidence']}</div></div>", unsafe_allow_html=True)
-                o.markdown(f"<span class='pbadge' style='--c:#71717a'>Uncertain</span> <span class='muted'>{opts}</span>",
-                           unsafe_allow_html=True)
-
-# ---------------------------------------------------------------- collections and fields
-with tab_coll:
-    c_sel = st.pills("Collection", colls, default=colls[0] if colls else None, key="coll_sel") or (colls[0] if colls else None)
-    if c_sel:
-        fields = norm["fields"].get(c_sel, [])
-        rels_c = {x["field"]: x["to_collection"] for x in norm["relationships"] if x["collection"] == c_sel}
-        df = pd.DataFrame([{
-            "Field": f, "Type": types.get(c_sel, {}).get(f, ""),
-            "Pattern": pats[(c_sel, f)]["pattern"] if (c_sel, f) in pats else "",
-            "References": rels_c.get(f, "")} for f in fields])
-        st.markdown(f"**{c_sel}** <span class='muted'>· {len(fields)} fields · "
-                    f"{len(r['samples'].get(c_sel, []))} sample documents</span>", unsafe_allow_html=True)
-        st.dataframe(df, hide_index=True, width="stretch", height=min(36 * (len(df) + 1) + 3, 600))
-        with st.expander("Sample documents"):
-            st.json(r["samples"].get(c_sel, [])[:3], expanded=2)
+    n_pat = {c: sum(x["collection"] == c for x in confident) for c in colls}
+    if st.session_state.get("doc_coll") not in colls:
+        st.session_state.doc_coll = colls[0]
+    c_sel = st.session_state.doc_coll
+    pats_by = {c: sorted((x for x in confident if x["collection"] == c), key=lambda x: CANONICAL_PATTERNS.index(x["pattern"]))
+               for c in colls}
+    out_n = {c: len({x["to_collection"] for x in norm["relationships"] if x["collection"] == c}) for c in colls}
+    in_n = {c: len({x["collection"] for x in norm["relationships"] if x["to_collection"] == c}) for c in colls}
+    keep = ("pattern", "confidence", "scores", "evidence", "candidates")
+    doc_viewer({
+        "collection": c_sel,
+        "collections": [{"name": c, "dots": [COLOR[x["pattern"]] for x in pats_by[c]],
+                         "title": f"{len(pats_by[c])} patterns · references {out_n[c]} · referenced by {in_n[c]}"}
+                        for c in colls],
+        "meta": [f"{len(norm['fields'].get(c_sel, []))} fields", f"{n_pat[c_sel]} patterns",
+                 f"{len(r['samples'].get(c_sel, []))} sample docs"],
+        "docs": r["samples"].get(c_sel, []),
+        "patterns": {x["field"]: {k: x.get(k) for k in keep} for x in confident if x["collection"] == c_sel},
+        "uncertain": {x["field"]: {k: x.get(k) for k in keep} for x in uncertain if x["collection"] == c_sel},
+        "refs": {f: t for (c, f), t in rels.items() if c == c_sel},
+        "types": types.get(c_sel, {}),
+        "colors": {p: COLOR[p] for p in CANONICAL_PATTERNS},
+        "order": list(CANONICAL_PATTERNS),
+        "confirmed": CONFIRMED, "green": LEVEL_HEX["Confirmed"], "amber": LEVEL_HEX["Plausible"],
+    }, key="viewer", on_goto=_goto)
 
 # ---------------------------------------------------------------- technical info
 with tab_info:
     u = r["usage"]
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Time", f"{u['seconds']:.0f} s" if u.get("seconds") else "—", border=True)
-    m2.metric("Input tokens", f"{u['input_tokens']:,}" if u.get("input_tokens") else "—", border=True)
-    m3.metric("Output tokens", f"{u['output_tokens']:,}" if u.get("output_tokens") else "—", border=True)
-    m4.metric("Cost", f"${u['cost_usd']:.4f}" if u.get("cost_usd") else "—", border=True)
-    st.markdown(f"""
-| Setting | Value |
-|---|---|
-| Model | {r['slug']} (OpenRouter) |
-| Reasoning | {'medium' if r['reasoning'] else 'off'} |
-| Prompt | final (pattern definitions) |
-| Input | {len(r['samples'])} collections, {sum(map(len, r['samples'].values()))} sample documents |
-| Run | {'live' if r['live'] else 'saved prediction'} |
-""")
-    st.markdown("**Post-processing**")
-    st.caption(f"The model gives a score to each of the 6 patterns for every field. Scores are rescaled to sum 1 "
-               f"and the highest one is the predicted pattern. Below {THRESHOLD} the field goes to Uncertain; "
-               f"the second pattern is shown as alternative when its score is at least {ALT_MIN}. "
-               "Names are kept as written by the model.")
+    st.html("<div class='summary'><div class='stats'>"
+            + "".join(f"<div><b>{v}</b><span>{k}</span></div>" for k, v in [
+                ("time", f"{u['seconds']:.0f} s" if u.get("seconds") else "—"),
+                ("input tokens", f"{u['input_tokens']:,}" if u.get("input_tokens") else "—"),
+                ("output tokens", f"{u['output_tokens']:,}" if u.get("output_tokens") else "—"),
+                ("cost", f"${u['cost_usd']:.4f}" if u.get("cost_usd") else "—")])
+            + "</div></div>")
+    set_col, post_col = st.columns(2)
+    with set_col.container(border=True, key="card_settings", height="stretch"):
+        st.markdown("**Settings**")
+        st.html("<dl class='kv'>" + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in [
+            ("Model", f"<span class='mono'>{r['slug']}</span> (OpenRouter)"),
+            ("Reasoning", "medium" if r["reasoning"] else "off"),
+            ("Prompt", "final (pattern definitions)"),
+            ("Input", f"{len(r['samples'])} collections, {sum(map(len, r['samples'].values()))} sample documents"),
+            ("Run", "live" if r["live"] else "saved prediction")]) + "</dl>")
+    with post_col.container(border=True, key="card_post", height="stretch"):
+        st.markdown("**Post-processing**")
+        st.caption(f"The model scores each of the 6 patterns for every field. Scores are rescaled to sum 1 and the "
+                   f"highest is the predicted pattern. Below {THRESHOLD} the field goes to Uncertain. The second "
+                   f"pattern is shown as alternative when its score is at least {ALT_MIN}. Names are kept as written.")
     for w in r["warnings"] + r["notes"]:
         st.warning(w, icon=":material/warning:")
     if norm["issues"]:

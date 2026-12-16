@@ -1,10 +1,26 @@
 [theme]
 base = "light"
-primaryColor = "#4f46e5"
-backgroundColor = "#f6f5f2"
-secondaryBackgroundColor = "#ecebe6"
-textColor = "#09090b"
+primaryColor = "#5b4bdb"
+backgroundColor = "#f3f2f8"
+secondaryBackgroundColor = "#e8e6f2"
+textColor = "#16142b"
+borderColor = "#dedbea"
 font = "sans serif"
+baseRadius = "8px"
+headingFontSizes = ["2.25rem", "1.5rem", "1.2rem", "1.05rem", "0.95rem", "0.85rem"]
+headingFontWeights = [700, 650, 600, 600, 600, 600]
+paddingTop = "0.25rem"
+
+[theme.sidebar]
+backgroundColor = "#1d1a33"
+secondaryBackgroundColor = "#2a2648"
+textColor = "#ecebf7"
+borderColor = "#3a3560"
+primaryColor = "#6d5df0"
+linkColor = "#c4bfff"
+codeBackgroundColor = "#2a2648"
+codeTextColor = "#ecebf7"
+paddingTop = "0.5rem"
 
 [server]
 maxUploadSize = 50

@@ -13,7 +13,7 @@ The answers are compared with a hand-written ground truth on 12 synthetic databa
 
 > Work in progress.
 
-Besides the experiments, the repository has a **prediction pipeline** (`src/predict.py`) that explains any MongoDB database from its exported documents, and a **demo web app** built on it (`app/streamlit_app.py`). Both use the final prompt and only predict: no ground truth, no metrics.
+Besides the experiments, the repository has a **prediction pipeline** (`src/predict.py`) that explains any MongoDB database from its exported documents, and a **demo web app** built on it, **BSONLens** (`app/streamlit_app.py`). Both use the final prompt and only predict: no ground truth, no metrics.
 
 ## Repository layout
 
@@ -23,7 +23,10 @@ Checkpoints/                   checkpoint presentations
 config.yaml                    pipeline settings: paths, providers, models (Gemma, Haiku)
 requirements.txt               Python packages for the pipeline and the app
 app/
-  streamlit_app.py       demo web app
+  streamlit_app.py       demo web app (BSONLens)
+  doc_viewer.py          interactive sample-document viewer (Streamlit custom component)
+  graph_clicks.py        makes the collection boxes of the graph clickable (Streamlit custom component)
+  assets/                logo and icon
   examples/              saved predictions shown when no API key is given (hard10, sample_mflix)
 .streamlit/config.toml         app theme
 Real_DB/sample_mflix/          a real database (MongoDB Atlas sample), one file per collection
@@ -104,13 +107,13 @@ pip install -r requirements.txt
 export OPENROUTER_API_KEY=sk-or-...        # PowerShell: $env:OPENROUTER_API_KEY="sk-or-..."
 ```
 
-Give one exported file per collection (for example from `mongoexport` or MongoDB Compass), or a folder of them:
+Give one exported file per collection, or a folder of them: `.bson` files from `mongodump`, or `.json` / `.jsonl` files from `mongoexport` or MongoDB Compass. The `.metadata.json` files written by `mongodump` are skipped.
 
 ```bash
 python src/predict.py --docs Real_DB/sample_mflix --model gemma
 ```
 
-The pipeline takes 5 random documents per collection, cuts long arrays to 20 items and turns Extended JSON (`{"$numberInt": "1"}`) into plain values. The JSON schema is optional (`--schema`); without it, it is inferred from the documents. The output goes to `outputs/<model>_final_<reasoning>/Run 1/`: the raw answer, the normalized prediction and the token usage. `python src/predict.py --help` lists all the options.
+The pipeline takes 5 random documents per collection, cuts long arrays to 20 items and turns Extended JSON (`{"$numberInt": "1"}`) into plain values. BSON files are first decoded to the same Extended JSON (with `pymongo`), since the model only reads text. The JSON schema is optional (`--schema`); without it, it is inferred from the documents. The output goes to `outputs/<model>_final_<reasoning>/Run 1/`: the raw answer, the normalized prediction and the token usage. `python src/predict.py --help` lists all the options.
 
 **Changing provider or model.** Models and providers are set in `config.yaml`. The default provider is OpenRouter (one key for both Gemma and Haiku), but any OpenAI-compatible API works: add an entry under `providers` (base URL and the name of the environment variable holding the key; a local Ollama server is already there as a commented example), then point a model to it with `provider:` and the model name with `slug:`. A new model is a new entry under `models`, used with `--model <name>`. The provider must support JSON schema output (strict), which the pipeline relies on.
 
@@ -120,7 +123,13 @@ The pipeline takes 5 random documents per collection, cuts long arrays to 20 ite
 streamlit run app/streamlit_app.py
 ```
 
-It opens at `http://localhost:8501`. Without a key it shows saved predictions of two example databases; with an OpenRouter key you can analyze an example or upload your own database. The app always uses OpenRouter; other providers are available only from the command line. The results are shown as a relationship graph, the patterns of each collection with their confidence, the fields of each collection and the prediction details (time, tokens, cost).
+It opens at `http://localhost:8501` and needs Streamlit 1.68 or later (installed by `requirements.txt`). Without a key it shows saved predictions of two example databases; with an OpenRouter key you can analyze an example or upload your own database (`.bson`, `.json` or `.jsonl`). The app always uses OpenRouter; other providers are available only from the command line. Reasoning can be turned off only for Gemma: Haiku always reasons.
+
+The results have three tabs:
+
+- **Graph**: collections and the relationships between them; click a collection box for its patterns and references.
+- **Documents**: the sample documents of each collection, with every field that has a pattern highlighted. Click a field for the score of each pattern and the model's explanation, and follow a reference to the collection it points to.
+- **Prediction info**: time, tokens, cost, settings and the raw model output.
 
 ## Next steps
 

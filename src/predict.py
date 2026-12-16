@@ -16,7 +16,7 @@ prediction -> normalization (normalize.py) -> output files. No evaluation here (
 Usage:
     python src/predict.py --docs my_sample_documents.json [--schema my_json_schema.json] [--name mydb]
     python src/predict.py --docs users.json orders.json products.json --name shop   # one file per collection
-    python src/predict.py --docs exported_db/                 # a folder: every .json/.jsonl inside
+    python src/predict.py --docs exported_db/                 # a folder: every .json/.jsonl/.bson inside
     python src/predict.py --db hard10                     # one of the 12 test databases
     python src/predict.py --db all --model haiku --runs 1 2 3
     python src/predict.py --db hard10 --replay "predictions/gemma_final_medium/Run 1/hard10_gemma-4-31b-it.json"
@@ -95,6 +95,21 @@ RESPONSE_FORMAT = {"type": "json_schema",
 # --------------------------------------------------------------------------
 
 JSON_EXT = (".json", ".jsonl", ".ndjson")
+DOC_EXT = JSON_EXT + (".bson",)                      # .bson = mongodump output, converted to Extended JSON
+
+
+def parse_bson_bytes(data: bytes) -> list:
+    """mongodump .bson file -> list of documents in relaxed Extended JSON (what the model sees as text)."""
+    try:
+        from bson import decode_all, json_util          # ships with pymongo
+    except ImportError as e:                            # pragma: no cover
+        raise ImportError("reading .bson files needs pymongo: pip install pymongo") from e
+    return json.loads(json_util.dumps(decode_all(data), json_options=json_util.RELAXED_JSON_OPTIONS))
+
+
+def _is_dump_metadata(name: str) -> bool:
+    """mongodump writes <collection>.metadata.json next to each .bson: indexes and options, not documents."""
+    return name.lower().endswith(".metadata.json")
 
 
 def parse_json_text(text: str):
@@ -139,15 +154,22 @@ def _as_schema(obj, name: str) -> dict | None:
 
 
 def _expand(items) -> list[tuple[str, object]]:
-    """Paths (files or folders) or (filename, bytes) pairs -> [(filename, parsed JSON)]."""
+    """Paths (files or folders) or (filename, bytes) pairs -> [(filename, parsed JSON)].
+    .bson files (mongodump) are decoded to Extended JSON; mongodump's .metadata.json files are skipped."""
+    def parse(name: str, data: bytes):
+        if name.lower().endswith(".bson"):
+            return parse_bson_bytes(data)
+        return parse_json_text(data.decode("utf-8-sig"))
+
     out = []
     for it in items or []:
         if isinstance(it, tuple):                                   # upload: (filename, bytes)
-            out.append((it[0], parse_json_text(it[1].decode("utf-8-sig"))))
+            if not _is_dump_metadata(it[0]):
+                out.append((it[0], parse(it[0], it[1])))
             continue
         p = Path(it)
-        files = sorted(f for f in p.iterdir() if f.suffix.lower() in JSON_EXT) if p.is_dir() else [p]
-        out += [(f.name, read_json(f)) for f in files]
+        files = sorted(f for f in p.iterdir() if f.suffix.lower() in DOC_EXT) if p.is_dir() else [p]
+        out += [(f.name, parse(f.name, f.read_bytes())) for f in files if not _is_dump_metadata(f.name)]
     return out
 
 
