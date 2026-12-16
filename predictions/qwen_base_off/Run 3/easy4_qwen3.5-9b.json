@@ -45,7 +45,9 @@
         "start",
         "end",
         "count",
-        "samples"
+        "samples",
+        "samples[].ts",
+        "samples[].value"
       ]
     }
   ],
@@ -62,37 +64,37 @@
   "patterns": [
     {
       "field": "hosts.team_id",
-      "evidence": "The field stores an ObjectId that matches the _id format of documents in the 'teams' collection, linking hosts to their responsible team.",
+      "evidence": "The field is an ObjectId referencing a document in the 'teams' collection. The sample data shows IDs like '65f1c0a2b7e94d1a3c8e2a13' which match the _id format of 'teams' documents. This is a classic Referencing pattern where a child document points to a parent.",
       "scores": {
         "Embedding": 0.0,
-        "Referencing": 0.95,
+        "Referencing": 1.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
-        "Bucket": 0.05
+        "Bucket": 0.0
       }
     },
     {
       "field": "host_metrics.host_id",
-      "evidence": "The field stores an ObjectId that matches the _id format of documents in the 'hosts' collection, linking metrics to specific hosts.",
+      "evidence": "The field is an ObjectId referencing a document in the 'hosts' collection. The sample data shows IDs like '6603e4b19d2c7f5a81b49c31' which match the _id format of 'hosts' documents. This is a classic Referencing pattern.",
       "scores": {
         "Embedding": 0.0,
-        "Referencing": 0.98,
+        "Referencing": 1.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
-        "Bucket": 0.02
+        "Bucket": 0.0
       }
     },
     {
       "field": "host_metrics.samples",
-      "evidence": "The field is an array of objects containing timestamp and value pairs, representing a time-series dataset embedded directly within the metric document.",
+      "evidence": "The field is an array of objects containing timestamp and value pairs. This represents a collection of related data points stored within a single document to avoid multiple queries or joins. This is an Embedding pattern.",
       "scores": {
-        "Embedding": 0.85,
+        "Embedding": 1.0,
         "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
-        "Array": 0.15,
+        "Array": 0.0,
         "Bucket": 0.0
       }
     }

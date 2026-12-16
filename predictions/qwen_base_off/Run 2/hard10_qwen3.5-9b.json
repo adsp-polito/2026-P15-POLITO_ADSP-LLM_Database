@@ -186,19 +186,19 @@
     },
     {
       "field": "clusters.recent_incidents[]",
-      "evidence": "Array of objects describing a single logical group of historical events.",
+      "evidence": "Array of objects describing historical events related to the cluster.",
       "scores": {
-        "Embedding": 0.9,
+        "Embedding": 0.85,
         "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
-        "Array": 0.1,
+        "Array": 0.15,
         "Bucket": 0.0
       }
     },
     {
       "field": "nodes.hardware",
-      "evidence": "Contains nested fields (vendor, model, serial_number, rack_unit) describing a single entity.",
+      "evidence": "Contains nested fields (vendor, model, serial_number, rack_unit) describing a single physical entity.",
       "scores": {
         "Embedding": 0.95,
         "Referencing": 0.0,
@@ -209,8 +209,44 @@
       }
     },
     {
+      "field": "nodes.roles[]",
+      "evidence": "Array of plain strings representing tags.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.95,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "nodes.taints[]",
+      "evidence": "Array of plain strings representing tags.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.95,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "incidents.recent_incidents[]",
+      "evidence": "Array of objects describing historical events related to the cluster.",
+      "scores": {
+        "Embedding": 0.85,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.15,
+        "Bucket": 0.0
+      }
+    },
+    {
       "field": "node_metrics.samples[]",
-      "evidence": "Array of objects describing a single logical group of time-series data points.",
+      "evidence": "Array of objects describing individual data points within a time window.",
       "scores": {
         "Embedding": 0.9,
         "Referencing": 0.0,

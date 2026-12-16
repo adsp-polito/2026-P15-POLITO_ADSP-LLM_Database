@@ -58,6 +58,8 @@
         "first_name",
         "last_name",
         "email",
+        "phone",
+        "birth_date",
         "home_store",
         "wishlist[]",
         "addresses[].label",
@@ -117,40 +119,36 @@
   ],
   "relationships": [
     {
-      "from_field": "stores._id",
-      "to_collection": "stores"
+      "from_field": "stores.address",
+      "to_collection": "N/A (Embedded Object)"
     },
     {
-      "from_field": "products._id",
-      "to_collection": "products"
+      "from_field": "stores.opening_hours",
+      "to_collection": "N/A (Embedded Array)"
     },
     {
-      "from_field": "customers._id",
-      "to_collection": "customers"
-    },
-    {
-      "from_field": "inventory._id",
-      "to_collection": "inventory"
-    },
-    {
-      "from_field": "repair_tickets._id",
-      "to_collection": "repair_tickets"
+      "from_field": "products.dimensions",
+      "to_collection": "N/A (Embedded Object)"
     },
     {
       "from_field": "customers.home_store",
       "to_collection": "stores"
     },
     {
-      "from_field": "customers.wishlist[]",
+      "from_field": "customers.wishlist",
       "to_collection": "products"
+    },
+    {
+      "from_field": "customers.addresses",
+      "to_collection": "N/A (Embedded Array)"
     },
     {
       "from_field": "inventory.location",
       "to_collection": "stores"
     },
     {
-      "from_field": "inventory.product.product_id",
-      "to_collection": "products"
+      "from_field": "inventory.product",
+      "to_collection": "N/A (Embedded Object)"
     },
     {
       "from_field": "repair_tickets.intake_store",
@@ -161,14 +159,18 @@
       "to_collection": "products"
     },
     {
-      "from_field": "repair_tickets.customer.customer_id",
-      "to_collection": "customers"
+      "from_field": "repair_tickets.customer",
+      "to_collection": "N/A (Embedded Object)"
+    },
+    {
+      "from_field": "repair_tickets.parts_used",
+      "to_collection": "N/A (Embedded Array)"
     }
   ],
   "patterns": [
     {
-      "field": "stores.opening_hours[]",
-      "evidence": "Stores contain an array of objects representing daily schedules. Each object is a self-contained unit of data (day, open time, close time) that is repeated for different days. This is a classic example of embedding a list of related attributes within the parent document.",
+      "field": "stores.address",
+      "evidence": "Contains nested fields (street, city, province, etc.) that are always present together as a single unit.",
       "scores": {
         "Embedding": 0.95,
         "Referencing": 0.05,
@@ -179,8 +181,32 @@
       }
     },
     {
-      "field": "customers.wishlist[]",
-      "evidence": "The field is an array of ObjectIds referencing documents in the 'products' collection. It links a customer to multiple products without storing the product details inside the customer document. This is a standard reference pattern.",
+      "field": "stores.opening_hours",
+      "evidence": "An array of objects containing day-specific schedule details, grouped logically.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.05,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "products.dimensions",
+      "evidence": "A nested object holding physical specifications (width, height, depth) that belong exclusively to the product.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.05,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "customers.home_store",
+      "evidence": "Holds an ObjectId referencing a document in the 'stores' collection.",
       "scores": {
         "Embedding": 0.0,
         "Referencing": 0.95,
@@ -191,12 +217,36 @@
       }
     },
     {
-      "field": "customers.addresses[]",
-      "evidence": "This is an array of objects containing detailed address information. While it contains nested data, the primary modeling choice here is to embed multiple related address records within the customer document to avoid creating a separate 'addresses' collection and to keep customer data localized. This fits the Embedding pattern for a collection of related objects.",
+      "field": "customers.wishlist",
+      "evidence": "An array of ObjectIds referencing documents in the 'products' collection.",
       "scores": {
-        "Embedding": 0.9,
-        "Referencing": 0.1,
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.05,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "customers.addresses",
+      "evidence": "An array of objects containing detailed address information, repeated for multiple locations.",
+      "scores": {
+        "Embedding": 0.95,
+        "Referencing": 0.05,
         "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "inventory.location",
+      "evidence": "Holds an ObjectId referencing a document in the 'stores' collection.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.05,
         "Subset": 0.0,
         "Array": 0.0,
         "Bucket": 0.0
@@ -204,11 +254,35 @@
     },
     {
       "field": "inventory.product",
-      "evidence": "This field is an object containing product details (id, sku, name, brand) embedded directly in the inventory document. This is done to avoid a join operation when retrieving inventory status for a specific product. It embeds a subset of the product document's data.",
+      "evidence": "Contains a nested object with product details (sku, name, brand) embedded directly in the inventory document.",
       "scores": {
         "Embedding": 0.95,
         "Referencing": 0.05,
         "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "repair_tickets.intake_store",
+      "evidence": "Holds an ObjectId referencing a document in the 'stores' collection.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.05,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "repair_tickets.appliance",
+      "evidence": "Holds an ObjectId referencing a document in the 'products' collection.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.05,
         "Subset": 0.0,
         "Array": 0.0,
         "Bucket": 0.0
@@ -216,7 +290,7 @@
     },
     {
       "field": "repair_tickets.customer",
-      "evidence": "This field is an object containing customer details (id, name, phone) embedded within the repair ticket. This allows the repair ticket to be self-contained with all necessary customer context without referencing the full customer document. It embeds a subset of the customer data.",
+      "evidence": "Contains a nested object with customer details (name, phone) embedded directly in the ticket document.",
       "scores": {
         "Embedding": 0.95,
         "Referencing": 0.05,
@@ -227,8 +301,8 @@
       }
     },
     {
-      "field": "repair_tickets.parts_used[]",
-      "evidence": "This is an array of objects detailing the parts used in a repair. Each object is a distinct entity (part number, name, quantity, cost) repeated for every part used. This is an embedded array of related objects.",
+      "field": "repair_tickets.parts_used",
+      "evidence": "An array of objects listing the specific parts used for a repair, repeated for each part.",
       "scores": {
         "Embedding": 0.95,
         "Referencing": 0.05,

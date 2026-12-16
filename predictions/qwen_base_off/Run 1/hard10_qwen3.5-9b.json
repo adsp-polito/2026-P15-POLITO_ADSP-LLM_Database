@@ -125,8 +125,8 @@
       "to_collection": "datacenters"
     },
     {
-      "from_field": "clusters.recent_incidents[]._id",
-      "to_collection": "incidents"
+      "from_field": "clusters.admins[]",
+      "to_collection": "engineers"
     },
     {
       "from_field": "clusters.recent_incidents[].assignee",
@@ -134,10 +134,6 @@
     },
     {
       "from_field": "nodes.assigned_cluster",
-      "to_collection": "clusters"
-    },
-    {
-      "from_field": "incidents.affected_cluster",
       "to_collection": "clusters"
     },
     {
@@ -152,7 +148,7 @@
   "patterns": [
     {
       "field": "datacenters.address",
-      "evidence": "Contains nested objects (street, city, etc.) that are always present with the datacenter, representing a single logical entity.",
+      "evidence": "Contains nested fields (street, city, etc.) describing a single location object.",
       "scores": {
         "Embedding": 0.95,
         "Referencing": 0.05,
@@ -164,10 +160,10 @@
     },
     {
       "field": "clusters.datacenter",
-      "evidence": "Contains nested objects (datacenter_id, name) that include an ID from the datacenters collection, acting as a localized reference.",
+      "evidence": "Contains nested fields (datacenter_id, name, region_code) describing a single datacenter object.",
       "scores": {
-        "Embedding": 0.6,
-        "Referencing": 0.4,
+        "Embedding": 0.95,
+        "Referencing": 0.05,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
@@ -176,10 +172,10 @@
     },
     {
       "field": "clusters.node_pools[]",
-      "evidence": "An array of objects containing configuration details specific to each pool within a cluster.",
+      "evidence": "Array of objects defining configuration for a group of nodes.",
       "scores": {
-        "Embedding": 0.9,
-        "Referencing": 0.1,
+        "Embedding": 0.95,
+        "Referencing": 0.05,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
@@ -188,10 +184,10 @@
     },
     {
       "field": "clusters.recent_incidents[]",
-      "evidence": "An array of objects containing incident details specific to the cluster.",
+      "evidence": "Array of objects summarizing past incidents without full document references.",
       "scores": {
-        "Embedding": 0.9,
-        "Referencing": 0.1,
+        "Embedding": 0.95,
+        "Referencing": 0.05,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
@@ -200,7 +196,7 @@
     },
     {
       "field": "nodes.hardware",
-      "evidence": "Contains nested objects (vendor, model, etc.) that are always present with the node, representing a single logical entity.",
+      "evidence": "Contains nested fields (vendor, model, etc.) describing a single hardware object.",
       "scores": {
         "Embedding": 0.95,
         "Referencing": 0.05,
@@ -212,10 +208,10 @@
     },
     {
       "field": "node_metrics.samples[]",
-      "evidence": "An array of objects containing metric data points specific to the time window.",
+      "evidence": "Array of objects containing time-series metric readings.",
       "scores": {
-        "Embedding": 0.9,
-        "Referencing": 0.1,
+        "Embedding": 0.95,
+        "Referencing": 0.05,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,

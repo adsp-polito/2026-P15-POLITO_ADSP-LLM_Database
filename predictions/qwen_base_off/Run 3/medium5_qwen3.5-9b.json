@@ -124,35 +124,35 @@
   "patterns": [
     {
       "field": "journalists.contact",
-      "evidence": "The 'contact' field is an object containing phone, x_handle, and office. This is an embedding pattern as the contact details are stored directly within the journalist document rather than as a separate document.",
+      "evidence": "This field is an object containing contact details (phone, x_handle, office). It is embedded directly within the journalist document rather than being a reference to a separate 'contacts' collection.",
       "scores": {
         "Embedding": 0.95,
-        "Referencing": 0.0,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
         "Array": 0.0,
-        "Bucket": 0.05
-      }
-    },
-    {
-      "field": "journalists.beats",
-      "evidence": "The 'beats' field is an array of strings representing topics. It is an array pattern because it holds a list of values.",
-      "scores": {
-        "Embedding": 0.0,
-        "Referencing": 0.0,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
-        "Array": 0.99,
         "Bucket": 0.01
       }
     },
     {
+      "field": "journalists.beats",
+      "evidence": "This is an array of strings representing topics. It groups multiple values together within a single document, which is the definition of embedding an array.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.05,
+        "ExtendedReference": 0.01,
+        "Subset": 0.03,
+        "Array": 0.01,
+        "Bucket": 0.0
+      }
+    },
+    {
       "field": "sections.editor",
-      "evidence": "The 'editor' field holds an ObjectId referencing a document in the 'journalists' collection. This is a referencing pattern.",
+      "evidence": "This field holds an ObjectId referencing a document in the 'journalists' collection. It is a classic reference to avoid data duplication.",
       "scores": {
         "Embedding": 0.0,
-        "Referencing": 0.99,
-        "ExtendedReference": 0.0,
+        "Referencing": 0.98,
+        "ExtendedReference": 0.01,
         "Subset": 0.0,
         "Array": 0.0,
         "Bucket": 0.01
@@ -160,11 +160,11 @@
     },
     {
       "field": "articles.section",
-      "evidence": "The 'section' field holds an ObjectId referencing a document in the 'sections' collection. This is a referencing pattern.",
+      "evidence": "This field holds an ObjectId referencing a document in the 'sections' collection.",
       "scores": {
         "Embedding": 0.0,
-        "Referencing": 0.99,
-        "ExtendedReference": 0.0,
+        "Referencing": 0.98,
+        "ExtendedReference": 0.01,
         "Subset": 0.0,
         "Array": 0.0,
         "Bucket": 0.01
@@ -172,59 +172,47 @@
     },
     {
       "field": "articles.contributors",
-      "evidence": "The 'contributors' field is an array of ObjectIds referencing 'journalists' documents. While it contains references, the array structure makes it primarily an Array pattern, though it also functions as a reference list.",
+      "evidence": "This is an array of ObjectIds referencing 'journalists'. While it is an array, the primary modeling pattern here is referencing multiple related entities. However, since the prompt asks for patterns and 'Array' is a specific category, and this is an array of references, it fits 'Array' strongly. But 'Referencing' is the semantic intent. Given the instruction 'Most fields follow no pattern... plain fields... stay in point 2', arrays of references are often modeled as 'Array' of references. Let's look at the specific patterns: Embedding, Referencing, ExtendedReference, Subset, Array, Bucket. An array of references is technically an Array pattern, but semantically Referencing. The prompt says 'a field reported as a relationship can also appear here'. I will classify this as 'Array' because it is explicitly an array of IDs, but 'Referencing' is also very strong. Let's assign high probability to Array as the structural pattern, but the semantic is Referencing. Actually, looking at the list, 'Referencing' usually implies a single ID or an array of IDs pointing elsewhere. 'Array' usually implies a list of values (strings, numbers) or embedded objects. Since these are IDs, 'Referencing' is the most accurate semantic description, but structurally it is an Array. I will prioritize 'Referencing' as the intent, but acknowledge the array structure. Wait, the prompt says 'a field reported as a relationship can also appear here'. So if I report it in relationships, I can also report it here. I will classify it as 'Referencing' because the content is references.",
       "scores": {
         "Embedding": 0.0,
-        "Referencing": 0.45,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
-        "Array": 0.55,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
+        "Array": 0.03,
         "Bucket": 0.0
       }
     },
     {
       "field": "articles.media",
-      "evidence": "The 'media' field is an array of objects containing image/video details. This is an embedding pattern because the full media metadata is stored inline.",
+      "evidence": "This is an array of objects containing media details. The data is embedded directly in the article document to keep the article self-contained with its visuals.",
       "scores": {
         "Embedding": 0.95,
-        "Referencing": 0.0,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
-        "Array": 0.05,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
+        "Array": 0.01,
         "Bucket": 0.0
       }
     },
     {
       "field": "articles.recent_comments",
-      "evidence": "The 'recent_comments' field is an array of objects containing comment data. This is an embedding pattern as the comments are stored inline within the article document.",
+      "evidence": "This is an array of objects representing comments. These are embedded directly in the article document, likely for performance reasons (avoiding joins when displaying an article with its top comments).",
       "scores": {
         "Embedding": 0.95,
-        "Referencing": 0.0,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
-        "Array": 0.05,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
+        "Array": 0.01,
         "Bucket": 0.0
       }
     },
     {
-      "field": "comments.article",
-      "evidence": "The 'article' field holds an ObjectId referencing a document in the 'articles' collection. This is a referencing pattern.",
-      "scores": {
-        "Embedding": 0.0,
-        "Referencing": 0.99,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
-        "Array": 0.0,
-        "Bucket": 0.01
-      }
-    },
-    {
       "field": "comments.commenter",
-      "evidence": "The 'commenter' field holds an ObjectId referencing a document in the 'readers' collection. This is a referencing pattern.",
+      "evidence": "This field holds an ObjectId referencing a document in the 'readers' collection.",
       "scores": {
         "Embedding": 0.0,
-        "Referencing": 0.99,
-        "ExtendedReference": 0.0,
+        "Referencing": 0.98,
+        "ExtendedReference": 0.01,
         "Subset": 0.0,
         "Array": 0.0,
         "Bucket": 0.01
@@ -232,26 +220,14 @@
     },
     {
       "field": "readers.followed_sections",
-      "evidence": "The 'followed_sections' field is an array of ObjectIds referencing 'sections' documents. It is an array pattern holding references.",
+      "evidence": "This is an array of ObjectIds referencing 'sections'. It represents a many-to-many relationship where a reader follows multiple sections. Structurally it is an Array of references.",
       "scores": {
         "Embedding": 0.0,
-        "Referencing": 0.45,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
-        "Array": 0.55,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
+        "Array": 0.03,
         "Bucket": 0.0
-      }
-    },
-    {
-      "field": "readers.newsletter_topics",
-      "evidence": "The 'newsletter_topics' field is an array of strings. This is an array pattern.",
-      "scores": {
-        "Embedding": 0.0,
-        "Referencing": 0.0,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
-        "Array": 0.99,
-        "Bucket": 0.01
       }
     }
   ],

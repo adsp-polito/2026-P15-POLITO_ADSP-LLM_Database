@@ -143,10 +143,10 @@
     },
     {
       "field": "trips.rider",
-      "evidence": "Embedded object containing rider_id (ObjectId), full_name, and email. While it contains a reference, the data is embedded to avoid joins for trip history details.",
+      "evidence": "Embedded object containing rider_id (ObjectId), full_name, and email. While it contains a reference, the data is embedded within the trip document rather than stored in a separate 'riders_in_trips' collection, making it an embedding of a reference.",
       "scores": {
-        "Embedding": 0.7,
-        "Referencing": 0.3,
+        "Embedding": 0.6,
+        "Referencing": 0.4,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
@@ -158,7 +158,7 @@
       "evidence": "ObjectId referencing a scooter document",
       "scores": {
         "Embedding": 0.0,
-        "Referencing": 0.99,
+        "Referencing": 0.98,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
@@ -167,10 +167,10 @@
     },
     {
       "field": "scooter_telemetry.vehicle",
-      "evidence": "Embedded object containing scooter_id, serial_number, and model. Similar to trips.rider, this embeds reference data to keep telemetry records self-contained.",
+      "evidence": "Embedded object containing scooter_id (ObjectId), serial_number, and model. Similar to trips.rider, this embeds reference data directly into the telemetry document.",
       "scores": {
-        "Embedding": 0.7,
-        "Referencing": 0.3,
+        "Embedding": 0.6,
+        "Referencing": 0.4,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
@@ -179,7 +179,7 @@
     },
     {
       "field": "scooter_telemetry.samples[]",
-      "evidence": "Array of objects containing raw telemetry data points",
+      "evidence": "Array of objects containing telemetry data points (recorded_at, battery_pct, etc.)",
       "scores": {
         "Embedding": 0.0,
         "Referencing": 0.0,

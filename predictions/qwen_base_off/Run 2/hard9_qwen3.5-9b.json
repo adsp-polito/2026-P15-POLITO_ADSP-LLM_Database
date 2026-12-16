@@ -170,23 +170,23 @@
     },
     {
       "field": "titles.recent_reviews[]",
-      "evidence": "Embedding",
+      "evidence": "Referencing",
       "scores": {
-        "Embedding": 0.85,
-        "Referencing": 0.15,
-        "ExtendedReference": 0.0,
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.05,
         "Subset": 0.0,
         "Array": 0.0,
         "Bucket": 0.0
       }
     },
     {
-      "field": "subscribers.billing_address",
-      "evidence": "Embedding",
+      "field": "reviews.author",
+      "evidence": "Referencing",
       "scores": {
-        "Embedding": 0.95,
-        "Referencing": 0.05,
-        "ExtendedReference": 0.0,
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.05,
         "Subset": 0.0,
         "Array": 0.0,
         "Bucket": 0.0
@@ -208,8 +208,8 @@
       "field": "subscribers.profiles[]",
       "evidence": "Embedding",
       "scores": {
-        "Embedding": 0.85,
-        "Referencing": 0.15,
+        "Embedding": 0.95,
+        "Referencing": 0.05,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
@@ -218,14 +218,26 @@
     },
     {
       "field": "subscribers.watchlist[]",
-      "evidence": "Array",
+      "evidence": "Referencing",
       "scores": {
         "Embedding": 0.0,
-        "Referencing": 0.0,
-        "ExtendedReference": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.05,
         "Subset": 0.0,
-        "Array": 0.95,
-        "Bucket": 0.05
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "playback_telemetry.account",
+      "evidence": "Referencing",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.05,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
       }
     },
     {
