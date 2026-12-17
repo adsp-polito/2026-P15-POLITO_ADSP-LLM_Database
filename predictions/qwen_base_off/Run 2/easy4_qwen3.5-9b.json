@@ -64,7 +64,7 @@
   "patterns": [
     {
       "field": "hosts.team_id",
-      "evidence": "The field contains an ObjectId that matches the _id format of documents in the 'teams' collection, linking specific hosts to their responsible team.",
+      "evidence": "The field contains an ObjectId that matches the _id format of documents in the 'teams' collection, and the schema defines it as an ObjectId.",
       "scores": {
         "Embedding": 0.0,
         "Referencing": 1.0,
@@ -76,7 +76,7 @@
     },
     {
       "field": "host_metrics.host_id",
-      "evidence": "The field holds an ObjectId referencing a specific document in the 'hosts' collection, establishing a parent-child relationship for metrics data.",
+      "evidence": "The field contains an ObjectId that matches the _id format of documents in the 'hosts' collection, and the schema defines it as an ObjectId.",
       "scores": {
         "Embedding": 0.0,
         "Referencing": 1.0,
@@ -88,13 +88,13 @@
     },
     {
       "field": "host_metrics.samples",
-      "evidence": "This field is an array of objects containing timestamp and value pairs, representing a collection of related data points rather than a reference to another document.",
+      "evidence": "The field is an array of objects containing timestamp and value pairs, representing a time-series dataset embedded directly within the metric document.",
       "scores": {
-        "Embedding": 0.0,
+        "Embedding": 1.0,
         "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
-        "Array": 1.0,
+        "Array": 0.0,
         "Bucket": 0.0
       }
     }

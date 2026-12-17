@@ -18,12 +18,13 @@
         "sex",
         "phone",
         "email",
+        "address",
         "address.line1",
         "address.line2",
         "address.city",
         "address.state",
         "address.postal_code",
-        "recent_exams[]",
+        "recent_exams",
         "recent_exams[]._id",
         "recent_exams[].accession_number",
         "recent_exams[].patient_id",
@@ -75,6 +76,7 @@
         "slice_count",
         "field_strength_t",
         "last_service_date",
+        "location",
         "location.site_name",
         "location.building",
         "location.floor",
@@ -101,7 +103,7 @@
       "collection": "reports",
       "fields": [
         "_id",
-        "exam_ids[]",
+        "exam_ids",
         "signed_by",
         "report_status",
         "signed_at",
@@ -109,7 +111,7 @@
         "turnaround_minutes",
         "impression",
         "critical_result",
-        "findings[]",
+        "findings",
         "findings[].anatomic_site",
         "findings[].observation",
         "findings[].laterality",
@@ -143,7 +145,7 @@
       "to_collection": "radiologists"
     },
     {
-      "from_field": "reports.exam_ids[]",
+      "from_field": "reports.exam_ids",
       "to_collection": "exams"
     },
     {
@@ -153,23 +155,11 @@
   ],
   "patterns": [
     {
-      "field": "patients.recent_exams[]",
-      "evidence": "Contains a list of exam objects with their own _id, making it an embedded array of documents.",
+      "field": "patients.address",
+      "evidence": "The 'address' field contains a nested object with fields like 'line1', 'city', 'state', and 'postal_code'. This structure groups related data about a patient's location into a single document, which is the definition of embedding.",
       "scores": {
-        "Embedding": 0.4,
-        "Referencing": 0.4,
-        "ExtendedReference": 0.1,
-        "Subset": 0.05,
-        "Array": 0.05,
-        "Bucket": 0.0
-      }
-    },
-    {
-      "field": "patients.recent_exams[].patient_id",
-      "evidence": "Holds an ObjectId referencing the 'patients' collection.",
-      "scores": {
-        "Embedding": 0.0,
-        "Referencing": 0.9,
+        "Embedding": 0.95,
+        "Referencing": 0.05,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
@@ -177,11 +167,11 @@
       }
     },
     {
-      "field": "patients.recent_exams[].scanner_id",
-      "evidence": "Holds an ObjectId referencing the 'scanners' collection.",
+      "field": "patients.recent_exams",
+      "evidence": "This field is an array of objects containing detailed exam information. It embeds the exam details directly within the patient document to avoid joins, fitting the embedding pattern. While it references other collections via IDs, the primary structural intent here is embedding a history.",
       "scores": {
-        "Embedding": 0.0,
-        "Referencing": 0.9,
+        "Embedding": 0.85,
+        "Referencing": 0.15,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
@@ -189,83 +179,23 @@
       }
     },
     {
-      "field": "patients.recent_exams[].protocoled_by",
-      "evidence": "Holds an ObjectId referencing the 'radiologists' collection.",
+      "field": "exams",
+      "evidence": "The 'exams' collection itself acts as a subset of the data found in 'patients.recent_exams'. It contains the same schema but is stored as a separate collection, likely to allow querying exams independently of patients. This represents a Subset pattern.",
       "scores": {
         "Embedding": 0.0,
-        "Referencing": 0.9,
+        "Referencing": 0.0,
         "ExtendedReference": 0.0,
-        "Subset": 0.0,
-        "Array": 0.0,
-        "Bucket": 0.0
-      }
-    },
-    {
-      "field": "exams.patient_id",
-      "evidence": "Holds an ObjectId referencing the 'patients' collection.",
-      "scores": {
-        "Embedding": 0.0,
-        "Referencing": 0.9,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
-        "Array": 0.0,
-        "Bucket": 0.0
-      }
-    },
-    {
-      "field": "exams.scanner_id",
-      "evidence": "Holds an ObjectId referencing the 'scanners' collection.",
-      "scores": {
-        "Embedding": 0.0,
-        "Referencing": 0.9,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
-        "Array": 0.0,
-        "Bucket": 0.0
-      }
-    },
-    {
-      "field": "exams.protocoled_by",
-      "evidence": "Holds an ObjectId referencing the 'radiologists' collection.",
-      "scores": {
-        "Embedding": 0.0,
-        "Referencing": 0.9,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
-        "Array": 0.0,
-        "Bucket": 0.0
-      }
-    },
-    {
-      "field": "reports.exam_ids[]",
-      "evidence": "Array of ObjectIds referencing the 'exams' collection.",
-      "scores": {
-        "Embedding": 0.0,
-        "Referencing": 0.9,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
-        "Array": 0.0,
-        "Bucket": 0.0
-      }
-    },
-    {
-      "field": "reports.signed_by",
-      "evidence": "Holds an ObjectId referencing the 'radiologists' collection.",
-      "scores": {
-        "Embedding": 0.0,
-        "Referencing": 0.9,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
+        "Subset": 0.95,
         "Array": 0.0,
         "Bucket": 0.0
       }
     },
     {
       "field": "scanners.location",
-      "evidence": "Embedded object containing site details (site_name, building, floor, room) grouped logically with the scanner.",
+      "evidence": "Similar to the address field, 'location' is a nested object containing 'site_name', 'building', 'floor', and 'room'. This groups geographic details into a single embedded object.",
       "scores": {
-        "Embedding": 0.9,
-        "Referencing": 0.0,
+        "Embedding": 0.95,
+        "Referencing": 0.05,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,
@@ -273,11 +203,11 @@
       }
     },
     {
-      "field": "reports.findings[]",
-      "evidence": "Array of objects describing specific findings, embedded within the report document.",
+      "field": "reports.findings",
+      "evidence": "This is an array of objects describing specific medical findings. It embeds detailed observation data directly within the report document, avoiding the need to store separate finding documents for each report.",
       "scores": {
         "Embedding": 0.9,
-        "Referencing": 0.0,
+        "Referencing": 0.1,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
         "Array": 0.0,

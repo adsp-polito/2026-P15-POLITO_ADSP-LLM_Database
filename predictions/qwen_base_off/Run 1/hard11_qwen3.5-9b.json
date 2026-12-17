@@ -144,7 +144,11 @@
   ],
   "relationships": [
     {
-      "from_field": "aircraft.recent_work_orders[].reported_by",
+      "from_field": "aircraft.recent_work_orders[]",
+      "to_collection": "work_orders"
+    },
+    {
+      "from_field": "work_orders.reported_by",
       "to_collection": "crew_members"
     },
     {
@@ -166,46 +170,34 @@
   ],
   "patterns": [
     {
-      "field": "aircraft.seat_config",
-      "evidence": "Contains seat counts per cabin class (business, economy, premium_economy).",
+      "field": "aircraft.recent_work_orders[]",
+      "evidence": "The field is an array of objects containing detailed maintenance records (WO number, dates, labor hours, etc.) specific to that aircraft. It aggregates complex data related to the parent entity rather than just storing an ID.",
       "scores": {
-        "Embedding": 0.9,
-        "Referencing": 0.0,
-        "ExtendedReference": 0.0,
+        "Embedding": 0.95,
+        "Referencing": 0.03,
+        "ExtendedReference": 0.01,
         "Subset": 0.0,
         "Array": 0.0,
         "Bucket": 0.0
       }
     },
     {
-      "field": "aircraft.cabin_features[]",
-      "evidence": "Array of strings listing amenities like 'wifi' and 'usb_power'.",
+      "field": "work_orders.reported_by",
+      "evidence": "This field holds a single ObjectId referencing a specific document in the crew_members collection. It is a standard foreign key relationship.",
       "scores": {
         "Embedding": 0.0,
-        "Referencing": 0.0,
-        "ExtendedReference": 0.0,
+        "Referencing": 0.98,
+        "ExtendedReference": 0.01,
         "Subset": 0.0,
-        "Array": 0.9,
-        "Bucket": 0.0
-      }
-    },
-    {
-      "field": "aircraft.recent_work_orders[]",
-      "evidence": "Array of embedded work order objects containing maintenance details.",
-      "scores": {
-        "Embedding": 0.9,
-        "Referencing": 0.0,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
-        "Array": 0.9,
+        "Array": 0.0,
         "Bucket": 0.0
       }
     },
     {
       "field": "crew_members.home_address",
-      "evidence": "Embedded object containing street, city, postal_code, and country.",
+      "evidence": "This is a nested object containing street, city, postal_code, and country. This data is tightly coupled to the crew member and is stored directly within the document to avoid joins.",
       "scores": {
-        "Embedding": 0.9,
+        "Embedding": 0.99,
         "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
@@ -214,36 +206,24 @@
       }
     },
     {
-      "field": "crew_members.languages[]",
-      "evidence": "Array of strings representing languages spoken.",
-      "scores": {
-        "Embedding": 0.0,
-        "Referencing": 0.0,
-        "ExtendedReference": 0.0,
-        "Subset": 0.0,
-        "Array": 0.9,
-        "Bucket": 0.0
-      }
-    },
-    {
       "field": "crew_members.licences[]",
-      "evidence": "Array of embedded objects detailing license kind, number, authority, and dates.",
+      "evidence": "This is an array of objects containing specific license details (kind, number, authority, dates). These details are specific to the individual and are embedded to keep the profile complete.",
       "scores": {
-        "Embedding": 0.9,
-        "Referencing": 0.0,
-        "ExtendedReference": 0.0,
+        "Embedding": 0.95,
+        "Referencing": 0.03,
+        "ExtendedReference": 0.01,
         "Subset": 0.0,
-        "Array": 0.9,
+        "Array": 0.0,
         "Bucket": 0.0
       }
     },
     {
       "field": "flights.aircraft",
-      "evidence": "Embedded object containing aircraft_id, registration, and type_code specific to the flight.",
+      "evidence": "This is a nested object containing aircraft_id, registration, and type_code. While it references the aircraft collection via ID, the data is embedded directly in the flight document for quick access during flight analysis.",
       "scores": {
-        "Embedding": 0.9,
-        "Referencing": 0.0,
-        "ExtendedReference": 0.0,
+        "Embedding": 0.6,
+        "Referencing": 0.35,
+        "ExtendedReference": 0.03,
         "Subset": 0.0,
         "Array": 0.0,
         "Bucket": 0.0
@@ -251,21 +231,21 @@
     },
     {
       "field": "flights.pilots[]",
-      "evidence": "Array of ObjectIds referencing crew members.",
+      "evidence": "This is an array of ObjectIds referencing crew_members. It is a classic referencing pattern used to link multiple crew members to a single flight.",
       "scores": {
         "Embedding": 0.0,
-        "Referencing": 0.9,
-        "ExtendedReference": 0.0,
+        "Referencing": 0.98,
+        "ExtendedReference": 0.01,
         "Subset": 0.0,
-        "Array": 0.9,
+        "Array": 0.0,
         "Bucket": 0.0
       }
     },
     {
       "field": "flights.dispatch_release",
-      "evidence": "Embedded object containing release details like fuel and timestamp.",
+      "evidence": "This is a nested object containing release details (timestamp, fuel, accepted_by). It is specific to the flight event and stored locally.",
       "scores": {
-        "Embedding": 0.9,
+        "Embedding": 0.99,
         "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
@@ -275,9 +255,9 @@
     },
     {
       "field": "flights.block_times",
-      "evidence": "Embedded object containing specific time points for the flight phases.",
+      "evidence": "This is a nested object containing specific time points for the flight. It is tightly coupled to the flight record.",
       "scores": {
-        "Embedding": 0.9,
+        "Embedding": 0.99,
         "Referencing": 0.0,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
@@ -287,25 +267,25 @@
     },
     {
       "field": "flights.load_figures[]",
-      "evidence": "Array of objects detailing passenger counts per cabin class.",
+      "evidence": "This is an array of objects detailing cabin load (J, W, Y) with booked/ boarded counts. It is specific data for the flight, embedded to avoid joins.",
       "scores": {
-        "Embedding": 0.9,
-        "Referencing": 0.0,
-        "ExtendedReference": 0.0,
+        "Embedding": 0.95,
+        "Referencing": 0.03,
+        "ExtendedReference": 0.01,
         "Subset": 0.0,
-        "Array": 0.9,
+        "Array": 0.0,
         "Bucket": 0.0
       }
     },
     {
       "field": "engine_trend_logs.samples[]",
-      "evidence": "Array of objects containing raw sensor data points recorded during the flight window.",
+      "evidence": "This is an array of objects containing high-frequency sensor data (altitude, n1_pct, egt_c). This raw data is embedded within the log document to preserve the time-series context of that specific flight window.",
       "scores": {
-        "Embedding": 0.9,
-        "Referencing": 0.0,
+        "Embedding": 0.98,
+        "Referencing": 0.01,
         "ExtendedReference": 0.0,
         "Subset": 0.0,
-        "Array": 0.9,
+        "Array": 0.0,
         "Bucket": 0.0
       }
     }

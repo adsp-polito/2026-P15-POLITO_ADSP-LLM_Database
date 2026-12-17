@@ -123,7 +123,7 @@
   "relationships": [
     {
       "from_field": "stores.home_store",
-      "to_collection": "stores"
+      "to_collection": "customers"
     },
     {
       "from_field": "customers.home_store",
