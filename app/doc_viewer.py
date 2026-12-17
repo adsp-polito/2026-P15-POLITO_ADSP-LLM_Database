@@ -29,15 +29,39 @@ _CSS = """
 .ghost { margin-left:auto; border:none; background:none; color:#6b7280; font-size:12.5px; cursor:pointer; padding:4px 2px }
 .ghost:hover { color:#18181b }
 .wrap { display:grid; grid-template-columns: 10.5rem minmax(0, 1fr) 17rem; gap:14px; align-items:start }
+.search { position:relative; margin:0 0 8px }
+.search input { width:100%; box-sizing:border-box; border:1px solid var(--line); border-radius:8px; padding:6px 9px; font-size:13px; font-family:inherit; background:#fff; color:#16142b }
+.search input:focus { outline:2px solid #5b4bdb; outline-offset:-1px }
+.search .res { position:absolute; z-index:5; left:0; top:calc(100% + 4px); width:min(28rem, 80vw); background:#fff; border:1px solid var(--line); border-radius:10px;
+               box-shadow:0 8px 24px rgba(22,20,43,.12); display:flex; flex-direction:column; padding:4px }
+.search .res:empty { display:none }
+.search .res button { display:flex; justify-content:space-between; gap:10px; border:none; background:none; text-align:left; padding:6px 8px; border-radius:6px;
+                      cursor:pointer; font: 600 12.5px var(--mono); color:#1e1b4b; box-shadow:none }
+.search .res button:hover, .search .res button:focus-visible { background:#efedfd; outline:none }
+.search .res .fc { color:#52525b; font-weight:500 }
+.search .res button > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.search .res i { font: 700 11.5px "Source Sans Pro", system-ui, sans-serif; font-style:normal; white-space:nowrap }
+.search .none { padding:6px 8px; font-size:12.5px; color:#3f3f46 }
 .rail { display:flex; flex-direction:column; gap:2px; padding-top:2px }
 .rail button { display:flex; justify-content:space-between; align-items:center; gap:6px; border:none; background:none;
                text-align:left; padding:7px 10px; border-radius:8px; cursor:pointer; font: 600 13px var(--mono); color:#3f3f46;
                box-shadow: inset 3px 0 0 transparent }
 .rail button:hover { background:#fff }
 .rail button.on { background:#fff; color:#1e1b4b; box-shadow: inset 3px 0 0 #5b4bdb, 0 0 0 1px var(--line) }
+.rail .n { font-size:11px; font-weight:700; color:#3b3290; background:#e6e3fa; border-radius:9px; padding:0 7px; line-height:18px; font-family: "Source Sans Pro", system-ui, sans-serif }
 .rail .nm { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .rail .dots { display:flex; gap:2px; flex-shrink:0 }
 .rail .dots i { width:6px; height:6px; border-radius:50% }
+.back { display:inline-flex; align-items:center; gap:6px; margin:0 0 8px; border:1px solid #d6d1fb; background:#efedfd; color:#3b3290;
+        border-radius:8px; padding:4px 10px; font-size:12.5px; font-weight:600; cursor:pointer }
+.back:hover { background:#e6e3fa }
+.back code { font: 600 12px var(--mono) }
+.refby { margin:8px 0 4px; padding:6px 9px; border-radius:7px; background:#efedfd; color:#3b3290; font-size:12.5px }
+.refby code { font: 600 12px var(--mono) }
+.gonote { margin-top:6px; font-size:12px; color:#3f3f46 }
+.row.flash { animation: flash 1.6s ease-out 1 }
+@keyframes flash { 0% { box-shadow: inset 0 0 0 2px #5b4bdb } 100% { box-shadow: inset 0 0 0 1px transparent } }
+@media (prefers-reduced-motion: reduce) { .row.flash { animation:none } }
 .hd { display:flex; align-items:center; gap:10px; margin:0 0 10px; min-height:30px }
 .hd .step { margin-left:auto }
 .hd .nm { font: 700 18px var(--mono); color:#1e1b4b }
@@ -51,18 +75,22 @@ _CSS = """
 .row.plain:hover { background:#f7f7fa; cursor:pointer }
 .row.sel { background: color-mix(in srgb, var(--c, #6b7280) 14%, white) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c, #6b7280) 35%, white) }
 .row.dim { opacity:.35 }
+.row:focus-visible, .chip:focus-visible, .wrap button:focus-visible { outline:2px solid #5b4bdb; outline-offset:-2px; border-radius:4px }
 .code { font: 13.2px/1.55 var(--mono); white-space:pre; overflow:hidden; text-overflow:ellipsis; color:#71717a }
 .k { color:#18181b; font-weight:600 } .hit .k { color: var(--c) }
 .v { color:#0f766e } .v.n { color:#9333ea } .v.b { color:#c2410c } .v.id { color:#0369a1 } .v.d { color:#a16207 }
-.tw { display:inline-block; width:14px; color:#a1a1aa; cursor:pointer; text-align:center }
-.more { color:#a1a1aa }
+.tw { display:inline-block; width:14px; color:#71717a; cursor:pointer; text-align:center }
+.more { color:#71717a }
 .tag { display:flex; align-items:center; gap:7px; font-size:12px; white-space:nowrap }
 .tag b { color: var(--c); font-weight:700 }
 .tag em { font-style:normal; color:#6b7280; font: 12px var(--mono) }
 .tag .cf { width:44px; height:5px; border-radius:3px; background:#ececf2; overflow:hidden }
 .tag .cf i { display:block; height:100% }
+.tag .cv { font: 11.5px var(--mono); color:#3f3f46; font-variant-numeric: tabular-nums }
+.tag .go-i { color: var(--c); font-weight:700; font-size:15px; opacity:.45; transition: opacity .12s, transform .12s }
+.row.hit:hover .go-i, .row.hit:focus-visible .go-i, .row.sel .go-i { opacity:1; transform: translateX(2px) }
 .panel { position: sticky; top: 8px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px }
-.panel .empty { color:#71717a; font-size:13.5px; line-height:1.5 }
+.panel .empty { color:#3f3f46; font-size:13.5px; line-height:1.5 }
 .panel .path { font: 700 14px var(--mono); color:#1e1b4b; word-break: break-all }
 .panel .type { font: 12px var(--mono); color:#71717a; margin:2px 0 10px }
 .panel .badge { display:inline-block; padding:1px 9px; border-radius:6px; font-size:12.5px; font-weight:700; color: var(--c);
@@ -82,14 +110,22 @@ _CSS = """
 
 _JS = """
 const STATE = new WeakMap();
+const NAV = new WeakMap();   // per viewer: {stack: [origin states], pending: state to apply on arrival}
 
 function render(component) {
   const { data, parentElement, setTriggerValue } = component;
   const root = parentElement.querySelector(".dv");
   if (!root || !data) return;
   let s = STATE.get(parentElement);
+  let nav = NAV.get(parentElement);
+  if (!nav) { nav = { stack: [], pending: null }; NAV.set(parentElement, nav); }
   if (!s || s.coll !== data.collection) {
     s = { coll: data.collection, doc: 0, sel: null, closed: new Set(), off: new Set() };
+    const pd = nav.pending;
+    if (pd && pd.coll === data.collection) {
+      Object.assign(s, { doc: pd.doc || 0, sel: pd.sel || null, closed: new Set(pd.closed || []), off: new Set(pd.off || []), flash: pd.sel, from: pd.from ? { key: pd.sel, ref: pd.from } : null });
+    } else nav.stack = [];                                   // reached by the rail: a new trail
+    nav.pending = null;
     STATE.set(parentElement, s);
   }
   root.style.setProperty("--line", data.line || "#dedbea");
@@ -97,6 +133,37 @@ function render(component) {
   const P = data.patterns || {}, U = data.uncertain || {}, R = data.refs || {}, T = data.types || {}, C = data.colors || {};
   const ORDER = data.order || Object.keys(C);
   const esc = (x) => String(x).replace(/[&<>"']/g, (m) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;","'":"&#39;"}[m]));
+  // key -> values, with the same keys the rows use (a.b, a[], a[].b)
+  const flat = (obj, prefix, out) => {
+    for (const [k, v] of Object.entries(obj || {})) {
+      const path = prefix + k;
+      const isObj = v && typeof v === "object" && !Array.isArray(v) && !ext(v);
+      if (isObj) flat(v, path + ".", out);
+      else if (Array.isArray(v)) {
+        const objs = v.filter((x) => x && typeof x === "object" && !Array.isArray(x) && !ext(x));
+        if (objs.length) objs.forEach((x) => flat(x, path + "[].", out));
+        else (out[path + "[]"] = out[path + "[]"] || []).push(...v.map((x) => JSON.stringify(x)));
+      } else (out[path] = out[path] || []).push(JSON.stringify(v));
+    }
+    return out;
+  };
+  // where the referenced value lives in the target collection's sample documents
+  const findTarget = (refKey, target) => {
+    const src = flat(docs[s.doc], "", {});
+    const vals = src[refKey] || src[refKey + "[]"] || src[refKey.replace(/\[\]$/, "")] || [];
+    if (!vals.length) return null;
+    const tdocs = (data.all || {})[target] || [];
+    for (const pref of [true, false]) {
+      for (let j = 0; j < tdocs.length; j++) {
+        const f = flat(tdocs[j], "", {});
+        for (const [k, vs] of Object.entries(f)) {
+          if ((k === "_id") !== pref) continue;
+          if (vs.some((x) => vals.includes(x))) return { doc: j, key: k };
+        }
+      }
+    }
+    return { doc: 0, key: null, missing: true };
+  };
   const ext = (v) => {
     if (v && typeof v === "object" && !Array.isArray(v)) {
       const ks = Object.keys(v);
@@ -130,10 +197,10 @@ function render(component) {
   const tag = (path, key) => {
     const i = info(path, key), t = R[key] || R[path];
     const to = t ? `<em>→ ${esc(t)}</em>` : "";
-    if (!i) return t ? `<span class="tag" style="color:#a1a1aa">reference ${to}</span>` : "";
+    if (!i) return t ? `<span class="tag" style="color:#71717a">reference ${to}</span>` : "";
     if (i.kind === "u") return `<span class="tag" style="--c:${i.c}"><b>Uncertain</b></span>`;
     const lv = i.p.confidence >= data.confirmed ? data.green : data.amber;
-    return `<span class="tag" style="--c:${i.c}"><b>${i.p.pattern}</b>${to}<span class="cf"><i style="width:${Math.round(i.p.confidence*100)}%;background:${lv}"></i></span></span>`;
+    return `<span class="tag" style="--c:${i.c}"><b>${i.p.pattern}</b>${to}<span class="go-i">›</span></span>`;
   };
   const lines = [];
   const pad = (d) => `padding-left:${12 + d * 20}px`;
@@ -142,7 +209,7 @@ function render(component) {
     const hidden = i && i.kind === "p" && s.off.has(i.p.pattern);
     const cls = i && !hidden ? "row hit" : (key ? "row plain" : "row");
     const st = i && !hidden ? `--c:${i.c}` : "";
-    lines.push(`<div class="${cls}${hidden ? " dim" : ""}${s.sel === (key || null) && key ? " sel" : ""}" style="${st}" data-key="${key ? esc(key) : ""}" data-path="${esc(path || "")}">`
+    lines.push(`<div class="${cls}${hidden ? " dim" : ""}${s.sel === (key || null) && key ? " sel" : ""}${key && s.flash === key ? " flash" : ""}" style="${st}" data-key="${key ? esc(key) : ""}" data-path="${esc(path || "")}"${key ? ' tabindex="0" role="button"' : ""}>`
       + `<span class="code" style="${pad(depth)}">${tw || ""}${html}</span>${key && !hidden ? tag(path, key) : ""}</div>`);
   };
   const walk = (obj, prefix, depth) => {
@@ -182,40 +249,98 @@ function render(component) {
     panel = `<div class="empty">Click a field to see its pattern scores and the model's explanation.<br><br>Colored fields have a predicted pattern; ▸ and ▾ fold nested objects and arrays.</div>`;
   } else {
     const base = s.sel.replace(/\\[\\]$/, "");
-    const t = R[s.sel] || R[base] || (Object.entries(R).find(([k]) => k.startsWith(base + ".") || k.startsWith(base + "[]")) || [])[1];
+    const rk = R[s.sel] ? s.sel : R[base] ? base : (Object.keys(R).find((k) => k.startsWith(base + ".") || k.startsWith(base + "[]")) || null);
+    const t = rk ? R[rk] : undefined;
+    const hit = t ? findTarget(rk, t) : null;
     const type = T[s.sel] || T[s.sel.replace(/\\[\\]$/, "")] || "";
-    panel = `<div class="path">${esc(s.sel)}</div><div class="type">${esc(type)}</div>`;
+    panel = `<div class="path">${esc(s.sel)}</div><div class="type">${esc(type)}</div>`
+      + (s.from && s.from.key === s.sel ? `<div class="refby">Referenced by <code>${esc(s.from.ref)}</code></div>` : "");
     if (selInfo) {
       const unc = !P[s.sel];
       const c = unc ? "#6b7280" : C[selInfo.pattern];
       const lv = selInfo.confidence >= data.confirmed ? ["Confirmed", data.green] : ["Plausible", data.amber];
       panel += unc ? `<span class="badge" style="--c:${c}">Uncertain</span>`
-                   : `<span class="badge" style="--c:${c}">${selInfo.pattern}</span><span class="lvl" style="color:${lv[1]}">${lv[0]} ${selInfo.confidence.toFixed(2)}</span>`;
+                   : `<span class="badge" style="--c:${c}">${selInfo.pattern}</span>`;
       const sc = Object.entries(selInfo.scores || {}).sort((a, b) => b[1] - a[1]);
       panel += `<h4>Scores</h4>` + sc.map(([k, v]) => `<div class="sc"><span>${k}</span><span class="t"><i style="width:${Math.round(v*100)}%;background:${C[k] || "#a1a1aa"}"></i></span><span class="n">${v.toFixed(2)}</span></div>`).join("");
       panel += `<h4>Why</h4><div class="why">${esc(selInfo.evidence || "")}</div>`;
     } else {
       panel += `<div class="empty">No pattern: a plain field.</div>`;
     }
-    if (t) panel += `<button class="go" data-go="${esc(t)}">Open <code>${esc(t)}</code></button>`;
+    if (t) panel += `<button class="go" data-go="${esc(t)}" data-gdoc="${hit ? hit.doc : 0}" data-gkey="${hit && hit.key ? esc(hit.key) : ""}" data-gfrom="${esc(s.coll + "." + rk)}">`
+      + (hit && hit.key ? `Open <code>${esc(t)}.${esc(hit.key)}</code>` : `Open <code>${esc(t)}</code>`) + `</button>`
+      + (hit && hit.key ? `<div class="gonote">Referenced value found in document ${hit.doc + 1} of ${esc(t)}.</div>`
+                        : `<div class="gonote">The referenced document is not among the sample documents.</div>`);
   }
 
   const present = ORDER.filter((p) => Object.values(P).some((x) => x.pattern === p));
   root.innerHTML =
-    `<div class="wrap"><nav class="rail">`
-    + (data.collections || []).map((c) => `<button class="${c.name === data.collection ? "on" : ""}" data-coll="${esc(c.name)}" title="${esc(c.title || "")}"><span class="nm">${esc(c.name)}</span></button>`).join("")
-    + `</nav><div class="mid"><div class="hd"><span class="nm" title="${esc((data.meta || []).join(" · "))}">${esc(data.collection)}</span>`
+    `<div class="wrap"><nav class="rail"><div class="search"><input type="search" placeholder="Find a field" aria-label="Find a field in any collection" value="${esc(s.q || "")}"><div class="res"></div></div>`
+    + (data.collections || []).map((c) => `<button class="${c.name === data.collection ? "on" : ""}" data-coll="${esc(c.name)}" title="${esc(c.title || "")}"><span class="nm">${esc(c.name)}</span>${(c.dots || []).length ? `<span class="n" title="${(c.dots || []).length} patterns">${(c.dots || []).length}</span>` : ""}</button>`).join("")
+    + `</nav><div class="mid">`
+    + (nav.stack.length ? (() => { const o = nav.stack[nav.stack.length - 1];
+        return `<button class="back" data-back="1">← Back to <code>${esc(o.coll)}${o.sel ? "." + esc(o.sel) : ""}</code></button>`; })() : "")
+    + `<div class="hd"><span class="nm" title="${esc((data.meta || []).join(" · "))}">${esc(data.collection)}</span>`
     + (docs.length > 1 ? `<span class="step"><button data-step="-1" ${s.doc === 0 ? "disabled" : ""} aria-label="Previous document">‹</button><span>Doc ${s.doc + 1} of ${docs.length}</span><button data-step="1" ${s.doc === docs.length - 1 ? "disabled" : ""} aria-label="Next document">›</button></span>` : "")
     + `</div><div class="bar">`
-    + present.map((p) => `<span class="chip${s.off.has(p) ? " off" : ""}" style="--c:${C[p]}" data-chip="${p}" role="button" title="Click to hide or show"><i></i>${p}</span>`).join("")
+    + present.map((p) => `<span class="chip${s.off.has(p) ? " off" : ""}" style="--c:${C[p]}" data-chip="${p}" role="button" tabindex="0" aria-pressed="${!s.off.has(p)}" title="Click to hide or show"><i></i>${p}</span>`).join("")
     + `<button class="ghost" data-fold="1">${s.closed.size ? "Expand all" : "Collapse all"}</button></div>`
     + `<div class="doc">${lines.join("")}</div></div><div class="panel">${panel}</div></div>`;
+  if (s.flash) {
+    const n = root.querySelector(`.row[data-key="${CSS.escape(s.flash)}"]`);
+    if (n) { n.scrollIntoView({ block: "center", behavior: "smooth" }); n.focus({ preventScroll: true }); }
+    s.flash = null;
+  }
 
-  const rerender = () => { STATE.set(parentElement, s); render(component); };
-  root.onclick = (e) => {
-    const el = e.target.closest("[data-coll],[data-tw],[data-step],[data-chip],[data-fold],[data-go],.row[data-key]");
+  // field search across all collections
+  const inp = root.querySelector(".search input"), res = root.querySelector(".search .res");
+  const showRes = () => {
+    const q = (inp.value || "").trim().toLowerCase(); s.q = inp.value;
+    if (!q) { res.innerHTML = ""; return; }
+    const hits = (data.index || []).filter((x) => x.f.toLowerCase().includes(q)).slice(0, 12);
+    res.innerHTML = hits.length ? hits.map((x) =>
+      `<button data-find="${esc(x.c)}" data-fkey="${esc(x.f)}"><span><span class="fc">${esc(x.c)}.</span>${esc(x.f)}</span>`
+      + (x.p ? `<i style="color:${x.p === "Uncertain" ? "#52525b" : C[x.p]}">${esc(x.p)}</i>` : "") + `</button>`).join("")
+      : `<div class="none">No field matches.</div>`;
+  };
+  inp.oninput = showRes;
+  inp.onkeydown = (e) => { if (e.key === "Escape") { inp.value = ""; showRes(); } if (e.key === "ArrowDown") { const b = res.querySelector("button"); if (b) { e.preventDefault(); b.focus(); } } };
+  if (s.q) showRes();
+  const docWith = (coll, key) => {
+    const ds = (data.all || {})[coll] || [];
+    for (let j = 0; j < ds.length; j++) {
+      const f = flat(ds[j], "", {});
+      if (Object.keys(f).some((k) => k === key || k.startsWith(key + ".") || k.startsWith(key + "[]") || k + "[]" === key)) return j;
+    }
+    return 0;
+  };
+  const rerender = () => {
+    const a = parentElement.ownerDocument.activeElement, f = root.contains(a) || (parentElement.getRootNode().activeElement && root.contains(parentElement.getRootNode().activeElement));
+    const fe = f ? (root.contains(a) ? a : parentElement.getRootNode().activeElement) : null;
+    s.focus = fe ? (fe.dataset.path ? `[data-path="${CSS.escape(fe.dataset.path)}"]` : fe.dataset.chip ? `[data-chip="${fe.dataset.chip}"]`
+                   : fe.dataset.step ? `[data-step="${fe.dataset.step}"]` : fe.dataset.fold ? "[data-fold]" : null) : null;
+    STATE.set(parentElement, s); render(component);
+    if (s.focus) { const n = root.querySelector(s.focus); if (n) n.focus(); }
+  };
+  root.onkeydown = (e) => {
+    const el = e.target.closest(".row[data-key],[data-chip]");
     if (!el || !root.contains(el)) return;
-    if (el.dataset.coll) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
+    else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && el.querySelector("[data-tw]")) {
+      e.preventDefault(); el.querySelector("[data-tw]").click();
+    }
+  };
+  root.onclick = (e) => {
+    const el = e.target.closest("[data-find],[data-coll],[data-tw],[data-step],[data-chip],[data-fold],[data-go],[data-back],.row[data-key]");
+    if (!el || !root.contains(el)) return;
+    if (el.dataset.find) {
+      const c = el.dataset.find, k = el.dataset.fkey, d = docWith(c, k);
+      s.q = "";
+      if (c === s.coll) { s.doc = d; s.sel = k; s.flash = k; s.closed.clear(); rerender(); return; }
+      nav.stack.push({ coll: s.coll, doc: s.doc, sel: s.sel, closed: [...s.closed], off: [...s.off] });
+      nav.pending = { coll: c, doc: d, sel: k };
+      setTriggerValue("goto", c); return;
+    } else if (el.dataset.coll) {
       if (el.dataset.coll !== data.collection) setTriggerValue("goto", el.dataset.coll);
       return;
     } else if (el.dataset.tw !== undefined && el.dataset.tw !== "") {
@@ -228,7 +353,12 @@ function render(component) {
       if (s.closed.size) s.closed.clear();
       else root.querySelectorAll("[data-tw]").forEach((t) => { if (t.dataset.tw && !t.dataset.tw.startsWith("+")) s.closed.add(t.dataset.tw); });
     } else if (el.dataset.go) {
+      nav.stack.push({ coll: s.coll, doc: s.doc, sel: s.sel, closed: [...s.closed], off: [...s.off] });
+      nav.pending = { coll: el.dataset.go, doc: Number(el.dataset.gdoc || 0), sel: el.dataset.gkey || null, from: el.dataset.gfrom };
       setTriggerValue("goto", el.dataset.go); return;
+    } else if (el.dataset.back) {
+      const o = nav.stack.pop(); if (!o) return;
+      nav.pending = o; setTriggerValue("goto", o.coll); return;
     } else if (el.dataset.key) {
       s.sel = s.sel === el.dataset.key ? null : el.dataset.key;
     }

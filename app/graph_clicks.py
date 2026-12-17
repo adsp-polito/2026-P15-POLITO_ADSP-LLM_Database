@@ -22,14 +22,27 @@ function render(component) {
   card.classList.toggle("has-sel", !!data.selected);
   if (card.dataset.gcBound) return;
   card.dataset.gcBound = "1";
-  card.addEventListener("click", (e) => {
-    const node = e.target.closest("g.node");
+  const pick = (node, e) => {
     const cur = LATEST.get(card);
-    if (!node || !cur) return;
-    const name = (node.querySelector("title") || {}).textContent;
-    if (!name) return;
+    const name = node && (node.querySelector("title") || {}).textContent;
+    if (!cur || !name) return;
     e.preventDefault();
+    card.dataset.gcFocus = name;
     cur.setTriggerValue("select", name === cur.selected ? "" : name);
+  };
+  // boxes are keyboard-reachable buttons; the graph re-renders, so mark nodes whenever the SVG changes
+  const mark = () => card.querySelectorAll("g.node").forEach((n) => {
+    if (n.getAttribute("tabindex") === "0") return;
+    const name = (n.querySelector("title") || {}).textContent || "";
+    n.setAttribute("tabindex", "0"); n.setAttribute("role", "button");
+    n.setAttribute("aria-label", "Show details of " + name);
+    if (card.dataset.gcFocus === name) n.focus({ preventScroll: true });
+  });
+  new MutationObserver(mark).observe(card, { childList: true, subtree: true });
+  mark();
+  card.addEventListener("click", (e) => pick(e.target.closest("g.node"), e));
+  card.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") pick(e.target.closest("g.node"), e);
   });
 }
 export default render;
