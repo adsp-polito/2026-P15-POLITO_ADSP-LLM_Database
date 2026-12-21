@@ -11,15 +11,13 @@ Can a large language model look at a MongoDB database and explain how it is desi
 
 The answers are compared with a hand-written ground truth on 12 synthetic databases: 4 easy, 4 medium, 4 hard.
 
-> Work in progress.
-
 Besides the experiments, the repository has a **prediction pipeline** (`src/predict.py`) that explains any MongoDB database from its exported documents, and a **demo web app** built on it, **BSONLens** (`app/streamlit_app.py`). Both use the final prompt and only predict: no ground truth, no metrics.
 
 ## Repository layout
 
 ```
 POLITO_ADSP-LLM_Database.pdf   project assignment
-Checkpoints/                   checkpoint presentations
+Checkpoints/                   presentations of checkpoints 1, 2 and 3
 config.yaml                    pipeline settings: paths, providers, models (Gemma, Haiku)
 requirements.txt               Python packages for the pipeline and the app
 app/
@@ -52,6 +50,8 @@ Test Cases/
     ...                   dataset descriptions and the prompts used to generate the databases
 predictions/
   <model>_<prompt>_<reasoning>/Run k/<db>_<model>.json   model outputs, 3 runs per experiment (e.g. gemma_final_medium)
+  <model>_<prompt>_<reasoning>/token_usage.csv           tokens, cost, stop reason and seconds of each call
+  <model>_<prompt>_<reasoning>/prompt_used.txt           copy of the prompt sent to the model
   archive/                                               earlier and exploratory runs
 results/
   <model>_<prompt>_<reasoning>/                          summary, per database, per run, confusion matrix, issues log
@@ -87,16 +87,83 @@ ground truth (*_GT.json) ──────────────────�
 | Classification accuracy | right pattern, among the fields found |
 | End-to-end F1 | pairs (field, pattern) both right: the main score |
 
+## Models and experiments
+
+Four models, all called through OpenRouter:
+
+| Short name | OpenRouter slug | Tag in file names |
+| --- | --- | --- |
+| `qwen` | `qwen/qwen3.5-9b` | `qwen3.5-9b` |
+| `gemma` | `google/gemma-4-31b-it` | `gemma-4-31b-it` |
+| `haiku` | `anthropic/claude-haiku-5.5` | `claude-haiku-5.5` |
+| `opus` | `anthropic/claude-opus-5.5` | `claude-opus-5.5` |
+
+Three zero-shot prompts, each adding one thing to the previous one:
+
+| Prompt | File | Content |
+| --- | --- | --- |
+| base | `prompts/zero_shot_base.txt` | instructions only |
+| intermediate | `prompts/zero_shot_definitions_intermediate.txt` | instructions plus the definition of each pattern |
+| final | `prompts/zero_shot_definitions_final.txt` | definitions plus hints on the cases most often confused |
+
+An experiment is one model, one prompt and one reasoning level, run 3 times on the 12 databases. Its name is `<model>_<prompt>_<reasoning>`, where the reasoning level is the effort sent to OpenRouter (`off` means no reasoning). The experiments in the repository are:
+
+| Model | base | intermediate | final |
+| --- | --- | --- | --- |
+| Qwen | off | off | off |
+| Gemma | off | off, medium | off, medium |
+| Haiku | | medium | medium |
+| Opus | low | low | medium |
+
+For each experiment, `predictions/<experiment>/` holds the model outputs, and `results/<experiment>/` the files written by `evaluate.py`:
+
+- `summary_<tag>.csv`: the metrics per level (easy, medium, hard) and global, pooled over databases and runs;
+- `per_db_<tag>.csv`: the metrics of each database, pooled over its 3 runs;
+- `per_run_<tag>.csv`: one row per database and run, with `parse_ok` marking the outputs that could not be read;
+- `confusion_normalized_<tag>.csv`: ground-truth pattern against predicted pattern;
+- `issues_<tag>.json`: what `normalize.py` had to fix in the model outputs.
+
+The predictions of `gemma_intermediate_off` are in a folder spelled `predictions/gemma_intermdiate_off/`. To regenerate the results from the predictions, see [Usage](#usage). Two more notebooks work on these folders: `cost_and_time_analysis.ipynb` (average cost and time of one call for the final-prompt experiments) and `Confidence_threshold_analysis.ipynb` (how the metrics change with a confidence threshold above 0.51).
+
 ## Usage
 
-The notebooks are written for Google Colab. Full instructions will be added when the project is complete.
+The experiment notebooks are written for Google Colab and read the repository from Google Drive.
 
-`evaluate.py` runs on its own, using only the Python standard library:
+**Setup, once.**
+
+1. Copy the repository to Google Drive, at `MyDrive/Applied Data Science Project/Repository`. This is the path in the `ROOT` variable of the notebooks: change `ROOT` if you use another folder.
+2. In Colab, add a secret named `OPENROUTER_API_KEY` with your OpenRouter key and enable notebook access. Never write the key in a notebook.
+
+**Inference (`Notebooks/Inference.ipynb`).** Runs one experiment: one model and one prompt on the 12 databases.
+
+1. Cell 1 installs the client, reads the key and mounts Drive.
+2. Cell 2 is the only one to edit between experiments:
+   - `PROMPT_NAME`: the prompt file in `prompts/`, without `.txt`;
+   - `MODEL`: one of the four OpenRouter slugs above;
+   - `RUNS`: `[1, 2, 3]`, run k uses seed k;
+   - `REASONING`: `"none"` (written `off` in the folder name), `"low"` or `"medium"`. Models that always reason reject `"none"`;
+   - `SEND_SEED`, `SEND_TEMPERATURE`, `SEND_SAMPLING`: set them to `False` for models whose providers do not accept these parameters (the Anthropic models, for example).
+
+   The cell prints the experiment name and the values to use in the evaluation notebook. It stops if the folder already holds a `prompt_used.txt` different from the chosen prompt: a changed prompt needs a new name.
+3. Cell 3 defines the output schema and the API call; cell 4 runs a single database (hard12, run 1) as a test; cell 5 runs all databases and runs.
+
+The outputs go to `predictions/<model>_<prompt>_<reasoning>/Run k/<db>_<tag>.json`, together with `token_usage.csv` and `prompt_used.txt`. Files that already exist are skipped, so after a stop you rerun cell 5. An output cut by the token limit is repaired and marked `"truncated": true`; an output that is not valid JSON is not saved as a prediction, and its raw text is kept as `<db>_<tag>_RAW.txt`.
+
+Note: cell 2 maps the prompt names `zero_shot`, `zero_shot_definitions` and `zero_shot_definitions_v2` (the names used on Drive during the experiments) to base, intermediate and final. In this repository the same prompts are saved as `zero_shot_base.txt`, `zero_shot_definitions_intermediate.txt` and `zero_shot_definitions_final.txt`, so to use them, add their names to the `PROMPT_SHORT` dictionary in cell 2.
+
+**Evaluation (`Notebooks/Evaluation.ipynb`).** Computes the metrics of one experiment.
+
+1. In section 2 (Configuration), set `MODEL` to the tag in the file names (for example `claude-opus-5.5`), and point `RUN_DIRS` to `predictions/<experiment>/Run 1`, `Run 2`, `Run 3` and `OUT_DIR` to `results/<experiment>`. The default paths of the cell (`<MODEL>_<PROMPT_NAME>`) follow an older folder layout.
+2. Run all cells. The notebook copies the 12 ground-truth files into one folder, runs `evaluate.py` with threshold 0.51, and shows the summary, the metrics per database, the confusion matrix and the issues log.
+
+**Without Colab.** `evaluate.py` runs on its own, using only the Python standard library. From the repository root, for example:
 
 ```bash
-cd src
-python evaluate.py --gt-dir GT --run-dirs "Run 1" "Run 2" "Run 3" --model qwen3.5-9b --out-dir results
+mkdir -p outputs/GT && cp "Test Cases"/*/"Ground Truth"/*_GT.json outputs/GT/
+python src/evaluate.py --gt-dir outputs/GT --run-dirs "predictions/opus_final_medium/Run 1" "predictions/opus_final_medium/Run 2" "predictions/opus_final_medium/Run 3" --model claude-opus-5.5 --out-dir outputs/opus_final_medium
 ```
+
+The files written to `outputs/opus_final_medium/` can be compared with `results/opus_final_medium/`. A prediction file that is missing is skipped with a warning; one that cannot be read counts as an empty prediction. To produce new predictions on the test databases without Colab, `python src/predict.py --db all --model haiku --runs 1 2 3` uses the same prompt layout and output schema, with the models and prompts defined in `config.yaml` (Gemma and Haiku, final prompt); its outputs go to `outputs/`.
 
 ## Predict a database
 
@@ -125,13 +192,17 @@ streamlit run app/streamlit_app.py
 
 It opens at `http://localhost:8501` and needs Streamlit 1.68 or later (installed by `requirements.txt`). Without a key it shows saved predictions of two example databases; with an OpenRouter key you can analyze an example or upload your own database (`.bson`, `.json` or `.jsonl`). The app always uses OpenRouter; other providers are available only from the command line. Reasoning can be turned off only for Gemma: Haiku always reasons.
 
+Above the results, a counter shows how many collections, fields, relationships and patterns were found, and how many fields are uncertain. Two buttons download the result:
+
+- **JSON**: the normalized prediction (`<db>_prediction.json`);
+- **Report**: a readable summary in Markdown (`<db>_report.md`), with the relationships, a table of the fields with a pattern and the model's explanation for each collection, and the uncertain fields to check by hand with their two highest scores.
+
 The results have three tabs:
 
-- **Graph**: collections and the relationships between them; click a collection box for its patterns and references.
-- **Documents**: the sample documents of each collection, with every field that has a pattern highlighted. Click a field for the score of each pattern and the model's explanation, and follow a reference to the collection it points to.
-- **Prediction info**: time, tokens, cost, settings and the raw model output.
-
-## Next steps
-
-- Few-shot prompt with examples built outside the 12 test databases.
-- Deploy the demo app on Streamlit Community Cloud.
+- **Graph**: collections and the relationships between them. Each box shows the number of fields and sample documents and a colored dot for each pattern; each arrow is labeled with the referencing field and its pattern (dashed for ExtendedReference and Subset). Click a collection box for its references in both directions, then **Open in Documents** to see it there.
+- **Documents**: the sample documents of each collection, with every field that has a pattern highlighted. Click a field for the score of each pattern, the model's explanation and its confidence (Confirmed from 0.75, Plausible below); a second pattern is shown as an alternative when its score is at least 0.20. Fields whose best score is below the 0.51 threshold, or that the model labeled with two different patterns, are marked Uncertain. Other tools:
+  - a search box finds a field in any collection and jumps to it;
+  - the pattern chips hide or show the fields of each pattern;
+  - arrows move between the sample documents, and nested objects can be collapsed or expanded;
+  - a reference opens the collection it points to, at the referenced document when it is among the samples, and a back button returns to where you were.
+- **Prediction info**: time, tokens, cost, settings, the fixes applied to the model output and the raw model output.
