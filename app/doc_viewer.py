@@ -105,7 +105,28 @@ _CSS = """
       padding:5px 10px; font-size:13px; cursor:pointer; color:#3f3f46 }
 .go:hover { border-color:#a5a3c9; color:#18181b }
 .go code { font: 600 12.5px var(--mono); color:#1e1b4b }
-@media (max-width: 1000px) { .wrap { grid-template-columns: 1fr } .panel { position: static } .rail { flex-direction:row; flex-wrap:wrap } }
+@media (max-width: 1000px) { .wrap { grid-template-columns: 1fr } .panel { position: static } .rail { flex-direction:row; flex-wrap:wrap } .search { flex:1 0 100% } }
+.panel .x { display:none }
+/* transitions: only on the part that changed (classes set by render) */
+@keyframes dv-fade { from { opacity:0 } }
+@keyframes dv-side { from { opacity:0; transform:translateX(10px) } }
+@keyframes dv-up { from { transform:translateY(100%) } }
+@keyframes dv-grow { from { transform:scaleX(0) } }
+.doc.in, .hd.in { animation: dv-fade .22s ease-out }
+.panel.in { animation: dv-side .2s ease-out }
+.panel.in .sc .t i { transform-origin:left; animation: dv-grow .4s ease-out }
+@media (max-width: 1000px) {
+  /* one column: the detail is a sheet at the bottom of the screen, not below a long document */
+  .panel:not(.has-sel) { display:none }
+  .panel.has-sel { position:sticky; bottom:0; top:auto; z-index:100; max-height:50vh; overflow-y:auto;
+                   border-radius:16px 16px 0 0; box-shadow:0 -8px 28px rgba(22,20,43,.18) }
+  .panel .path { padding-right:36px }
+  .panel .x { display:block; position:absolute; top:6px; right:8px; width:40px; height:40px; border:none; background:none;
+              font-size:24px; line-height:1; color:#3f3f46; cursor:pointer }
+}
+@media (max-width: 640px) { .panel.has-sel { position:fixed; left:0; right:0 } }
+@media (max-width: 1000px) { .panel.in { animation:none } .panel.in.opening { animation: dv-up .26s ease-out } }
+@media (prefers-reduced-motion: reduce) { .doc.in, .hd.in, .panel.in, .panel.in.opening, .panel.in .sc .t i { animation:none } }
 """
 
 _JS = """
@@ -150,7 +171,7 @@ function render(component) {
   // where the referenced value lives in the target collection's sample documents
   const findTarget = (refKey, target) => {
     const src = flat(docs[s.doc], "", {});
-    const vals = src[refKey] || src[refKey + "[]"] || src[refKey.replace(/\[\]$/, "")] || [];
+    const vals = src[refKey] || src[refKey + "[]"] || src[refKey.replace(/\\[\\]$/, "")] || [];
     if (!vals.length) return null;
     const tdocs = (data.all || {})[target] || [];
     for (const pref of [true, false]) {
@@ -273,6 +294,12 @@ function render(component) {
                         : `<div class="gonote">The referenced document is not among the sample documents.</div>`);
   }
 
+  // what changed since the last render: only that part is animated
+  const last = nav.last || {};
+  const newDoc = last.coll !== s.coll || last.doc !== s.doc, newSel = !!s.sel && (last.sel !== s.sel || last.coll !== s.coll);
+  const opening = newSel && !last.sel;
+  nav.last = { coll: s.coll, doc: s.doc, sel: s.sel };
+
   const present = ORDER.filter((p) => Object.values(P).some((x) => x.pattern === p));
   root.innerHTML =
     `<div class="wrap"><nav class="rail"><div class="search"><input type="search" placeholder="Find a field" aria-label="Find a field in any collection" value="${esc(s.q || "")}"><div class="res"></div></div>`
@@ -280,12 +307,12 @@ function render(component) {
     + `</nav><div class="mid">`
     + (nav.stack.length ? (() => { const o = nav.stack[nav.stack.length - 1];
         return `<button class="back" data-back="1">← Back to <code>${esc(o.coll)}${o.sel ? "." + esc(o.sel) : ""}</code></button>`; })() : "")
-    + `<div class="hd"><span class="nm" title="${esc((data.meta || []).join(" · "))}">${esc(data.collection)}</span>`
+    + `<div class="hd${last.coll !== s.coll ? " in" : ""}"><span class="nm" title="${esc((data.meta || []).join(" · "))}">${esc(data.collection)}</span>`
     + (docs.length > 1 ? `<span class="step"><button data-step="-1" ${s.doc === 0 ? "disabled" : ""} aria-label="Previous document">‹</button><span>Doc ${s.doc + 1} of ${docs.length}</span><button data-step="1" ${s.doc === docs.length - 1 ? "disabled" : ""} aria-label="Next document">›</button></span>` : "")
     + `</div><div class="bar">`
     + present.map((p) => `<span class="chip${s.off.has(p) ? " off" : ""}" style="--c:${C[p]}" data-chip="${p}" role="button" tabindex="0" aria-pressed="${!s.off.has(p)}" title="Click to hide or show"><i></i>${p}</span>`).join("")
     + `<button class="ghost" data-fold="1">${s.closed.size ? "Expand all" : "Collapse all"}</button></div>`
-    + `<div class="doc">${lines.join("")}</div></div><div class="panel">${panel}</div></div>`;
+    + `<div class="doc${newDoc ? " in" : ""}">${lines.join("")}</div></div><div class="panel${s.sel ? " has-sel" : ""}${newSel ? " in" : ""}${opening ? " opening" : ""}">${s.sel ? '<button class="x" data-close="1" aria-label="Close">×</button>' : ""}${panel}</div></div>`;
   if (s.flash) {
     const n = root.querySelector(`.row[data-key="${CSS.escape(s.flash)}"]`);
     if (n) { n.scrollIntoView({ block: "center", behavior: "smooth" }); n.focus({ preventScroll: true }); }
@@ -331,7 +358,7 @@ function render(component) {
     }
   };
   root.onclick = (e) => {
-    const el = e.target.closest("[data-find],[data-coll],[data-tw],[data-step],[data-chip],[data-fold],[data-go],[data-back],.row[data-key]");
+    const el = e.target.closest("[data-find],[data-coll],[data-tw],[data-step],[data-chip],[data-fold],[data-go],[data-back],[data-close],.row[data-key]");
     if (!el || !root.contains(el)) return;
     if (el.dataset.find) {
       const c = el.dataset.find, k = el.dataset.fkey, d = docWith(c, k);
@@ -359,10 +386,16 @@ function render(component) {
     } else if (el.dataset.back) {
       const o = nav.stack.pop(); if (!o) return;
       nav.pending = o; setTriggerValue("goto", o.coll); return;
+    } else if (el.dataset.close) {
+      s.sel = null;
     } else if (el.dataset.key) {
       s.sel = s.sel === el.dataset.key ? null : el.dataset.key;
     }
     rerender();
+    // keep the clicked row above the bottom sheet
+    const sheet = root.querySelector(".panel.has-sel"), on = root.querySelector(".row.sel");
+    if (sheet && on && el.dataset.key && window.matchMedia("(max-width: 1000px)").matches
+        && on.getBoundingClientRect().bottom > sheet.getBoundingClientRect().top) on.scrollIntoView({ block: "center", behavior: "smooth" });
   };
 }
 export default render;

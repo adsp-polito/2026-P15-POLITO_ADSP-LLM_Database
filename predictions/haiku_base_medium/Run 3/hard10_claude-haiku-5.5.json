@@ -1,0 +1,306 @@
+{
+  "collections": [
+    "datacenters",
+    "clusters",
+    "nodes",
+    "engineers",
+    "incidents",
+    "node_metrics"
+  ],
+  "fields": [
+    {
+      "collection": "datacenters",
+      "fields": [
+        "_id",
+        "name",
+        "provider",
+        "region_code",
+        "address",
+        "address.street",
+        "address.city",
+        "address.postal_code",
+        "address.country",
+        "power_capacity_kw",
+        "tier",
+        "certifications",
+        "certifications[]",
+        "commissioned_at"
+      ]
+    },
+    {
+      "collection": "clusters",
+      "fields": [
+        "_id",
+        "name",
+        "environment",
+        "kubernetes_version",
+        "datacenter",
+        "datacenter.datacenter_id",
+        "datacenter.name",
+        "datacenter.region_code",
+        "api_endpoint",
+        "node_pools",
+        "node_pools[]",
+        "node_pools[].pool_name",
+        "node_pools[].instance_type",
+        "node_pools[].min_nodes",
+        "node_pools[].max_nodes",
+        "node_pools[].zones",
+        "node_pools[].zones[]",
+        "admins",
+        "admins[]",
+        "enabled_addons",
+        "enabled_addons[]",
+        "recent_incidents",
+        "recent_incidents[]",
+        "recent_incidents[]._id",
+        "recent_incidents[].affected_cluster",
+        "recent_incidents[].severity",
+        "recent_incidents[].status",
+        "recent_incidents[].summary",
+        "recent_incidents[].opened_at",
+        "recent_incidents[].resolved_at",
+        "recent_incidents[].assignee",
+        "recent_incidents[].minutes_to_mitigate",
+        "created_at"
+      ]
+    },
+    {
+      "collection": "nodes",
+      "fields": [
+        "_id",
+        "hostname",
+        "assigned_cluster",
+        "pool_name",
+        "ip_address",
+        "os_image",
+        "kernel_version",
+        "cpu_cores",
+        "memory_gib",
+        "status",
+        "hardware",
+        "hardware.vendor",
+        "hardware.model",
+        "hardware.serial_number",
+        "hardware.rack_unit",
+        "roles",
+        "roles[]",
+        "taints",
+        "taints[]",
+        "last_heartbeat_at"
+      ]
+    },
+    {
+      "collection": "engineers",
+      "fields": [
+        "_id",
+        "full_name",
+        "email",
+        "team",
+        "timezone",
+        "on_call_eligible",
+        "joined_at"
+      ]
+    },
+    {
+      "collection": "incidents",
+      "fields": [
+        "_id",
+        "affected_cluster",
+        "severity",
+        "status",
+        "summary",
+        "opened_at",
+        "resolved_at",
+        "assignee",
+        "minutes_to_mitigate"
+      ]
+    },
+    {
+      "collection": "node_metrics",
+      "fields": [
+        "_id",
+        "host",
+        "window_start",
+        "window_end",
+        "sample_count",
+        "samples",
+        "samples[]",
+        "samples[].sampled_at",
+        "samples[].cpu_pct",
+        "samples[].mem_pct",
+        "samples[].load_1m",
+        "samples[].disk_iops"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "clusters.datacenter.datacenter_id",
+      "to_collection": "datacenters"
+    },
+    {
+      "from_field": "clusters.admins[]",
+      "to_collection": "engineers"
+    },
+    {
+      "from_field": "clusters.recent_incidents[].affected_cluster",
+      "to_collection": "clusters"
+    },
+    {
+      "from_field": "clusters.recent_incidents[].assignee",
+      "to_collection": "engineers"
+    },
+    {
+      "from_field": "nodes.assigned_cluster",
+      "to_collection": "clusters"
+    },
+    {
+      "from_field": "node_metrics.host",
+      "to_collection": "nodes"
+    },
+    {
+      "from_field": "incidents.affected_cluster",
+      "to_collection": "clusters"
+    },
+    {
+      "from_field": "incidents.assignee",
+      "to_collection": "engineers"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "datacenters.address",
+      "evidence": "The address is a fixed set of descriptive fields (street, city, postal_code, country) read together with the datacenter and never queried separately, so it is stored inline as an embedded object.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.1
+      }
+    },
+    {
+      "field": "clusters.datacenter",
+      "evidence": "The datacenter object copies the datacenter name and region_code alongside datacenter_id, so the cluster document keeps a duplicated subset of the datacenter data to avoid lookups, which is the Extended Reference pattern.",
+      "scores": {
+        "Embedding": 0.1,
+        "Referencing": 0.1,
+        "ExtendedReference": 0.8,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.node_pools",
+      "evidence": "Each cluster holds a small bounded list of node pool objects (two or three per cluster) with their own sizing and zones, which exist only within that cluster, so they are embedded.",
+      "scores": {
+        "Embedding": 0.7,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.3,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.admins",
+      "evidence": "Admins is an array of ObjectIds pointing to engineer documents, the same engineers are reused across several clusters, so it is an array of references.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.8,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.2,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "clusters.recent_incidents",
+      "evidence": "Recent incidents are embedded in each cluster as a short list, and the incidents collection holds the same incidents, so this is a subset of the full incident history kept for quick access.",
+      "scores": {
+        "Embedding": 0.3,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.6,
+        "Array": 0.1,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "nodes.hardware",
+      "evidence": "Hardware details (vendor, model, serial number, rack unit) are a fixed block that describes one node and is always read with it, so it is embedded.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.1
+      }
+    },
+    {
+      "field": "nodes.assigned_cluster",
+      "evidence": "Holds the string id of a cluster such as CL-0412, pointing to another collection, so it is a reference.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.1
+      }
+    },
+    {
+      "field": "node_metrics.host",
+      "evidence": "Holds the ObjectId of a node document, linking each metrics window to its node, so it is a reference.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "node_metrics.samples",
+      "evidence": "Each document covers a one-hour window with a time-stamped array of samples taken every 10 to 15 minutes, so readings are grouped into time buckets per host.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.15,
+        "Bucket": 0.85
+      }
+    },
+    {
+      "field": "incidents.affected_cluster",
+      "evidence": "Holds the cluster id string such as CL-0437 that points to the cluster document, so it is a reference.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.1
+      }
+    },
+    {
+      "field": "incidents.assignee",
+      "evidence": "Holds the ObjectId of the engineer responsible for the incident, pointing to the engineers collection, so it is a reference.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    }
+  ],
+  "truncated": false
+}

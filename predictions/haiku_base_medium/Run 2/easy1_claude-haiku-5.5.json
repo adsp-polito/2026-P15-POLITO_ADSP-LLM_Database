@@ -1,0 +1,122 @@
+{
+  "collections": [
+    "members",
+    "books",
+    "loans"
+  ],
+  "fields": [
+    {
+      "collection": "members",
+      "fields": [
+        "_id",
+        "card_number",
+        "first_name",
+        "last_name",
+        "email",
+        "phone",
+        "membership_type",
+        "registered_at",
+        "card_expires_on",
+        "notification_channels",
+        "notification_channels[]",
+        "account_status"
+      ]
+    },
+    {
+      "collection": "books",
+      "fields": [
+        "_id",
+        "isbn",
+        "book_title",
+        "author",
+        "publisher",
+        "publication_year",
+        "language",
+        "format",
+        "subjects",
+        "subjects[]",
+        "page_count",
+        "shelf_location",
+        "copies_total",
+        "copies_available",
+        "added_on"
+      ]
+    },
+    {
+      "collection": "loans",
+      "fields": [
+        "_id",
+        "member_id",
+        "book_id",
+        "branch",
+        "checked_out_at",
+        "due_at",
+        "returned_at",
+        "renewal_count",
+        "status",
+        "late_fee"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "member_id",
+      "to_collection": "members"
+    },
+    {
+      "from_field": "book_id",
+      "to_collection": "books"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "loans.member_id",
+      "evidence": "Each loan holds only the ObjectId of a member document, which is the classic Referencing pattern. Member details such as name and email are kept in the members collection and are not duplicated into each loan.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "loans.book_id",
+      "evidence": "Each loan holds only the ObjectId of a book document, a Referencing pattern. Book details such as title and author stay in the books collection and are read through the reference when needed.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "books.subjects",
+      "evidence": "subjects is a small bounded list of plain string values, such as ['Historical fiction', 'Maritime trade', 'Family sagas'], stored inside each book document. This is the Array pattern for keeping a list of values in one array field rather than in separate documents.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "members.notification_channels",
+      "evidence": "notification_channels is a bounded array of enum strings (email, sms, app, phone), with at most a few values per member. It is stored directly in the member document, which is the Array pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 1.0,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false
+}

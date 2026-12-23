@@ -1,0 +1,308 @@
+{
+  "collections": [
+    "stores",
+    "products",
+    "customers",
+    "inventory",
+    "repair_tickets"
+  ],
+  "fields": [
+    {
+      "collection": "stores",
+      "fields": [
+        "_id",
+        "store_code",
+        "name",
+        "address",
+        "address.street",
+        "address.city",
+        "address.province",
+        "address.postal_code",
+        "address.country",
+        "phone",
+        "email",
+        "opening_hours",
+        "opening_hours[]",
+        "opening_hours[].days",
+        "opening_hours[].opens",
+        "opening_hours[].closes",
+        "floor_area_sqm",
+        "opened_on",
+        "has_click_and_collect",
+        "status"
+      ]
+    },
+    {
+      "collection": "products",
+      "fields": [
+        "_id",
+        "sku",
+        "name",
+        "brand",
+        "category",
+        "model_number",
+        "list_price",
+        "currency",
+        "energy_class",
+        "warranty_months",
+        "dimensions",
+        "dimensions.width_cm",
+        "dimensions.height_cm",
+        "dimensions.depth_cm",
+        "dimensions.weight_kg",
+        "launched_on",
+        "is_active"
+      ]
+    },
+    {
+      "collection": "customers",
+      "fields": [
+        "_id",
+        "loyalty_number",
+        "first_name",
+        "last_name",
+        "email",
+        "phone",
+        "birth_date",
+        "home_store",
+        "wishlist",
+        "wishlist[]",
+        "addresses",
+        "addresses[]",
+        "addresses[].label",
+        "addresses[].street",
+        "addresses[].city",
+        "addresses[].province",
+        "addresses[].postal_code",
+        "addresses[].floor",
+        "addresses[].has_elevator",
+        "loyalty_tier",
+        "marketing_opt_in",
+        "registered_at"
+      ]
+    },
+    {
+      "collection": "inventory",
+      "fields": [
+        "_id",
+        "location",
+        "product",
+        "product.product_id",
+        "product.sku",
+        "product.name",
+        "product.brand",
+        "on_hand",
+        "reserved",
+        "reorder_point",
+        "aisle",
+        "last_counted_at"
+      ]
+    },
+    {
+      "collection": "repair_tickets",
+      "fields": [
+        "_id",
+        "ticket_number",
+        "opened_at",
+        "closed_at",
+        "status",
+        "intake_store",
+        "appliance",
+        "customer",
+        "customer.customer_id",
+        "customer.first_name",
+        "customer.last_name",
+        "customer.phone",
+        "serial_number",
+        "purchase_date",
+        "under_warranty",
+        "reported_fault",
+        "parts_used",
+        "parts_used[]",
+        "parts_used[].part_number",
+        "parts_used[].part_name",
+        "parts_used[].quantity",
+        "parts_used[].unit_cost",
+        "labor_cost",
+        "total_charged"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "customers.home_store",
+      "to_collection": "stores"
+    },
+    {
+      "from_field": "customers.wishlist[]",
+      "to_collection": "products"
+    },
+    {
+      "from_field": "inventory.location",
+      "to_collection": "stores"
+    },
+    {
+      "from_field": "inventory.product.product_id",
+      "to_collection": "products"
+    },
+    {
+      "from_field": "repair_tickets.intake_store",
+      "to_collection": "stores"
+    },
+    {
+      "from_field": "repair_tickets.appliance",
+      "to_collection": "products"
+    },
+    {
+      "from_field": "repair_tickets.customer.customer_id",
+      "to_collection": "customers"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "inventory.product",
+      "evidence": "The product object duplicates sku, name and brand from the products collection alongside product_id, a denormalized copy so inventory reads avoid a join; this is the Extended Reference pattern.",
+      "scores": {
+        "Embedding": 0.05,
+        "Referencing": 0.1,
+        "ExtendedReference": 0.7,
+        "Subset": 0.02,
+        "Array": 0.02,
+        "Bucket": 0.11
+      }
+    },
+    {
+      "field": "repair_tickets.customer",
+      "evidence": "The customer object embeds a copy of customer_id, first_name, last_name and phone, duplicating customer data into each ticket so the ticket shows the customer without a lookup; this is the Extended Reference pattern.",
+      "scores": {
+        "Embedding": 0.08,
+        "Referencing": 0.1,
+        "ExtendedReference": 0.68,
+        "Subset": 0.04,
+        "Array": 0.02,
+        "Bucket": 0.08
+      }
+    },
+    {
+      "field": "repair_tickets.parts_used",
+      "evidence": "parts_used is an array of embedded objects (part_number, part_name, quantity, unit_cost) that belong only to one repair ticket and are always read together with it, the classic Embedding/array-of-subdocuments pattern.",
+      "scores": {
+        "Embedding": 0.45,
+        "Referencing": 0.03,
+        "ExtendedReference": 0.02,
+        "Subset": 0.05,
+        "Array": 0.4,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "customers.addresses",
+      "evidence": "addresses is an array of embedded address objects with labels such as home, office and parents, bounded in size and read together with the customer, showing the embedded array pattern.",
+      "scores": {
+        "Embedding": 0.5,
+        "Referencing": 0.03,
+        "ExtendedReference": 0.02,
+        "Subset": 0.05,
+        "Array": 0.35,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "stores.opening_hours",
+      "evidence": "opening_hours is a small embedded array of schedule entries (days, opens, closes) that belongs to and is always read with its store, showing the embedding/array pattern.",
+      "scores": {
+        "Embedding": 0.5,
+        "Referencing": 0.03,
+        "ExtendedReference": 0.02,
+        "Subset": 0.03,
+        "Array": 0.37,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "customers.home_store",
+      "evidence": "home_store holds an ObjectId that points to a document in the stores collection, a plain reference between two collections.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.93,
+        "ExtendedReference": 0.02,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.03
+      }
+    },
+    {
+      "field": "customers.wishlist",
+      "evidence": "wishlist is an array of ObjectIds pointing to products, a referencing array that avoids duplicating product data inside each customer.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.8,
+        "ExtendedReference": 0.03,
+        "Subset": 0.0,
+        "Array": 0.13,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "inventory.location",
+      "evidence": "location holds an ObjectId identifying a store, a plain reference to the stores collection.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.93,
+        "ExtendedReference": 0.02,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.03
+      }
+    },
+    {
+      "field": "inventory.product.product_id",
+      "evidence": "product_id is the ObjectId reference to the products collection that the extended reference copy is linked to.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.05,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.03
+      }
+    },
+    {
+      "field": "repair_tickets.intake_store",
+      "evidence": "intake_store holds an ObjectId identifying the store that took the ticket, a plain reference to stores.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.93,
+        "ExtendedReference": 0.02,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.03
+      }
+    },
+    {
+      "field": "repair_tickets.appliance",
+      "evidence": "appliance holds an ObjectId pointing to a product document in the products collection.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.93,
+        "ExtendedReference": 0.02,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.03
+      }
+    },
+    {
+      "field": "repair_tickets.customer.customer_id",
+      "evidence": "customer_id is the ObjectId reference to the customers collection, the link behind the embedded customer copy.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.05,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.03
+      }
+    }
+  ],
+  "truncated": false
+}

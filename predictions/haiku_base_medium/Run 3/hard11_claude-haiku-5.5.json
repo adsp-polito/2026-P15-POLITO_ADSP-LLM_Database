@@ -1,0 +1,363 @@
+{
+  "collections": [
+    "aircraft",
+    "work_orders",
+    "crew_members",
+    "flights",
+    "engine_trend_logs"
+  ],
+  "fields": [
+    {
+      "collection": "aircraft",
+      "fields": [
+        "_id",
+        "registration",
+        "type_code",
+        "manufacturer",
+        "msn",
+        "engine_type",
+        "delivery_date",
+        "home_base",
+        "status",
+        "mtow_kg",
+        "flight_hours",
+        "cycles",
+        "lessor",
+        "seat_config",
+        "seat_config.business",
+        "seat_config.premium_economy",
+        "seat_config.economy",
+        "cabin_features",
+        "cabin_features[]",
+        "recent_work_orders",
+        "recent_work_orders[]._id",
+        "recent_work_orders[].wo_number",
+        "recent_work_orders[].airframe",
+        "recent_work_orders[].check_type",
+        "recent_work_orders[].ata_chapter",
+        "recent_work_orders[].station",
+        "recent_work_orders[].performed_at",
+        "recent_work_orders[].labor_hours",
+        "recent_work_orders[].work_performed",
+        "recent_work_orders[].certifying_licence",
+        "recent_work_orders[].reported_by",
+        "recent_work_orders[].mel_item",
+        "recent_work_orders[].status"
+      ]
+    },
+    {
+      "collection": "work_orders",
+      "fields": [
+        "_id",
+        "wo_number",
+        "airframe",
+        "check_type",
+        "ata_chapter",
+        "station",
+        "performed_at",
+        "labor_hours",
+        "work_performed",
+        "certifying_licence",
+        "reported_by",
+        "mel_item",
+        "status"
+      ]
+    },
+    {
+      "collection": "crew_members",
+      "fields": [
+        "_id",
+        "staff_no",
+        "first_name",
+        "last_name",
+        "rank",
+        "base",
+        "seniority_no",
+        "hire_date",
+        "email",
+        "phone",
+        "type_rating",
+        "training_role",
+        "flight_hours_total",
+        "home_address",
+        "home_address.street",
+        "home_address.city",
+        "home_address.postal_code",
+        "home_address.country",
+        "languages",
+        "languages[]",
+        "licences",
+        "licences[].kind",
+        "licences[].number",
+        "licences[].authority",
+        "licences[].issued_on",
+        "licences[].expires_on"
+      ]
+    },
+    {
+      "collection": "flights",
+      "fields": [
+        "_id",
+        "flight_number",
+        "flight_date",
+        "origin",
+        "destination",
+        "gate",
+        "scheduled_departure",
+        "scheduled_arrival",
+        "aircraft",
+        "aircraft.aircraft_id",
+        "aircraft.registration",
+        "aircraft.type_code",
+        "pilots",
+        "pilots[]",
+        "dispatch_release",
+        "dispatch_release.released_at",
+        "dispatch_release.block_fuel_kg",
+        "dispatch_release.trip_fuel_kg",
+        "dispatch_release.accepted_by",
+        "block_times",
+        "block_times.off_block",
+        "block_times.takeoff",
+        "block_times.landing",
+        "block_times.on_block",
+        "load_figures",
+        "load_figures[].cabin",
+        "load_figures[].booked",
+        "load_figures[].boarded",
+        "delay_minutes",
+        "delay_code",
+        "status"
+      ]
+    },
+    {
+      "collection": "engine_trend_logs",
+      "fields": [
+        "_id",
+        "flight_id",
+        "engine_position",
+        "engine_serial",
+        "window_start",
+        "window_end",
+        "sample_count",
+        "samples",
+        "samples[].recorded_at",
+        "samples[].flight_phase",
+        "samples[].altitude_ft",
+        "samples[].n1_pct",
+        "samples[].egt_c",
+        "samples[].fuel_flow_kgh",
+        "data_source"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "work_orders.airframe",
+      "to_collection": "aircraft"
+    },
+    {
+      "from_field": "work_orders.reported_by",
+      "to_collection": "crew_members"
+    },
+    {
+      "from_field": "aircraft.recent_work_orders[].airframe",
+      "to_collection": "aircraft"
+    },
+    {
+      "from_field": "aircraft.recent_work_orders[].reported_by",
+      "to_collection": "crew_members"
+    },
+    {
+      "from_field": "aircraft.recent_work_orders[]._id",
+      "to_collection": "work_orders"
+    },
+    {
+      "from_field": "flights.aircraft.aircraft_id",
+      "to_collection": "aircraft"
+    },
+    {
+      "from_field": "flights.pilots[]",
+      "to_collection": "crew_members"
+    },
+    {
+      "from_field": "flights.dispatch_release.accepted_by",
+      "to_collection": "crew_members"
+    },
+    {
+      "from_field": "engine_trend_logs.flight_id",
+      "to_collection": "flights"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "aircraft.seat_config",
+      "evidence": "Seat counts per cabin are stored as a small embedded object inside each aircraft document and are always read together with the aircraft, so the object is embedded.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.1,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "aircraft.recent_work_orders",
+      "evidence": "Each aircraft embeds only its most recent work orders (two or three per aircraft), while the complete set lives in the work_orders collection, which is the subset pattern; the embedded copies also duplicate summary fields such as wo_number and check_type, which suggests an extended reference.",
+      "scores": {
+        "Embedding": 0.1,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.25,
+        "Subset": 0.6,
+        "Array": 0.05,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "work_orders.airframe",
+      "evidence": "Holds the aircraft identifier such as AC-4101 that points to a document in the aircraft collection, used as a plain reference.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "work_orders.reported_by",
+      "evidence": "Holds a crew member ObjectId such as 6731c0a4e2f1b84d9a0c1101 that points to a crew_members document, stored as a plain reference.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "crew_members.home_address",
+      "evidence": "The home address object with street, city, postal code and country is stored directly inside each crew member document and is never queried separately, so it is embedded.",
+      "scores": {
+        "Embedding": 1.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "crew_members.licences",
+      "evidence": "Each crew member carries a small array of licence objects with kind, number, authority and dates, embedded in the crew document; the array is short and bounded per person, which favours embedding with a slight array flavour.",
+      "scores": {
+        "Embedding": 0.8,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.2,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "flights.aircraft",
+      "evidence": "The flight embeds a copy of aircraft_id, registration and type_code taken from the aircraft document, so frequently needed fields are duplicated to avoid a join, which is the extended reference pattern; it also keeps a pointer to the aircraft.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.2,
+        "ExtendedReference": 0.8,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "flights.pilots[]",
+      "evidence": "Holds an array of crew member ObjectIds, for example two pilots per flight, pointing to crew_members documents rather than embedding the pilot data.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "flights.dispatch_release",
+      "evidence": "Dispatch release data such as fuel figures and release time is stored as a single embedded object that belongs only to one flight and is read together with it.",
+      "scores": {
+        "Embedding": 1.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "flights.dispatch_release.accepted_by",
+      "evidence": "Holds a crew member ObjectId, the pilot who accepted the release, pointing to a crew_members document.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "flights.block_times",
+      "evidence": "The four block time timestamps form a small object embedded in each flight and always read together with it.",
+      "scores": {
+        "Embedding": 1.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "flights.load_figures",
+      "evidence": "Each flight stores a short array of per-cabin load objects (J, W, Y with booked and boarded counts) inside the flight document, so it is embedded, with some array character since it holds one item per cabin.",
+      "scores": {
+        "Embedding": 0.6,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.4,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "engine_trend_logs.flight_id",
+      "evidence": "Holds the ObjectId of a flight document, linking each engine trend log to the flight it was recorded on.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "engine_trend_logs.samples",
+      "evidence": "Each log document groups many timed engine samples (recorded_at, phase, N1, EGT, fuel flow) covering one engine over one time window, so many measurements are bucketed into a single document, with an array holding them.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.15,
+        "Bucket": 0.85
+      }
+    }
+  ],
+  "truncated": false
+}

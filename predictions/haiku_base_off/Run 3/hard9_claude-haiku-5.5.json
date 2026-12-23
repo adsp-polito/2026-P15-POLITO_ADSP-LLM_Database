@@ -1,0 +1,374 @@
+{
+  "collections": [
+    "studios",
+    "titles",
+    "reviews",
+    "subscribers",
+    "plans",
+    "playback_telemetry"
+  ],
+  "fields": [
+    {
+      "collection": "studios",
+      "fields": [
+        "_id",
+        "name",
+        "country",
+        "founded_year",
+        "headquarters",
+        "headquarters.street",
+        "headquarters.city",
+        "headquarters.postal_code",
+        "contact_email",
+        "website"
+      ]
+    },
+    {
+      "collection": "titles",
+      "fields": [
+        "_id",
+        "display_name",
+        "kind",
+        "release_year",
+        "season_count",
+        "runtime_minutes",
+        "maturity_rating",
+        "genres",
+        "genres[]",
+        "audio_languages",
+        "audio_languages[]",
+        "available_from",
+        "studio",
+        "studio.studio_id",
+        "studio.name",
+        "studio.country",
+        "cast",
+        "cast[]",
+        "cast[].performer",
+        "cast[].character",
+        "cast[].billing_order",
+        "recent_reviews",
+        "recent_reviews[]",
+        "recent_reviews[]._id",
+        "recent_reviews[].rated_title",
+        "recent_reviews[].author",
+        "recent_reviews[].rating",
+        "recent_reviews[].headline",
+        "recent_reviews[].body",
+        "recent_reviews[].posted_at",
+        "recent_reviews[].helpful_votes",
+        "recent_reviews[].contains_spoilers"
+      ]
+    },
+    {
+      "collection": "reviews",
+      "fields": [
+        "_id",
+        "rated_title",
+        "author",
+        "rating",
+        "headline",
+        "body",
+        "posted_at",
+        "helpful_votes",
+        "contains_spoilers"
+      ]
+    },
+    {
+      "collection": "subscribers",
+      "fields": [
+        "_id",
+        "email",
+        "account_holder",
+        "signup_date",
+        "status",
+        "billing_address",
+        "billing_address.street",
+        "billing_address.city",
+        "billing_address.postal_code",
+        "billing_address.country",
+        "plan",
+        "plan.plan_id",
+        "plan.name",
+        "plan.monthly_price",
+        "profiles",
+        "profiles[]",
+        "profiles[].profile_name",
+        "profiles[].is_kids",
+        "profiles[].maturity_limit",
+        "profiles[].preferred_languages",
+        "profiles[].preferred_languages[]",
+        "watchlist",
+        "watchlist[]",
+        "marketing_opt_in"
+      ]
+    },
+    {
+      "collection": "plans",
+      "fields": [
+        "_id",
+        "name",
+        "monthly_price",
+        "currency",
+        "max_streams",
+        "max_resolution",
+        "ad_supported",
+        "features",
+        "features[]",
+        "available_since"
+      ]
+    },
+    {
+      "collection": "playback_telemetry",
+      "fields": [
+        "_id",
+        "account",
+        "content",
+        "device_type",
+        "window_start",
+        "window_end",
+        "event_count",
+        "heartbeats",
+        "heartbeats[]",
+        "heartbeats[].recorded_at",
+        "heartbeats[].position_sec",
+        "heartbeats[].bitrate_kbps",
+        "heartbeats[].buffer_ms",
+        "cdn_region"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "titles.studio.studio_id",
+      "to_collection": "studios"
+    },
+    {
+      "from_field": "titles.recent_reviews[].author",
+      "to_collection": "subscribers"
+    },
+    {
+      "from_field": "titles.recent_reviews[].rated_title",
+      "to_collection": "titles"
+    },
+    {
+      "from_field": "reviews.author",
+      "to_collection": "subscribers"
+    },
+    {
+      "from_field": "reviews.rated_title",
+      "to_collection": "titles"
+    },
+    {
+      "from_field": "subscribers.plan.plan_id",
+      "to_collection": "plans"
+    },
+    {
+      "from_field": "subscribers.watchlist[]",
+      "to_collection": "titles"
+    },
+    {
+      "from_field": "playback_telemetry.account",
+      "to_collection": "subscribers"
+    },
+    {
+      "from_field": "playback_telemetry.content",
+      "to_collection": "titles"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "titles.studio",
+      "evidence": "The studio object duplicates the studio's name and country alongside a studio_id reference to the studios collection, an Extended Reference pattern that copies frequently-read fields to avoid joins.",
+      "scores": {
+        "Embedding": 0.1,
+        "Referencing": 0.2,
+        "ExtendedReference": 0.6,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.1
+      }
+    },
+    {
+      "field": "titles.recent_reviews",
+      "evidence": "Each title embeds a small array of its most recent reviews while the full reviews also live in the separate reviews collection, a Subset pattern keeping only the newest items in the parent document.",
+      "scores": {
+        "Embedding": 0.1,
+        "Referencing": 0.05,
+        "ExtendedReference": 0.05,
+        "Subset": 0.75,
+        "Array": 0.05,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "subscribers.plan",
+      "evidence": "The subscriber embeds a plan object with plan_id, name and monthly_price copied from the plans collection, an Extended Reference pattern duplicating commonly displayed plan data.",
+      "scores": {
+        "Embedding": 0.1,
+        "Referencing": 0.1,
+        "ExtendedReference": 0.7,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.1
+      }
+    },
+    {
+      "field": "subscribers.profiles",
+      "evidence": "Profiles are a small bounded array of embedded objects stored inside each subscriber document, with no separate collection, a classic Embedding pattern.",
+      "scores": {
+        "Embedding": 0.7,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.2,
+        "Bucket": 0.1
+      }
+    },
+    {
+      "field": "titles.cast",
+      "evidence": "The cast is an array of embedded performer objects with billing order stored directly in each title document, an Embedding pattern for bounded, always-read related data.",
+      "scores": {
+        "Embedding": 0.75,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.2,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "subscribers.watchlist",
+      "evidence": "The watchlist is an array of title identifiers referencing the titles collection rather than embedded title data, a Referencing pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.75,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.25,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "playback_telemetry.heartbeats",
+      "evidence": "Heartbeat measurements are grouped as an array inside one document per account-content-hour window, a Bucket pattern that groups many time-series events into one document.",
+      "scores": {
+        "Embedding": 0.05,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.05,
+        "Array": 0.2,
+        "Bucket": 0.7
+      }
+    },
+    {
+      "field": "subscribers.billing_address",
+      "evidence": "The billing address is a small embedded object describing a single subscriber, read together with the account, an Embedding pattern.",
+      "scores": {
+        "Embedding": 0.8,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.05,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.15
+      }
+    },
+    {
+      "field": "studios.headquarters",
+      "evidence": "The headquarters is a small embedded object containing address fields stored inside the studio document, an Embedding pattern.",
+      "scores": {
+        "Embedding": 0.85,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.15
+      }
+    },
+    {
+      "field": "titles.recent_reviews[].author",
+      "evidence": "Embedded review copies carry an author object id pointing to the subscribers collection, a Referencing pattern for linking to a separately stored account.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.85,
+        "ExtendedReference": 0.1,
+        "Subset": 0.0,
+        "Array": 0.05,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "reviews.author",
+      "evidence": "Each review stores only the author's ObjectId and points to the subscribers collection, a standard Referencing pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.05,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "reviews.rated_title",
+      "evidence": "Each review holds the title id of the reviewed title, referencing the titles collection, a Referencing pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.05,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "playback_telemetry.account",
+      "evidence": "The telemetry document stores only the subscriber's ObjectId, linking to the subscribers collection, a Referencing pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.05,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "playback_telemetry.content",
+      "evidence": "The content field holds the title id from the titles collection, a Referencing pattern linking telemetry to the watched title.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.05,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "subscribers.plan.plan_id",
+      "evidence": "The plan_id is an ObjectId referencing the plans collection, a Referencing pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.05,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "titles.studio.studio_id",
+      "evidence": "The studio_id is an ObjectId pointing to the studios collection, a Referencing pattern used alongside the duplicated studio name.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.85,
+        "ExtendedReference": 0.1,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    }
+  ],
+  "truncated": false
+}

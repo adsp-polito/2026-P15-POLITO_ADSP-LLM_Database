@@ -1,0 +1,90 @@
+{
+  "easy1/Run 1": [
+    "fields: 2 identical entries counted once"
+  ],
+  "easy1/Run 2": [
+    "fields: 2 identical entries counted once"
+  ],
+  "easy1/Run 3": [
+    "fields: 2 identical entries counted once"
+  ],
+  "easy3/Run 2": [
+    "fields: 3 identical entries counted once",
+    "relationship from 'artwork_id': 'artwork_id' is not among the declared collections",
+    "relationship from 'conservator_id': 'conservator_id' is not among the declared collections"
+  ],
+  "easy3/Run 3": [
+    "fields: 3 identical entries counted once",
+    "relationship from 'artwork_id': 'artwork_id' is not among the declared collections",
+    "relationship from 'conservator_id': 'conservator_id' is not among the declared collections"
+  ],
+  "easy4/Run 1": [
+    "fields: 1 identical entries counted once"
+  ],
+  "easy4/Run 2": [
+    "fields: 1 identical entries counted once"
+  ],
+  "easy4/Run 3": [
+    "fields: 1 identical entries counted once"
+  ],
+  "hard10/Run 1": [
+    "fields: 9 identical entries counted once",
+    "nodes.hardware: scores sum to 0.900, renormalized to 1"
+  ],
+  "hard10/Run 2": [
+    "fields: 9 identical entries counted once"
+  ],
+  "hard10/Run 3": [
+    "fields: 9 identical entries counted once"
+  ],
+  "hard11/Run 1": [
+    "fields: 7 identical entries counted once"
+  ],
+  "hard11/Run 2": [
+    "fields: 7 identical entries counted once"
+  ],
+  "hard11/Run 3": [
+    "fields: 7 identical entries counted once"
+  ],
+  "hard12/Run 1": [
+    "fields: 8 identical entries counted once"
+  ],
+  "hard12/Run 2": [
+    "fields: 8 identical entries counted once"
+  ],
+  "hard12/Run 3": [
+    "fields: 8 identical entries counted once"
+  ],
+  "hard9/Run 1": [
+    "fields: 9 identical entries counted once"
+  ],
+  "hard9/Run 2": [
+    "fields: 9 identical entries counted once",
+    "pattern 'playback_telemetry' has no field path (collection-level label)"
+  ],
+  "hard9/Run 3": [
+    "fields: 9 identical entries counted once"
+  ],
+  "medium6/Run 1": [
+    "fields: 4 identical entries counted once"
+  ],
+  "medium6/Run 2": [
+    "fields: 4 identical entries counted once"
+  ],
+  "medium6/Run 3": [
+    "fields: 4 identical entries counted once"
+  ],
+  "medium7/Run 1": [
+    "fields: 3 identical entries counted once"
+  ],
+  "medium8/Run 1": [
+    "fields: 3 identical entries counted once",
+    "reports.exam_ids[]: different labels ['Array', 'Referencing'], resolved after threshold"
+  ],
+  "medium8/Run 2": [
+    "fields: 3 identical entries counted once"
+  ],
+  "medium8/Run 3": [
+    "fields: 3 identical entries counted once"
+  ]
+}

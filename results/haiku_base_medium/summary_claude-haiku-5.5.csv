@@ -1,0 +1,5 @@
+mode,group,n_db,n_runs,fields_tp,fields_fp,fields_fn,fields_f1,relationships_tp,relationships_fp,relationships_fn,relationships_f1,detection_tp,detection_fp,detection_fn,detection_f1,e2e_tp,e2e_fp,e2e_fn,e2e_f1,classification_acc
+normalized,easy,4,12,447,0,0,1.0,16,8,8,0.667,47,0,4,0.959,47,0,4,0.959,1.0
+normalized,medium,4,12,912,0,0,1.0,69,17,0,0.89,107,0,13,0.943,107,0,13,0.943,1.0
+normalized,hard,4,12,1158,0,0,1.0,78,34,6,0.796,160,0,47,0.872,158,2,49,0.861,0.988
+normalized,global,12,36,2517,0,0,1.0,163,59,14,0.817,314,0,64,0.908,312,2,66,0.902,0.994
