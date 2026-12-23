@@ -1,0 +1,80 @@
+{
+  "collections": [
+    "teams",
+    "hosts",
+    "host_metrics"
+  ],
+  "fields": [
+    {
+      "collection": "teams",
+      "fields": [
+        "_id",
+        "name",
+        "oncall_email",
+        "slack_channel",
+        "timezone",
+        "created_at"
+      ]
+    },
+    {
+      "collection": "hosts",
+      "fields": [
+        "_id",
+        "hostname",
+        "ip_address",
+        "datacenter",
+        "environment",
+        "os",
+        "cpu_cores",
+        "memory_gb",
+        "agent_version",
+        "status",
+        "team_id",
+        "registered_at",
+        "last_seen_at"
+      ]
+    },
+    {
+      "collection": "host_metrics",
+      "fields": [
+        "_id",
+        "host_id",
+        "metric",
+        "unit",
+        "interval_sec",
+        "start",
+        "end",
+        "count",
+        "samples",
+        "samples[]",
+        "samples[].ts",
+        "samples[].value"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "hosts.team_id",
+      "to_collection": "teams"
+    },
+    {
+      "from_field": "host_metrics.host_id",
+      "to_collection": "hosts"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "host_metrics.samples",
+      "evidence": "Bounded array of embedded time-ordered measurements (ts, value) with start/end range and count inside each host_metrics document; this is the Bucket pattern grouping time-series samples per document.",
+      "scores": {
+        "Embedding": 0.1,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.1,
+        "Bucket": 0.8
+      }
+    }
+  ],
+  "truncated": false
+}

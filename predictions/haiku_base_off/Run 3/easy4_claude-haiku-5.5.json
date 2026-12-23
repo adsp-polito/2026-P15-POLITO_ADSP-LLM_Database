@@ -1,0 +1,104 @@
+{
+  "collections": [
+    "teams",
+    "hosts",
+    "host_metrics"
+  ],
+  "fields": [
+    {
+      "collection": "teams",
+      "fields": [
+        "_id",
+        "name",
+        "oncall_email",
+        "slack_channel",
+        "timezone",
+        "created_at"
+      ]
+    },
+    {
+      "collection": "hosts",
+      "fields": [
+        "_id",
+        "hostname",
+        "ip_address",
+        "datacenter",
+        "environment",
+        "os",
+        "cpu_cores",
+        "memory_gb",
+        "agent_version",
+        "status",
+        "team_id",
+        "registered_at",
+        "last_seen_at"
+      ]
+    },
+    {
+      "collection": "host_metrics",
+      "fields": [
+        "_id",
+        "host_id",
+        "metric",
+        "unit",
+        "interval_sec",
+        "start",
+        "end",
+        "count",
+        "samples",
+        "samples[]",
+        "samples[].ts",
+        "samples[].value"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "hosts.team_id",
+      "to_collection": "teams"
+    },
+    {
+      "from_field": "host_metrics.host_id",
+      "to_collection": "hosts"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "host_metrics.samples",
+      "evidence": "Each host_metrics document holds an array of time-stamped measurement objects covering one time window (start to end) with a count, so many readings are grouped into one document, which is the Bucket pattern applied to time-series data.",
+      "scores": {
+        "Embedding": 0.05,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.01,
+        "Subset": 0.02,
+        "Array": 0.2,
+        "Bucket": 0.7
+      }
+    },
+    {
+      "field": "hosts.team_id",
+      "evidence": "Each host stores the ObjectId of its owning team in team_id, a reference to a document in the teams collection, following the Referencing pattern.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.05,
+        "Subset": 0.01,
+        "Array": 0.01,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "host_metrics.host_id",
+      "evidence": "Each metric document stores the ObjectId of its host in host_id, referencing the hosts collection instead of embedding host data, following the Referencing pattern.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.93,
+        "ExtendedReference": 0.02,
+        "Subset": 0.01,
+        "Array": 0.01,
+        "Bucket": 0.01
+      }
+    }
+  ],
+  "truncated": false
+}

@@ -1,0 +1,109 @@
+{
+  "collections": [
+    "artworks",
+    "conservators",
+    "restoration_projects"
+  ],
+  "fields": [
+    {
+      "collection": "artworks",
+      "fields": [
+        "_id",
+        "accession_number",
+        "name",
+        "artist",
+        "year_created",
+        "medium",
+        "materials[]",
+        "height_cm",
+        "width_cm",
+        "depth_cm",
+        "gallery",
+        "acquired_on",
+        "on_display"
+      ]
+    },
+    {
+      "collection": "conservators",
+      "fields": [
+        "_id",
+        "full_name",
+        "email",
+        "phone",
+        "studio",
+        "specialties[]",
+        "hired_on",
+        "is_active"
+      ]
+    },
+    {
+      "collection": "restoration_projects",
+      "fields": [
+        "_id",
+        "project_code",
+        "artwork_id",
+        "conservator_id",
+        "status",
+        "start_date",
+        "completion_date",
+        "estimated_hours",
+        "budget_eur",
+        "condition_issues[]",
+        "condition_issues[].location",
+        "condition_issues[].issue_type",
+        "condition_issues[].severity",
+        "condition_issues[].treatment",
+        "condition_issues[].notes"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "restoration_projects.artwork_id",
+      "to_collection": "artworks"
+    },
+    {
+      "from_field": "restoration_projects.conservator_id",
+      "to_collection": "conservators"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "restoration_projects.condition_issues[]",
+      "evidence": "Each restoration project stores its condition issues as a small array of objects (typically 2 to 3) that are always read and written together with the project and have no independent life outside it, which is the classic embedding case.",
+      "scores": {
+        "Embedding": 0.7,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.3,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "restoration_projects.artwork_id",
+      "evidence": "The artwork_id holds the ObjectId of a document in the artworks collection, and the same artwork can be linked to several projects over time (for example artwork 6553a2d1f7c3e5b8a0d20201 appears in a single project here, but the design keeps artworks and projects separate), so it is a normal reference rather than embedded data.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.1,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "restoration_projects.conservator_id",
+      "evidence": "The conservator_id stores the ObjectId of a conservator document. Conservators are independent entities with their own records and several projects point to the same conservator (for example 6553a1c0e8f4b2a7d9c10101 is used by two projects), so it is a plain reference.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.05,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    }
+  ],
+  "truncated": false
+}

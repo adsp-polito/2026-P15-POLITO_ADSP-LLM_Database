@@ -1,0 +1,248 @@
+{
+  "collections": [
+    "journalists",
+    "sections",
+    "articles",
+    "comments",
+    "readers"
+  ],
+  "fields": [
+    {
+      "collection": "journalists",
+      "fields": [
+        "_id",
+        "full_name",
+        "email",
+        "desk",
+        "hired_at",
+        "contact",
+        "contact.phone",
+        "contact.x_handle",
+        "contact.office",
+        "beats[]"
+      ]
+    },
+    {
+      "collection": "sections",
+      "fields": [
+        "_id",
+        "name",
+        "slug",
+        "editor",
+        "display_order",
+        "is_paywalled",
+        "sponsor_label"
+      ]
+    },
+    {
+      "collection": "articles",
+      "fields": [
+        "_id",
+        "headline",
+        "slug",
+        "section",
+        "contributors[]",
+        "status",
+        "published_at",
+        "updated_at",
+        "word_count",
+        "is_premium",
+        "keywords[]",
+        "media[]",
+        "media[].kind",
+        "media[].url",
+        "media[].caption",
+        "media[].credit",
+        "recent_comments[]",
+        "recent_comments[]._id",
+        "recent_comments[].article",
+        "recent_comments[].commenter",
+        "recent_comments[].body",
+        "recent_comments[].posted_at",
+        "recent_comments[].upvotes",
+        "recent_comments[].flagged"
+      ]
+    },
+    {
+      "collection": "comments",
+      "fields": [
+        "_id",
+        "article",
+        "commenter",
+        "body",
+        "posted_at",
+        "upvotes",
+        "flagged"
+      ]
+    },
+    {
+      "collection": "readers",
+      "fields": [
+        "_id",
+        "username",
+        "email",
+        "subscription_tier",
+        "registered_at",
+        "followed_sections[]",
+        "newsletter_topics[]"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "sections.editor",
+      "to_collection": "journalists"
+    },
+    {
+      "from_field": "articles.section",
+      "to_collection": "sections"
+    },
+    {
+      "from_field": "articles.contributors[]",
+      "to_collection": "journalists"
+    },
+    {
+      "from_field": "articles.recent_comments[].article",
+      "to_collection": "articles"
+    },
+    {
+      "from_field": "articles.recent_comments[].commenter",
+      "to_collection": "readers"
+    },
+    {
+      "from_field": "comments.article",
+      "to_collection": "articles"
+    },
+    {
+      "from_field": "comments.commenter",
+      "to_collection": "readers"
+    },
+    {
+      "from_field": "readers.followed_sections[]",
+      "to_collection": "sections"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "articles.recent_comments[]",
+      "evidence": "The most recent comments are embedded as an array inside each article document, duplicating a subset of the full comments collection for fast display; the same comments also appear in the comments collection, a Subset pattern.",
+      "scores": {
+        "Embedding": 0.2,
+        "Referencing": 0.05,
+        "ExtendedReference": 0.05,
+        "Subset": 0.6,
+        "Array": 0.05,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "articles.media[]",
+      "evidence": "Each article embeds its media items (kind, url, caption, credit) as an array of small objects that are always read together with the article and have no independent existence.",
+      "scores": {
+        "Embedding": 0.7,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.02,
+        "Subset": 0.02,
+        "Array": 0.2,
+        "Bucket": 0.04
+      }
+    },
+    {
+      "field": "articles.contributors[]",
+      "evidence": "The contributors array holds ObjectIds pointing to journalist documents, referencing them rather than copying their data.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.8,
+        "ExtendedReference": 0.05,
+        "Subset": 0.02,
+        "Array": 0.09,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "journalists.contact",
+      "evidence": "Contact details (phone, x_handle, office) are grouped as an embedded object inside each journalist, always read together with the journalist.",
+      "scores": {
+        "Embedding": 0.85,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.03,
+        "Subset": 0.03,
+        "Array": 0.02,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "articles.section",
+      "evidence": "Each article stores only the ObjectId of its section, referencing the sections collection.",
+      "scores": {
+        "Embedding": 0.03,
+        "Referencing": 0.85,
+        "ExtendedReference": 0.07,
+        "Subset": 0.02,
+        "Array": 0.01,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "sections.editor",
+      "evidence": "Each section stores the ObjectId of its editor journalist, a plain reference to the journalists collection.",
+      "scores": {
+        "Embedding": 0.03,
+        "Referencing": 0.85,
+        "ExtendedReference": 0.05,
+        "Subset": 0.02,
+        "Array": 0.02,
+        "Bucket": 0.03
+      }
+    },
+    {
+      "field": "comments.article",
+      "evidence": "Comments store the ObjectId of the article they belong to, referencing the articles collection.",
+      "scores": {
+        "Embedding": 0.03,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.03,
+        "Subset": 0.02,
+        "Array": 0.01,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "comments.commenter",
+      "evidence": "Comments store the ObjectId of the reader who wrote them, referencing the readers collection.",
+      "scores": {
+        "Embedding": 0.03,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.03,
+        "Subset": 0.02,
+        "Array": 0.01,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "readers.followed_sections[]",
+      "evidence": "Readers keep an array of ObjectIds pointing to the sections they follow, referencing the sections collection.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.8,
+        "ExtendedReference": 0.04,
+        "Subset": 0.03,
+        "Array": 0.1,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "articles.recent_comments[].commenter",
+      "evidence": "Embedded comments hold the ObjectId of the commenter, referencing readers, while the commenter's username is not copied.",
+      "scores": {
+        "Embedding": 0.03,
+        "Referencing": 0.8,
+        "ExtendedReference": 0.1,
+        "Subset": 0.02,
+        "Array": 0.02,
+        "Bucket": 0.03
+      }
+    }
+  ],
+  "truncated": false
+}

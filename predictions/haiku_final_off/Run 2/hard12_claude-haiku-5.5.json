@@ -1,0 +1,406 @@
+{
+  "collections": [
+    "officers",
+    "sectors",
+    "incidents",
+    "patrol_shifts",
+    "vehicles",
+    "vehicle_tracks"
+  ],
+  "fields": [
+    {
+      "collection": "officers",
+      "fields": [
+        "_id",
+        "badge_number",
+        "first_name",
+        "last_name",
+        "rank",
+        "email",
+        "phone",
+        "hire_date",
+        "status",
+        "assigned_sector",
+        "languages",
+        "languages[]",
+        "emergency_contact",
+        "emergency_contact.full_name",
+        "emergency_contact.relationship",
+        "emergency_contact.phone"
+      ]
+    },
+    {
+      "collection": "sectors",
+      "fields": [
+        "_id",
+        "name",
+        "district",
+        "area_km2",
+        "resident_population",
+        "risk_level",
+        "commander",
+        "command_post",
+        "command_post.address",
+        "command_post.postal_code",
+        "command_post.phone",
+        "command_post.open_24h",
+        "command_post.services",
+        "command_post.services[]",
+        "latest_incidents",
+        "latest_incidents[]",
+        "latest_incidents[]._id",
+        "latest_incidents[].sector_id",
+        "latest_incidents[].reported_at",
+        "latest_incidents[].category",
+        "latest_incidents[].priority",
+        "latest_incidents[].street_address",
+        "latest_incidents[].status",
+        "latest_incidents[].units_sent",
+        "latest_incidents[].closed_at"
+      ]
+    },
+    {
+      "collection": "incidents",
+      "fields": [
+        "_id",
+        "sector_id",
+        "reported_at",
+        "category",
+        "priority",
+        "street_address",
+        "status",
+        "units_sent",
+        "closed_at"
+      ]
+    },
+    {
+      "collection": "patrol_shifts",
+      "fields": [
+        "_id",
+        "sector",
+        "sector.sector_id",
+        "sector.name",
+        "sector.district",
+        "crew",
+        "crew[]",
+        "assigned_vehicle",
+        "shift_type",
+        "scheduled_start",
+        "scheduled_end",
+        "status",
+        "objectives",
+        "objectives[]",
+        "equipment_issued",
+        "equipment_issued[]",
+        "equipment_issued[].item",
+        "equipment_issued[].serial_number",
+        "equipment_issued[].quantity",
+        "debrief",
+        "debrief.kilometers_driven",
+        "debrief.fuel_used_l",
+        "debrief.persons_checked",
+        "debrief.vehicles_stopped",
+        "debrief.notes",
+        "debrief.reviewed_by"
+      ]
+    },
+    {
+      "collection": "vehicles",
+      "fields": [
+        "_id",
+        "call_sign",
+        "plate_number",
+        "make",
+        "model",
+        "model_year",
+        "vehicle_type",
+        "odometer_km",
+        "status",
+        "equipment",
+        "equipment[]",
+        "last_service",
+        "last_service.service_date",
+        "last_service.odometer_km",
+        "last_service.workshop"
+      ]
+    },
+    {
+      "collection": "vehicle_tracks",
+      "fields": [
+        "_id",
+        "vehicle_id",
+        "shift_id",
+        "period_start",
+        "period_end",
+        "point_count",
+        "points",
+        "points[]",
+        "points[].recorded_at",
+        "points[].lat",
+        "points[].lon",
+        "points[].speed_kmh"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "officers.assigned_sector",
+      "to_collection": "sectors"
+    },
+    {
+      "from_field": "sectors.commander",
+      "to_collection": "officers"
+    },
+    {
+      "from_field": "sectors.latest_incidents[]._id",
+      "to_collection": "incidents"
+    },
+    {
+      "from_field": "incidents.sector_id",
+      "to_collection": "sectors"
+    },
+    {
+      "from_field": "patrol_shifts.sector.sector_id",
+      "to_collection": "sectors"
+    },
+    {
+      "from_field": "patrol_shifts.crew[]",
+      "to_collection": "officers"
+    },
+    {
+      "from_field": "patrol_shifts.assigned_vehicle",
+      "to_collection": "vehicles"
+    },
+    {
+      "from_field": "patrol_shifts.debrief.reviewed_by",
+      "to_collection": "officers"
+    },
+    {
+      "from_field": "vehicle_tracks.vehicle_id",
+      "to_collection": "vehicles"
+    },
+    {
+      "from_field": "vehicle_tracks.shift_id",
+      "to_collection": "patrol_shifts"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "officers.emergency_contact",
+      "evidence": "Single nested object holding contact details that exist only inside the officer document; no separate collection stores them.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.1
+      }
+    },
+    {
+      "field": "officers.languages",
+      "evidence": "Bounded list of plain string values (languages spoken), an ordinary multi-valued attribute.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.95,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "sectors.commander",
+      "evidence": "Single ObjectId matching an officers._id; only the identifier is stored, no copied officer attributes.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.05,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "sectors.command_post",
+      "evidence": "Nested object with address, phone, hours and services that exists only within the sector document.",
+      "scores": {
+        "Embedding": 0.92,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.08
+      }
+    },
+    {
+      "field": "sectors.command_post.services",
+      "evidence": "Bounded list of plain string service names, an attribute of the command post.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.95,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "sectors.latest_incidents",
+      "evidence": "Array of the 2-3 most recent incidents of the sector with copies of incident fields, while the full set lives in the incidents collection: a Subset of related items.",
+      "scores": {
+        "Embedding": 0.1,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.85,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "incidents.sector_id",
+      "evidence": "String value equal to sectors._id (e.g. SEC-101), identifying the sector of the incident.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.1,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "patrol_shifts.sector",
+      "evidence": "Object with sector_id, name and district copied from the sectors collection: a copy of a few sector fields to avoid lookups.",
+      "scores": {
+        "Embedding": 0.05,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.9,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "patrol_shifts.crew",
+      "evidence": "Array of ObjectIds, each matching an officers._id; list of identifiers of another collection.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.05,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "patrol_shifts.assigned_vehicle",
+      "evidence": "Single ObjectId matching a vehicles._id; only the identifier is stored.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.05,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "patrol_shifts.equipment_issued",
+      "evidence": "Array of embedded objects (item, serial_number, quantity) existing only within each shift.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.08,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "patrol_shifts.debrief",
+      "evidence": "Nested object summarizing the shift, stored only inside the shift document.",
+      "scores": {
+        "Embedding": 0.93,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.07
+      }
+    },
+    {
+      "field": "patrol_shifts.debrief.reviewed_by",
+      "evidence": "Single ObjectId matching an officers._id, identifying the reviewing officer.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.05,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "vehicles.last_service",
+      "evidence": "Nested object with service date, odometer and workshop stored only inside the vehicle.",
+      "scores": {
+        "Embedding": 0.93,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.07
+      }
+    },
+    {
+      "field": "vehicles.equipment",
+      "evidence": "Bounded list of plain string equipment names.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.95,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "vehicle_tracks.vehicle_id",
+      "evidence": "Single ObjectId matching a vehicles._id.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.05,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "vehicle_tracks.shift_id",
+      "evidence": "Single ObjectId matching a patrol_shifts._id.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.05,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "vehicle_tracks.points",
+      "evidence": "Time-ordered GPS measurements with period_start/period_end and point_count grouped into one bounded document: a Bucket.",
+      "scores": {
+        "Embedding": 0.05,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.05,
+        "Bucket": 0.9
+      }
+    }
+  ],
+  "truncated": false
+}

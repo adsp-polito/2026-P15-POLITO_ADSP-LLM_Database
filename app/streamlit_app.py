@@ -32,8 +32,12 @@ st.logo(str(ASSETS / "logo.svg"), icon_image=str(ASSETS / "icon.svg"), size="lar
 EXAMPLES_DIR = Path(__file__).parent / "examples"
 EXAMPLES = {"hard10": "hard10 · data centers (test set)",
             "sample_mflix": "sample_mflix · movies (Atlas)"}
+TITLES = {"hard10": "Data centers", "sample_mflix": "Movies"}      # readable name of the examples
+NO_PATTERN = "no pattern predicted"                                # a relationship whose field got no pattern
 MODELS = {"gemma": "Gemma 4 31B", "haiku": "Claude Haiku 5.5"}
 MODELS_SHORT = {"gemma": "Gemma", "haiku": "Haiku"}
+MODEL_HEX = {"gemma": "#0a72c2", "haiku": "#bd4b0c"}               # model names on the light page
+MODEL_HEX_DARK = {"gemma": "#7cc4ff", "haiku": "#ffab70"}          # and on the dark sidebar
 THRESHOLD = 0.51
 CONFIRMED = 0.75
 ALT_MIN = 0.20
@@ -104,6 +108,11 @@ st.html("""<style>
   .kv .mono {font-size:0.86rem}
   .kv dt {color:#3b3290; font-weight:600}
   .kv dd {margin:0; color:#18181b}
+  .kv, .kv dt, .kv dd {margin:0 !important; padding:0 !important}
+  .story {background:#fff; border:1px solid #dedbea; border-radius:12px; padding:26px 28px}
+  .story h2 {margin:0; padding:0; font-size:1.6rem; line-height:1.3; font-weight:700; color:#16142b; text-wrap:balance}
+  .story p {margin:8px 0 0 0; font-size:1.08rem; color:#3f3f46}
+  .story p b {color:#5b4bdb}
   /* landing */
   .pgrid {display:grid; grid-template-columns: repeat(3, 1fr); gap:18px 28px}
   .pgrid div {display:flex; flex-direction:column; align-items:flex-start; gap:4px}
@@ -131,7 +140,7 @@ st.html("""<style>
              background:none; padding:0; overflow:hidden; text-overflow:ellipsis}
   .doc .k {color:#18181b; font-weight:600} .doc .v {color:#0f766e} .doc .s {color:#a1a1aa}
   .hit .k {color: var(--c)}
-  .doc.compact .ln, .doc.compact details.ln > summary {grid-template-columns: minmax(0, 1fr) 11.5rem}
+  .doc.compact .ln, .doc.compact details.ln > summary {grid-template-columns: minmax(0, 1fr) auto; column-gap:12px}
   .doc.compact .ann .conf, .doc.compact .ann em, .doc.compact .ann .ref {display:none}
   .ann {display:flex; align-items:center; gap:8px; font-size:0.82rem; white-space:nowrap; min-width:0}
   .ann b {color: var(--c); font-weight:700}
@@ -167,11 +176,45 @@ st.html("""<style>
   .st-key-card_1 g.node:focus-visible path, .st-key-card_1 g.node:focus-visible polygon {stroke:#5b4bdb; stroke-width:3px}
   .st-key-card_1 g.node:hover {transform:translateY(-3px); filter:drop-shadow(0 6px 10px rgba(91,75,219,.30))}
   .st-key-card_1 g.node:hover path, .st-key-card_1 g.node:hover polygon {stroke:#5b4bdb; stroke-width:2px; fill:#f5f3ff}
-  @media (prefers-reduced-motion: reduce) {.st-key-card_1 g.node {transition:none} .st-key-card_1 g.node:hover {transform:none}}
+  /* selection: classes set by graph_clicks.py, so a click shows at once without drawing the graph again */
+  .st-key-card_1 g.node.sel path {stroke:#5b4bdb; stroke-width:2.5px; fill:#f5f3ff}
+  .st-key-card_1 g.edge {transition:opacity .18s ease}
+  .st-key-card_1 g.edge.dim {opacity:.22}
+  @media (prefers-reduced-motion: reduce) {.st-key-card_1 g.edge {transition:none} .st-key-card_1 g.node {transition:none} .st-key-card_1 g.node:hover {transform:none}}
+  .st-key-graph_row > div:has(.st-key-card_1) {flex:1 1 340px; min-width:0}
+  @media (min-width: 641px) and (max-width: 1000px) {          /* the panel wraps below the graph: keep it in view */
+    .st-key-graph_row > div:has(> .st-key-card_detail), .st-key-graph_row > .st-key-card_detail {position:sticky; bottom:8px; z-index:5; width:100% !important}
+    .st-key-card_detail {width:100% !important; box-shadow:0 -4px 20px rgba(22,20,43,.14)}
+  }
   .st-key-landing {flex-wrap:wrap}
   .st-key-landing > div:has(.st-key-land_left) {flex:1 1 340px; min-width:300px}
   .st-key-landing > div:has(.st-key-land_right) {flex:1.35 1 460px; min-width:min(440px, 100%)}
   .ptext {font-size:0.92rem; line-height:1.6; color:#18181b; margin:0}
+  .legend i.none {width:14px; height:0; border-radius:0; border-top:2px solid #a1a1aa; vertical-align:middle}
+  .rtitle {display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px}
+  .rtitle h1 {margin:0; padding:0; font-size:2.25rem; line-height:1.2}
+  .stats b {white-space:nowrap}
+  @media (max-width: 640px) {
+    .stats {grid-template-columns: repeat(2, 1fr)}
+    .stats div:nth-child(2n) {border-right:none}
+    .stats div:nth-child(-n+2) {border-bottom:1px solid #ecebf3}
+    .st-key-card_1 div:has(.stGraphVizChart), .st-key-card_1 .stGraphVizChart {height:auto !important}
+    .st-key-card_1 .stGraphVizChart > svg {width:100%; height:auto}
+    .st-key-card_1 g.node {scroll-margin-top:80px}
+    /* the detail of the clicked collection slides up from the bottom instead of landing below the graph */
+    .st-key-card_detail {position:fixed; left:0; right:0; bottom:0; z-index:100; width:auto; max-height:52vh; overflow-y:auto;
+                         border-radius:16px 16px 0 0; box-shadow:0 -8px 28px rgba(22,20,43,.18)}
+  }
+  /* transitions: short, and only in answer to a click */
+  @keyframes bl-fade {from {opacity:0}}
+  @keyframes bl-side {from {opacity:0; transform:translateX(16px)}}
+  @keyframes bl-up {from {transform:translateY(100%)}}
+  .stTabs [role="tabpanel"] {animation:bl-fade .22s ease-out}
+  .st-key-card_detail {animation:bl-side .24s ease-out}
+  @media (max-width: 640px) {.st-key-card_detail {animation:bl-up .26s ease-out}}
+  @media (prefers-reduced-motion: reduce) {
+    .stTabs [role="tabpanel"], .st-key-card_detail {animation:none}
+  }
   .empty {max-width:36rem; margin:12vh auto 0 auto; background:#fff; border:1px solid #dedbea; border-radius:12px; padding:28px 32px}
   .empty h2 {margin:0 0 12px 0; font-size:1.4rem}
   .empty ol {margin:0; padding-left:1.2rem; line-height:1.7; color:#18181b}
@@ -190,6 +233,10 @@ def get_pipeline() -> Pipeline:
 def badge(p: str) -> str:
     c = COLOR.get(p, "#71717a")
     return f"<span class='pbadge' style='--c:{c}'>{p}</span>"
+
+
+def model_name(m: str) -> str:
+    return f"<span style='color:{MODEL_HEX[m]}; font-weight:700'>{MODELS_SHORT[m]}</span>"
 
 
 def report_md(r: dict, norm: dict, uncertain: list[dict]) -> str:
@@ -396,14 +443,17 @@ with st.sidebar:
                    "Ids that match across files give a better prediction.")
 
     st.markdown("**2 · Model**")
-    model = st.segmented_control("Model", list(MODELS), default="gemma", format_func=MODELS_SHORT.get,
-                                 label_visibility="collapsed") or "gemma"
+    model = st.segmented_control("Model", list(MODELS), default="gemma", required=True, format_func=MODELS_SHORT.get,
+                                 label_visibility="collapsed", key="model_pick") or "gemma"
+    c = MODEL_HEX_DARK[model]
+    st.html(f"<style>.st-key-model_pick button[aria-checked='true'] {{color:{c} !important; border-color:{c} !important}}"
+            f".st-key-model_pick button[aria-checked='true'] * {{color:{c} !important}}</style>")
     if model == "haiku":                                    # Haiku always reasons: nothing to choose
         reasoning = st.toggle("Reasoning", value=True, disabled=True, key="reasoning_haiku")
         st.caption("Always on for Haiku.")
     else:
         reasoning = st.toggle("Reasoning", value=True, key="reasoning_gemma")
-        st.caption("Gemma is more accurate with reasoning, but slower (1 to 2 min).")
+        st.caption("Gemma is more accurate with reasoning, but slower (about 1 minute, up to 2).")
 
     st.markdown("**3 · Run**")
     want_live = source == "Upload" or st.toggle("Run live with my OpenRouter key", value=False)
@@ -441,10 +491,10 @@ if run:
                     [(f.name, f.getvalue()) for f in schema_files or []],
                     sample_size=DOCS_PER_COLLECTION, max_array_items=MAX_ARRAY_ITEMS)
                 name = Path(doc_files[0].name).stem.replace("_sample_documents", "") if len(doc_files) == 1 else "my_database"
-            with st.status(f"Analyzing **{name}** with {MODELS[model]}…", expanded=True) as status:
+            with st.status(f"Analyzing **{name}** with {MODELS_SHORT[model]}…", expanded=True) as status:
                 st.write(f"{len(samples)} collections, {sum(map(len, samples.values()))} documents"
                          + ("" if schema else " · schema inferred from the documents"))
-                st.write("Waiting for the model" + (" (reasoning on: 1 to 2 minutes)…" if reasoning else "…"))
+                st.write("Waiting for the model" + (" (reasoning on: about 1 minute, up to 2)…" if reasoning else "…"))
                 res = pipe.predict(samples, schema, name=name, model=model,
                                    reasoning="medium" if reasoning else "none", api_key=api_key)
                 status.update(label="Done", state="complete", expanded=False)
@@ -471,7 +521,7 @@ if not r and source == "Upload":
                 "<li>Add the sample documents in the sidebar: one <span class='mono'>.bson</span> file per collection "
                 "from mongodump, or <span class='mono'>.json</span> from mongoexport.</li>"
                 "<li>Paste your OpenRouter API key.</li>"
-                "<li>Click <b>Analyze</b>. Gemma with reasoning takes 1 to 2 minutes.</li></ol></div>")
+                "<li>Click <b>Analyze</b>. Gemma with reasoning takes about 1 minute, up to 2.</li></ol></div>")
     st.stop()
 if not r:
     ex_name = example if source == "Example" else "hard10"
@@ -489,11 +539,11 @@ if not r:
                 st.session_state.result = demo
                 st.session_state.result_source = "Example"
                 st.rerun()
-            st.caption(f"Saved prediction of {MODELS[model]} on {ex_name}, no key needed. "
+            st.caption(f"Saved prediction of {MODELS_SHORT[model]} on {ex_name}, no key needed. "
                        "Use the sidebar to upload your own.")
         with st.container(key="land_right"):
             st.html("<div class='chead' style='border:none; padding-bottom:6px'>"
-                    f"<span class='cname'>{show}</span>" + meta(ex_name, MODELS[model]) + "</div>"
+                    f"<span class='cname'>{show}</span>" + meta(ex_name, model_name(model)) + "</div>"
                     + annotated_doc(show, demo["samples"][show][0], d_pats, {}, d_rels, max_lines=16, compact=True)
                     + "<div class='plegend'>" + "".join(
                         f"<span><i style='background:{COLOR[p]}'></i><b style='color:{COLOR[p]}'>{p}</b> {SHORT[p]}</span>"
@@ -511,8 +561,10 @@ uncertain = norm["below_threshold"] + [p for p in norm["patterns"] if p["pattern
 confident = [p for p in norm["patterns"] if p["pattern"] != "Conflict"]
 
 with st.container(horizontal=True, vertical_alignment="center"):
-    st.title(r["name"], width="stretch")
-    st.html(f"<span class='runinfo'>Predicted by <b>{MODELS[r['model']]}</b>, reasoning {'on' if r['reasoning'] else 'off'}, "
+    title = TITLES.get(r["name"], r["name"])
+    st.html(f"<div class='rtitle'><h1>{html.escape(title)}</h1>"
+            + (meta(html.escape(r["name"])) if title != r["name"] else "") + "</div>", width="stretch")
+    st.html(f"<span class='runinfo'>Predicted by {model_name(r['model'])}, reasoning {'on' if r['reasoning'] else 'off'}, "
             f"{'live run' if r['live'] else 'saved prediction'}</span>", width="content")
     out = {k: v for k, v in norm.items() if k not in ("threshold", "normalize_mode")}
     with st.container(horizontal=True, gap="small", width="content"):
@@ -543,7 +595,8 @@ def _graph_pick(name: str | None = None):
     st.session_state.graph_sel = name or None
 
 
-with tab_graph:
+@st.fragment                                                 # a click on the graph reruns only this tab
+def graph_tab():
     if st.session_state.get("graph_sel") not in colls:
         st.session_state.graph_sel = None
     sel = st.session_state.graph_sel
@@ -572,24 +625,21 @@ with tab_graph:
            'node [shape=box style="rounded,filled" fontname="Helvetica" fontsize=14 margin="0.2,0.1" penwidth=1.2];',
            'edge [fontname="Helvetica" fontsize=12 arrowsize=0.8];']
     for c in colls:
-        on = c == sel
         dot.append(f'"{c}" [label=<<b>{c}</b><br/><font point-size="12" color="#71717a">{nf.get(c, 0)} fields · '
                    f'{len(r["samples"].get(c, []))} docs</font>{dots(c)}> tooltip="{tooltip(c)}" '
-                   f'fillcolor="{"#f5f3ff" if on else "white"}" '
-                   f'color="{"#5b4bdb" if on else "#d4d4d8"}" penwidth={2 if on else 1.2}];')
+                   f'fillcolor="white" color="#d4d4d8" penwidth=1.2];')
     for rel in norm["relationships"]:
         p = nearest_pattern(pats, rel["collection"], rel["field"])
-        hot = sel is None or sel in (rel["collection"], rel["to_collection"])
-        color = COLOR.get(p, "#a1a1aa") if hot else "#d4d4d8"
+        color = COLOR.get(p, "#a1a1aa")
         style = "dashed" if p in ("ExtendedReference", "Subset") else "solid"
         dot.append(f'"{rel["collection"]}" -> "{rel["to_collection"]}" [label=< {rel["field"]}<br/>'
-                   f'<font color="{color}">{p or "reference"}</font> > style={style} color="{color}" '
-                   f'fontcolor="{"#18181b" if hot else "#a1a1aa"}" penwidth={1.8 if sel and hot else 1.4} '
-                   f'tooltip="{rel["collection"]}.{rel["field"]} → {rel["to_collection"]} ({p or "reference"})"];')
+                   f'<font color="{color}">{p or NO_PATTERN}</font> > style={style} color="{color}" '
+                   f'fontcolor="#18181b" penwidth=1.5 '
+                   f'tooltip="{rel["collection"]}.{rel["field"]} → {rel["to_collection"]} ({p or NO_PATTERN})"];')
     dot.append("}")
 
-    g_col, d_col = st.columns([2.3, 1]) if sel else (st.container(), None)
-    with g_col:
+    row = st.container(horizontal=True, gap="small", key="graph_row")      # the graph stays mounted when the panel opens
+    with row:
         with st.container(border=True, key="card_1"):
             st.graphviz_chart("\n".join(dot), width="stretch", height=560,
                               alt=f"{len(colls)} collections and {len(norm['relationships'])} references between them")
@@ -597,9 +647,11 @@ with tab_graph:
             st.html("<div class='legend'>" + "".join(
                 f"<span><i style='background:{COLOR[p]}'></i>{p}</span>"
                 for p in CANONICAL_PATTERNS) +
+                (f"<span><i class='none'></i>{NO_PATTERN[0].upper() + NO_PATTERN[1:]}</span>" if any(
+                    not nearest_pattern(pats, x["collection"], x["field"]) for x in norm["relationships"]) else "") +
                 "<span class='note'>Click a collection for details.</span></div>")
     if sel:
-        with d_col, st.container(border=True, key="card_detail", gap="small"):
+        with row, st.container(border=True, key="card_detail", gap="small", width=310):
             st.button("", icon=":material/close:", key="graph_close", type="tertiary",
                       help="Close", on_click=_graph_pick, args=("",))
             st.html(f"<div class='chead' style='padding-right:28px'><span class='cname'>{sel}</span>"
@@ -616,8 +668,13 @@ with tab_graph:
                     f"<div>{x['collection']}.<span class='field'>{x['field']}</span></div>"
                     for x in in_rels[sel]) + "</div>")
             st.html("".join(parts) if parts else "<div class='dhead'>No references to or from other collections.</div>")
-            st.button("Open in Documents", type="primary", icon=":material/arrow_forward:", width="stretch",
-                      key="open_docs", on_click=_open_docs, args=(sel, TAB_DOCS))
+            if st.button("Open in Documents", type="primary", icon=":material/arrow_forward:", width="stretch",
+                         key="open_docs", on_click=_open_docs, args=(sel, TAB_DOCS)):
+                st.rerun()                                  # the other tab is outside this fragment
+
+
+with tab_graph:
+    graph_tab()
 
 # ---------------------------------------------------------------- documents
 def _goto():
@@ -661,27 +718,28 @@ with tab_docs:
 # ---------------------------------------------------------------- technical info
 with tab_info:
     u = r["usage"]
-    st.html("<div class='summary'><div class='stats'>"
-            + "".join(f"<div><b>{v}</b><span>{k}</span></div>" for k, v in [
-                ("time", f"{u['seconds']:.0f} s" if u.get("seconds") else "—"),
-                ("input tokens", f"{u['input_tokens']:,}" if u.get("input_tokens") else "—"),
-                ("output tokens", f"{u['output_tokens']:,}" if u.get("output_tokens") else "—"),
-                ("cost", f"${u['cost_usd']:.4f}" if u.get("cost_usd") else "—")])
-            + "</div></div>")
-    set_col, post_col = st.columns(2)
-    with set_col.container(border=True, key="card_settings", height="stretch"):
+    n_docs, secs, cost = sum(map(len, r["samples"].values())), u.get("seconds"), u.get("cost_usd")
+    line = f"{model_name(r['model'])} read {n_docs} documents and {n_fields} fields"
+    line += f" in {secs:.0f} seconds" if secs else ""
+    line += f", for ${cost:.4f}" if cost else ""
+    per_dollar = int(1 / cost) if cost else 0
+    per_dollar = per_dollar // 10 * 10 if per_dollar >= 100 else per_dollar
+    st.html(f"<div class='story'><h2>{line}.</h2>"
+            + (f"<p>With $1 you could analyze about <b>{per_dollar:,}</b> databases like this one.</p>" if per_dollar > 1 else "")
+            + "</div>")
+    if uncertain:
+        one = len(uncertain) == 1
+        st.info(f"{len(uncertain)} field{'' if one else 's'} {'is' if one else 'are'} uncertain: "
+                "the model split its score between patterns.", icon=":material/help:")
+    with st.container(border=True, key="card_settings"):
         st.markdown("**Settings**")
         st.html("<dl class='kv'>" + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in [
             ("Model", f"<span class='mono'>{r['slug']}</span> (OpenRouter)"),
             ("Reasoning", "medium" if r["reasoning"] else "off"),
             ("Prompt", "final (pattern definitions)"),
-            ("Input", f"{len(r['samples'])} collections, {sum(map(len, r['samples'].values()))} sample documents"),
+            ("Tokens", f"{u['input_tokens']:,} in, {u['output_tokens']:,} out"
+                       if u.get("input_tokens") and u.get("output_tokens") else "not reported"),
             ("Run", "live" if r["live"] else "saved prediction")]) + "</dl>")
-    with post_col.container(border=True, key="card_post", height="stretch"):
-        st.markdown("**Post-processing**")
-        st.html(f"<p class='ptext'>The model scores each of the 6 patterns for every field. Scores are rescaled to sum 1 "
-                f"and the highest is the predicted pattern. Below {THRESHOLD} the field goes to Uncertain. The second "
-                f"pattern is shown as alternative when its score is at least {ALT_MIN}. Names are kept as written.</p>")
     for w in r["warnings"] + r["notes"]:
         st.warning(w, icon=":material/warning:")
     if norm["issues"]:

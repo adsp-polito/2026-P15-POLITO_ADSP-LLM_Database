@@ -1,0 +1,103 @@
+{
+  "collections": [
+    "teams",
+    "hosts",
+    "host_metrics"
+  ],
+  "fields": [
+    {
+      "collection": "teams",
+      "fields": [
+        "_id",
+        "name",
+        "oncall_email",
+        "slack_channel",
+        "timezone",
+        "created_at"
+      ]
+    },
+    {
+      "collection": "hosts",
+      "fields": [
+        "_id",
+        "hostname",
+        "ip_address",
+        "datacenter",
+        "environment",
+        "os",
+        "cpu_cores",
+        "memory_gb",
+        "agent_version",
+        "status",
+        "team_id",
+        "registered_at",
+        "last_seen_at"
+      ]
+    },
+    {
+      "collection": "host_metrics",
+      "fields": [
+        "_id",
+        "host_id",
+        "metric",
+        "unit",
+        "interval_sec",
+        "start",
+        "end",
+        "count",
+        "samples",
+        "samples[].ts",
+        "samples[].value"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "team_id",
+      "to_collection": "teams"
+    },
+    {
+      "from_field": "host_id",
+      "to_collection": "hosts"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "host_metrics.host_id",
+      "evidence": "Each host_metrics document stores only the _id of a host in host_id, and the host's details live in the hosts collection rather than being copied into each metric document, which is the referencing pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "hosts.team_id",
+      "evidence": "Each host stores only the _id of its owning team (for example a host points to the team document with its oncall and timezone data kept in teams), so team details are not duplicated into hosts. This is a plain reference to another collection.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 1.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "host_metrics.samples",
+      "evidence": "Each host_metrics document groups many measurements for one host, metric and time window, with start, end, count and an interval_sec of 600 seconds. Several timestamped samples (about 5 to 6 per bucket) are packed into one document, which is the bucket pattern used for time-series data.",
+      "scores": {
+        "Embedding": 0.15,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.05,
+        "Bucket": 0.8
+      }
+    }
+  ],
+  "truncated": false
+}

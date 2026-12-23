@@ -1,0 +1,294 @@
+{
+  "collections": [
+    "patients",
+    "exams",
+    "scanners",
+    "radiologists",
+    "reports"
+  ],
+  "fields": [
+    {
+      "collection": "patients",
+      "fields": [
+        "_id",
+        "mrn",
+        "first_name",
+        "last_name",
+        "birth_date",
+        "sex",
+        "phone",
+        "email",
+        "address",
+        "address.line1",
+        "address.line2",
+        "address.city",
+        "address.state",
+        "address.postal_code",
+        "recent_exams",
+        "recent_exams[]",
+        "recent_exams[]._id",
+        "recent_exams[].accession_number",
+        "recent_exams[].patient_id",
+        "recent_exams[].scanner_id",
+        "recent_exams[].protocoled_by",
+        "recent_exams[].modality",
+        "recent_exams[].procedure_code",
+        "recent_exams[].procedure_name",
+        "recent_exams[].body_part",
+        "recent_exams[].laterality",
+        "recent_exams[].priority",
+        "recent_exams[].status",
+        "recent_exams[].performed_at",
+        "recent_exams[].contrast_used",
+        "recent_exams[].radiation_dose_mgy",
+        "registered_at"
+      ]
+    },
+    {
+      "collection": "exams",
+      "fields": [
+        "_id",
+        "accession_number",
+        "patient_id",
+        "scanner_id",
+        "protocoled_by",
+        "modality",
+        "procedure_code",
+        "procedure_name",
+        "body_part",
+        "laterality",
+        "priority",
+        "status",
+        "performed_at",
+        "contrast_used",
+        "radiation_dose_mgy"
+      ]
+    },
+    {
+      "collection": "scanners",
+      "fields": [
+        "_id",
+        "station_aet",
+        "modality",
+        "manufacturer",
+        "model",
+        "serial_number",
+        "installed_on",
+        "slice_count",
+        "field_strength_t",
+        "last_service_date",
+        "location",
+        "location.site_name",
+        "location.building",
+        "location.floor",
+        "location.room",
+        "active"
+      ]
+    },
+    {
+      "collection": "radiologists",
+      "fields": [
+        "_id",
+        "npi",
+        "first_name",
+        "last_name",
+        "credentials",
+        "subspecialty",
+        "email",
+        "phone",
+        "hire_date",
+        "active"
+      ]
+    },
+    {
+      "collection": "reports",
+      "fields": [
+        "_id",
+        "exam_ids",
+        "exam_ids[]",
+        "signed_by",
+        "report_status",
+        "signed_at",
+        "amended_at",
+        "turnaround_minutes",
+        "impression",
+        "critical_result",
+        "findings",
+        "findings[]",
+        "findings[].anatomic_site",
+        "findings[].observation",
+        "findings[].laterality",
+        "findings[].size_mm"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "patients.recent_exams[].patient_id",
+      "to_collection": "patients"
+    },
+    {
+      "from_field": "patients.recent_exams[].scanner_id",
+      "to_collection": "scanners"
+    },
+    {
+      "from_field": "patients.recent_exams[].protocoled_by",
+      "to_collection": "radiologists"
+    },
+    {
+      "from_field": "exams.patient_id",
+      "to_collection": "patients"
+    },
+    {
+      "from_field": "exams.scanner_id",
+      "to_collection": "scanners"
+    },
+    {
+      "from_field": "exams.protocoled_by",
+      "to_collection": "radiologists"
+    },
+    {
+      "from_field": "reports.exam_ids[]",
+      "to_collection": "exams"
+    },
+    {
+      "from_field": "reports.signed_by",
+      "to_collection": "radiologists"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "patients.recent_exams[]",
+      "evidence": "The recent_exams array embeds a subset of each patient's most recent exam documents, duplicating exam data already stored in the exams collection (e.g. patient HARRIET's three exams appear both in patients.recent_exams and exams), a Subset/Extended-style denormalization for fast patient-view reads.",
+      "scores": {
+        "Embedding": 0.2,
+        "Referencing": 0.05,
+        "ExtendedReference": 0.1,
+        "Subset": 0.55,
+        "Array": 0.05,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "patients.recent_exams[].patient_id",
+      "evidence": "Each embedded exam carries a back-reference to its patient, which is a reference to patients._id, a Referencing pattern inside the embedded copy.",
+      "scores": {
+        "Embedding": 0.05,
+        "Referencing": 0.7,
+        "ExtendedReference": 0.1,
+        "Subset": 0.05,
+        "Array": 0.05,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "patients.recent_exams[].scanner_id",
+      "evidence": "The embedded exam stores the scanner identifier, referencing scanners._id, and scanner details are not copied, so it is a plain reference.",
+      "scores": {
+        "Embedding": 0.05,
+        "Referencing": 0.75,
+        "ExtendedReference": 0.05,
+        "Subset": 0.05,
+        "Array": 0.04,
+        "Bucket": 0.06
+      }
+    },
+    {
+      "field": "patients.address",
+      "evidence": "Address is a small object (line1, city, state, postal_code) that is always read together with the patient and never shared, so it is embedded directly in the patient document.",
+      "scores": {
+        "Embedding": 0.85,
+        "Referencing": 0.03,
+        "ExtendedReference": 0.02,
+        "Subset": 0.03,
+        "Array": 0.02,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "exams.patient_id",
+      "evidence": "Exams hold the patient's _id, referencing patients; the exam is stored separately from the patient, which is the classic Referencing pattern.",
+      "scores": {
+        "Embedding": 0.05,
+        "Referencing": 0.8,
+        "ExtendedReference": 0.05,
+        "Subset": 0.03,
+        "Array": 0.03,
+        "Bucket": 0.04
+      }
+    },
+    {
+      "field": "exams.scanner_id",
+      "evidence": "Exams reference scanners by _id; scanner data (station_aet, location) is not duplicated into each exam, so it is a Referencing pattern.",
+      "scores": {
+        "Embedding": 0.04,
+        "Referencing": 0.8,
+        "ExtendedReference": 0.06,
+        "Subset": 0.03,
+        "Array": 0.03,
+        "Bucket": 0.04
+      }
+    },
+    {
+      "field": "exams.protocoled_by",
+      "evidence": "Exams reference the radiologist who protocoled them by _id, without copying radiologist details, a Referencing pattern.",
+      "scores": {
+        "Embedding": 0.04,
+        "Referencing": 0.8,
+        "ExtendedReference": 0.06,
+        "Subset": 0.03,
+        "Array": 0.03,
+        "Bucket": 0.04
+      }
+    },
+    {
+      "field": "scanners.location",
+      "evidence": "Location (site_name, building, floor, room) is a small object describing where the scanner sits and is read with the scanner, so it is embedded.",
+      "scores": {
+        "Embedding": 0.85,
+        "Referencing": 0.03,
+        "ExtendedReference": 0.02,
+        "Subset": 0.02,
+        "Array": 0.02,
+        "Bucket": 0.06
+      }
+    },
+    {
+      "field": "reports.exam_ids",
+      "evidence": "The report holds an array of exam _id values referencing exams, one report covering one or more exams (e.g. two CT exams in one report), a Array-of-references pattern.",
+      "scores": {
+        "Embedding": 0.04,
+        "Referencing": 0.2,
+        "ExtendedReference": 0.04,
+        "Subset": 0.02,
+        "Array": 0.66,
+        "Bucket": 0.04
+      }
+    },
+    {
+      "field": "reports.signed_by",
+      "evidence": "Reports reference the signing radiologist by _id, which is a Referencing pattern to radiologists.",
+      "scores": {
+        "Embedding": 0.04,
+        "Referencing": 0.8,
+        "ExtendedReference": 0.06,
+        "Subset": 0.03,
+        "Array": 0.03,
+        "Bucket": 0.04
+      }
+    },
+    {
+      "field": "reports.findings",
+      "evidence": "Findings are an array of observation sub-documents (anatomic_site, observation, laterality, size_mm) embedded in each report, with a variable number of items per report, so it is an Embedding of a one-to-many array.",
+      "scores": {
+        "Embedding": 0.55,
+        "Referencing": 0.03,
+        "ExtendedReference": 0.02,
+        "Subset": 0.02,
+        "Array": 0.33,
+        "Bucket": 0.05
+      }
+    }
+  ],
+  "truncated": false
+}

@@ -1,0 +1,332 @@
+{
+  "collections": [
+    "stores",
+    "products",
+    "customers",
+    "inventory",
+    "repair_tickets"
+  ],
+  "fields": [
+    {
+      "collection": "stores",
+      "fields": [
+        "_id",
+        "store_code",
+        "name",
+        "address",
+        "address.street",
+        "address.city",
+        "address.province",
+        "address.postal_code",
+        "address.country",
+        "phone",
+        "email",
+        "opening_hours",
+        "opening_hours[]",
+        "opening_hours[].days",
+        "opening_hours[].opens",
+        "opening_hours[].closes",
+        "floor_area_sqm",
+        "opened_on",
+        "has_click_and_collect",
+        "status"
+      ]
+    },
+    {
+      "collection": "products",
+      "fields": [
+        "_id",
+        "sku",
+        "name",
+        "brand",
+        "category",
+        "model_number",
+        "list_price",
+        "currency",
+        "energy_class",
+        "warranty_months",
+        "dimensions",
+        "dimensions.width_cm",
+        "dimensions.height_cm",
+        "dimensions.depth_cm",
+        "dimensions.weight_kg",
+        "launched_on",
+        "is_active"
+      ]
+    },
+    {
+      "collection": "customers",
+      "fields": [
+        "_id",
+        "loyalty_number",
+        "first_name",
+        "last_name",
+        "email",
+        "phone",
+        "birth_date",
+        "home_store",
+        "wishlist",
+        "wishlist[]",
+        "addresses",
+        "addresses[]",
+        "addresses[].label",
+        "addresses[].street",
+        "addresses[].city",
+        "addresses[].province",
+        "addresses[].postal_code",
+        "addresses[].floor",
+        "addresses[].has_elevator",
+        "loyalty_tier",
+        "marketing_opt_in",
+        "registered_at"
+      ]
+    },
+    {
+      "collection": "inventory",
+      "fields": [
+        "_id",
+        "location",
+        "product",
+        "product.product_id",
+        "product.sku",
+        "product.name",
+        "product.brand",
+        "on_hand",
+        "reserved",
+        "reorder_point",
+        "aisle",
+        "last_counted_at"
+      ]
+    },
+    {
+      "collection": "repair_tickets",
+      "fields": [
+        "_id",
+        "ticket_number",
+        "opened_at",
+        "closed_at",
+        "status",
+        "intake_store",
+        "appliance",
+        "customer",
+        "customer.customer_id",
+        "customer.first_name",
+        "customer.last_name",
+        "customer.phone",
+        "serial_number",
+        "purchase_date",
+        "under_warranty",
+        "reported_fault",
+        "parts_used",
+        "parts_used[]",
+        "parts_used[].part_number",
+        "parts_used[].part_name",
+        "parts_used[].quantity",
+        "parts_used[].unit_cost",
+        "labor_cost",
+        "total_charged"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "customers.home_store",
+      "to_collection": "stores"
+    },
+    {
+      "from_field": "customers.wishlist[]",
+      "to_collection": "products"
+    },
+    {
+      "from_field": "inventory.location",
+      "to_collection": "stores"
+    },
+    {
+      "from_field": "inventory.product.product_id",
+      "to_collection": "products"
+    },
+    {
+      "from_field": "repair_tickets.intake_store",
+      "to_collection": "stores"
+    },
+    {
+      "from_field": "repair_tickets.appliance",
+      "to_collection": "products"
+    },
+    {
+      "from_field": "repair_tickets.customer.customer_id",
+      "to_collection": "customers"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "customers.wishlist[]",
+      "evidence": "Array of ObjectIds referencing products documents; a list of identifiers only, no product attributes copied.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.1,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "inventory.product",
+      "evidence": "Object holds product_id plus copied sku, name and brand of the products document, avoiding a lookup; many inventory rows per product.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.05,
+        "ExtendedReference": 0.9,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "repair_tickets.customer",
+      "evidence": "Object holds customer_id plus copied first_name, last_name and phone of the customers document, avoiding a lookup; many tickets per customer.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.05,
+        "ExtendedReference": 0.9,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "customers.addresses",
+      "evidence": "Array of sub-documents (label, street, city...) stored only inside the customer document, never as its own collection.",
+      "scores": {
+        "Embedding": 0.92,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.08,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "repair_tickets.parts_used",
+      "evidence": "Array of sub-documents (part_number, part_name, quantity, unit_cost) that exist only inside each repair ticket.",
+      "scores": {
+        "Embedding": 0.93,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.07,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "stores.opening_hours",
+      "evidence": "Bounded array of sub-documents (days, opens, closes) describing the store, embedded only in the store document.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.1,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "products.dimensions",
+      "evidence": "Nested object of physical attributes embedded in the product document, with no separate collection.",
+      "scores": {
+        "Embedding": 0.88,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.12,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "stores.address",
+      "evidence": "Nested object with street, city, province, postal_code and country stored only inside the store document.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.1,
+        "Bucket": 0.0
+      }
+    },
+    {
+      "field": "customers.home_store",
+      "evidence": "Single ObjectId pointing to a stores document with no store attributes copied; many-to-one reference.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "inventory.location",
+      "evidence": "ObjectId referencing a stores document, only the identifier is stored.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "repair_tickets.intake_store",
+      "evidence": "ObjectId referencing a stores document, only the identifier is stored.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "repair_tickets.appliance",
+      "evidence": "ObjectId referencing a products document, only the identifier is stored.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "repair_tickets.customer.customer_id",
+      "evidence": "Identifier inside the copied customer object, pointing to a customers document.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.5,
+        "ExtendedReference": 0.45,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "inventory.product.product_id",
+      "evidence": "Identifier inside the copied product object, pointing to a products document.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.5,
+        "ExtendedReference": 0.45,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.05
+      }
+    }
+  ],
+  "truncated": false
+}

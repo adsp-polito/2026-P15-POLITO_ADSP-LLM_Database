@@ -1,0 +1,386 @@
+{
+  "collections": [
+    "studios",
+    "titles",
+    "reviews",
+    "subscribers",
+    "plans",
+    "playback_telemetry"
+  ],
+  "fields": [
+    {
+      "collection": "studios",
+      "fields": [
+        "_id",
+        "name",
+        "country",
+        "founded_year",
+        "headquarters",
+        "headquarters.street",
+        "headquarters.city",
+        "headquarters.postal_code",
+        "contact_email",
+        "website"
+      ]
+    },
+    {
+      "collection": "titles",
+      "fields": [
+        "_id",
+        "display_name",
+        "kind",
+        "release_year",
+        "season_count",
+        "runtime_minutes",
+        "maturity_rating",
+        "genres",
+        "genres[]",
+        "audio_languages",
+        "audio_languages[]",
+        "available_from",
+        "studio",
+        "studio.studio_id",
+        "studio.name",
+        "studio.country",
+        "cast",
+        "cast[]",
+        "cast[].performer",
+        "cast[].character",
+        "cast[].billing_order",
+        "recent_reviews",
+        "recent_reviews[]",
+        "recent_reviews[]._id",
+        "recent_reviews[].rated_title",
+        "recent_reviews[].author",
+        "recent_reviews[].rating",
+        "recent_reviews[].headline",
+        "recent_reviews[].body",
+        "recent_reviews[].posted_at",
+        "recent_reviews[].helpful_votes",
+        "recent_reviews[].contains_spoilers"
+      ]
+    },
+    {
+      "collection": "reviews",
+      "fields": [
+        "_id",
+        "rated_title",
+        "author",
+        "rating",
+        "headline",
+        "body",
+        "posted_at",
+        "helpful_votes",
+        "contains_spoilers"
+      ]
+    },
+    {
+      "collection": "subscribers",
+      "fields": [
+        "_id",
+        "email",
+        "account_holder",
+        "signup_date",
+        "status",
+        "billing_address",
+        "billing_address.street",
+        "billing_address.city",
+        "billing_address.postal_code",
+        "billing_address.country",
+        "plan",
+        "plan.plan_id",
+        "plan.name",
+        "plan.monthly_price",
+        "profiles",
+        "profiles[]",
+        "profiles[].profile_name",
+        "profiles[].is_kids",
+        "profiles[].maturity_limit",
+        "profiles[].preferred_languages",
+        "profiles[].preferred_languages[]",
+        "watchlist",
+        "watchlist[]",
+        "marketing_opt_in"
+      ]
+    },
+    {
+      "collection": "plans",
+      "fields": [
+        "_id",
+        "name",
+        "monthly_price",
+        "currency",
+        "max_streams",
+        "max_resolution",
+        "ad_supported",
+        "features",
+        "features[]",
+        "available_since"
+      ]
+    },
+    {
+      "collection": "playback_telemetry",
+      "fields": [
+        "_id",
+        "account",
+        "content",
+        "device_type",
+        "window_start",
+        "window_end",
+        "event_count",
+        "heartbeats",
+        "heartbeats[]",
+        "heartbeats[].recorded_at",
+        "heartbeats[].position_sec",
+        "heartbeats[].bitrate_kbps",
+        "heartbeats[].buffer_ms",
+        "cdn_region"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "titles.studio.studio_id",
+      "to_collection": "studios"
+    },
+    {
+      "from_field": "titles.recent_reviews[].author",
+      "to_collection": "subscribers"
+    },
+    {
+      "from_field": "titles.recent_reviews[].rated_title",
+      "to_collection": "titles"
+    },
+    {
+      "from_field": "reviews.rated_title",
+      "to_collection": "titles"
+    },
+    {
+      "from_field": "reviews.author",
+      "to_collection": "subscribers"
+    },
+    {
+      "from_field": "subscribers.plan.plan_id",
+      "to_collection": "plans"
+    },
+    {
+      "from_field": "subscribers.watchlist[]",
+      "to_collection": "titles"
+    },
+    {
+      "from_field": "playback_telemetry.account",
+      "to_collection": "subscribers"
+    },
+    {
+      "from_field": "playback_telemetry.content",
+      "to_collection": "titles"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "titles.studio",
+      "evidence": "Nested object holding studio_id plus copied name and country of the studio; an ExtendedReference to studios.",
+      "scores": {
+        "Embedding": 0.05,
+        "Referencing": 0.05,
+        "ExtendedReference": 0.8,
+        "Subset": 0.03,
+        "Array": 0.02,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "titles.recent_reviews",
+      "evidence": "Bounded array of the latest reviews (3 max, 2 on some titles) embedded in the title while the full set lives in the reviews collection; a Subset.",
+      "scores": {
+        "Embedding": 0.1,
+        "Referencing": 0.05,
+        "ExtendedReference": 0.05,
+        "Subset": 0.7,
+        "Array": 0.05,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "titles.recent_reviews[].author",
+      "evidence": "Identifier of a subscriber stored inside the Subset copy; already reported in reviews.author, so it is only an embedded copy of that reference, but it is an identifier of another collection.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.85,
+        "ExtendedReference": 0.05,
+        "Subset": 0.04,
+        "Array": 0.02,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "titles.cast",
+      "evidence": "Array of sub-documents (performer, character, billing_order) that exists only inside the title; no collection stores cast members as documents.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.03,
+        "ExtendedReference": 0.02,
+        "Subset": 0.02,
+        "Array": 0.02,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "titles.genres",
+      "evidence": "Bounded list of plain string values (drama, mystery, thriller) representing a multi-valued attribute.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.01,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
+        "Array": 0.94,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "titles.audio_languages",
+      "evidence": "Bounded list of plain language code strings (en, fr, de) as ordinary attribute values.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.01,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
+        "Array": 0.94,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "reviews.author",
+      "evidence": "Holds a subscriber _id (e.g. 908f81bf...) with no copied subscriber attributes; a plain reference to subscribers.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.92,
+        "ExtendedReference": 0.03,
+        "Subset": 0.01,
+        "Array": 0.01,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "reviews.rated_title",
+      "evidence": "Holds a title _id such as TT-20481 with no copied title data; a plain reference to titles.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.93,
+        "ExtendedReference": 0.03,
+        "Subset": 0.01,
+        "Array": 0.01,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "subscribers.plan",
+      "evidence": "Nested object holding plan_id plus copied name and monthly_price of the plan; an ExtendedReference to plans.",
+      "scores": {
+        "Embedding": 0.05,
+        "Referencing": 0.05,
+        "ExtendedReference": 0.8,
+        "Subset": 0.02,
+        "Array": 0.02,
+        "Bucket": 0.06
+      }
+    },
+    {
+      "field": "subscribers.billing_address",
+      "evidence": "Nested object holding address data that exists only in the subscriber document; no separate collection stores it.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.02,
+        "Subset": 0.02,
+        "Array": 0.02,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "subscribers.profiles",
+      "evidence": "Array of profile sub-documents (name, is_kids, maturity_limit) embedded in the subscriber and not stored elsewhere.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.03,
+        "ExtendedReference": 0.02,
+        "Subset": 0.02,
+        "Array": 0.02,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "subscribers.profiles[].preferred_languages",
+      "evidence": "Bounded list of plain language strings (it, en, fr) inside each profile, an ordinary multi-valued attribute.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.01,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
+        "Array": 0.94,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "subscribers.watchlist",
+      "evidence": "List of title _id values (TT-20590, TT-20533) referencing documents in titles; a list of identifiers of another collection.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.02,
+        "Subset": 0.02,
+        "Array": 0.02,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "playback_telemetry.account",
+      "evidence": "Holds a subscriber _id with no copied subscriber data; a plain reference to subscribers.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.93,
+        "ExtendedReference": 0.03,
+        "Subset": 0.01,
+        "Array": 0.01,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "playback_telemetry.content",
+      "evidence": "Holds a title _id such as TT-20590 with no copied title data; a plain reference to titles.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.93,
+        "ExtendedReference": 0.03,
+        "Subset": 0.01,
+        "Array": 0.01,
+        "Bucket": 0.01
+      }
+    },
+    {
+      "field": "playback_telemetry.heartbeats",
+      "evidence": "Time-ordered measurements with a window_start and window_end and an event_count, grouped in one bounded document: the Bucket pattern.",
+      "scores": {
+        "Embedding": 0.05,
+        "Referencing": 0.01,
+        "ExtendedReference": 0.01,
+        "Subset": 0.01,
+        "Array": 0.02,
+        "Bucket": 0.9
+      }
+    },
+    {
+      "field": "subscribers.plan.plan_id",
+      "evidence": "Identifier of a plan document inside the ExtendedReference copy; reported as a relationship to plans, and it sits inside an ExtendedReference so it is not reported as a separate pattern field.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.95,
+        "Subset": 0.01,
+        "Array": 0.0,
+        "Bucket": 0.01
+      }
+    }
+  ],
+  "truncated": false
+}

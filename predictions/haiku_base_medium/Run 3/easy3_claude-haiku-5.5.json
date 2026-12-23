@@ -1,0 +1,136 @@
+{
+  "collections": [
+    "artworks",
+    "conservators",
+    "restoration_projects"
+  ],
+  "fields": [
+    {
+      "collection": "artworks",
+      "fields": [
+        "_id",
+        "accession_number",
+        "name",
+        "artist",
+        "year_created",
+        "medium",
+        "materials",
+        "materials[]",
+        "height_cm",
+        "width_cm",
+        "depth_cm",
+        "gallery",
+        "acquired_on",
+        "on_display"
+      ]
+    },
+    {
+      "collection": "conservators",
+      "fields": [
+        "_id",
+        "full_name",
+        "email",
+        "phone",
+        "studio",
+        "specialties",
+        "specialties[]",
+        "hired_on",
+        "is_active"
+      ]
+    },
+    {
+      "collection": "restoration_projects",
+      "fields": [
+        "_id",
+        "project_code",
+        "artwork_id",
+        "conservator_id",
+        "status",
+        "start_date",
+        "completion_date",
+        "estimated_hours",
+        "budget_eur",
+        "condition_issues",
+        "condition_issues[]",
+        "condition_issues[].location",
+        "condition_issues[].issue_type",
+        "condition_issues[].severity",
+        "condition_issues[].treatment",
+        "condition_issues[].notes"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "restoration_projects.artwork_id",
+      "to_collection": "artworks"
+    },
+    {
+      "from_field": "restoration_projects.conservator_id",
+      "to_collection": "conservators"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "restoration_projects.condition_issues[]",
+      "evidence": "Each project stores its condition issues as an array of sub-documents inside the project, which are always read and written together with the project and never queried on their own, so the data is embedded.",
+      "scores": {
+        "Embedding": 0.8,
+        "Referencing": 0.05,
+        "ExtendedReference": 0.03,
+        "Subset": 0.05,
+        "Array": 0.05,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "restoration_projects.artwork_id",
+      "evidence": "This field holds the ObjectId of a document in the artworks collection, and each project points to exactly one artwork, which is the classic referencing pattern.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.85,
+        "ExtendedReference": 0.05,
+        "Subset": 0.02,
+        "Array": 0.02,
+        "Bucket": 0.04
+      }
+    },
+    {
+      "field": "restoration_projects.conservator_id",
+      "evidence": "This field holds the ObjectId of a document in the conservators collection, and each project points to exactly one conservator, which is the classic referencing pattern.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.85,
+        "ExtendedReference": 0.05,
+        "Subset": 0.02,
+        "Array": 0.02,
+        "Bucket": 0.04
+      }
+    },
+    {
+      "field": "artworks.materials[]",
+      "evidence": "Each artwork holds a short list of material names such as linen canvas or lead white, stored as a plain array of values that is read as a whole with the artwork.",
+      "scores": {
+        "Embedding": 0.2,
+        "Referencing": 0.05,
+        "ExtendedReference": 0.02,
+        "Subset": 0.08,
+        "Array": 0.6,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "conservators.specialties[]",
+      "evidence": "Each conservator holds a short list of specialty labels such as easel paintings or gilding, stored as a plain array of values that is read as a whole with the conservator.",
+      "scores": {
+        "Embedding": 0.2,
+        "Referencing": 0.05,
+        "ExtendedReference": 0.02,
+        "Subset": 0.08,
+        "Array": 0.6,
+        "Bucket": 0.05
+      }
+    }
+  ],
+  "truncated": false
+}

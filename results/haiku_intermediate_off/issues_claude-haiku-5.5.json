@@ -1,0 +1,80 @@
+{
+  "easy2/Run 2": [
+    "boats.home_berth: scores sum to 0.900, renormalized to 1",
+    "customers.boating_license: scores sum to 0.900, renormalized to 1",
+    "rentals.payment: scores sum to 0.900, renormalized to 1",
+    "rentals.boat_id: scores sum to 0.950, renormalized to 1",
+    "rentals.customer_id: scores sum to 0.950, renormalized to 1"
+  ],
+  "easy4/Run 1": [
+    "fields: 1 identical entries counted once",
+    "pattern 'host_metrics' has no field path (collection-level label)"
+  ],
+  "easy4/Run 2": [
+    "fields: 1 identical entries counted once"
+  ],
+  "easy4/Run 3": [
+    "fields: 1 identical entries counted once"
+  ],
+  "hard10/Run 1": [
+    "fields: 9 identical entries counted once"
+  ],
+  "hard10/Run 2": [
+    "fields: 9 identical entries counted once"
+  ],
+  "hard10/Run 3": [
+    "fields: 6 identical entries counted once"
+  ],
+  "hard11/Run 3": [
+    "pattern 'engine_trend_logs' has no field path (collection-level label)"
+  ],
+  "hard12/Run 1": [
+    "fields: 8 identical entries counted once"
+  ],
+  "hard12/Run 2": [
+    "fields: 8 identical entries counted once"
+  ],
+  "hard12/Run 3": [
+    "fields: 8 identical entries counted once"
+  ],
+  "hard9/Run 1": [
+    "fields: 9 identical entries counted once"
+  ],
+  "hard9/Run 2": [
+    "fields: 9 identical entries counted once",
+    "pattern 'playback_telemetry' has no field path (collection-level label)"
+  ],
+  "hard9/Run 3": [
+    "fields: 9 identical entries counted once"
+  ],
+  "medium5/Run 3": [
+    "articles.contributors[]: scores sum to 0.950, renormalized to 1"
+  ],
+  "medium6/Run 1": [
+    "fields: 4 identical entries counted once"
+  ],
+  "medium6/Run 2": [
+    "fields: 4 identical entries counted once"
+  ],
+  "medium6/Run 3": [
+    "fields: 4 identical entries counted once"
+  ],
+  "medium7/Run 1": [
+    "fields: 3 identical entries counted once"
+  ],
+  "medium7/Run 2": [
+    "fields: 3 identical entries counted once"
+  ],
+  "medium7/Run 3": [
+    "fields: 3 identical entries counted once"
+  ],
+  "medium8/Run 1": [
+    "fields: 1 identical entries counted once"
+  ],
+  "medium8/Run 2": [
+    "fields: 1 identical entries counted once"
+  ],
+  "medium8/Run 3": [
+    "fields: 1 identical entries counted once"
+  ]
+}

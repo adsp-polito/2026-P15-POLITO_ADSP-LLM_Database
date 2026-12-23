@@ -1,0 +1,133 @@
+{
+  "collections": [
+    "artworks",
+    "conservators",
+    "restoration_projects"
+  ],
+  "fields": [
+    {
+      "collection": "artworks",
+      "fields": [
+        "_id",
+        "accession_number",
+        "name",
+        "artist",
+        "year_created",
+        "medium",
+        "materials[]",
+        "height_cm",
+        "width_cm",
+        "depth_cm",
+        "gallery",
+        "acquired_on",
+        "on_display"
+      ]
+    },
+    {
+      "collection": "conservators",
+      "fields": [
+        "_id",
+        "full_name",
+        "email",
+        "phone",
+        "studio",
+        "specialties[]",
+        "hired_on",
+        "is_active"
+      ]
+    },
+    {
+      "collection": "restoration_projects",
+      "fields": [
+        "_id",
+        "project_code",
+        "artwork_id",
+        "conservator_id",
+        "status",
+        "start_date",
+        "completion_date",
+        "estimated_hours",
+        "budget_eur",
+        "condition_issues[]",
+        "condition_issues[].location",
+        "condition_issues[].issue_type",
+        "condition_issues[].severity",
+        "condition_issues[].treatment",
+        "condition_issues[].notes"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "restoration_projects.artwork_id",
+      "to_collection": "artworks"
+    },
+    {
+      "from_field": "restoration_projects.conservator_id",
+      "to_collection": "conservators"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "restoration_projects.condition_issues[]",
+      "evidence": "Array of embedded sub-documents (location, issue_type, severity, treatment, notes) that exist only inside each restoration project and are never stored as separate documents, matching the Embedding pattern.",
+      "scores": {
+        "Embedding": 0.9,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.05,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "artworks.materials[]",
+      "evidence": "Bounded list of plain string values (e.g. 'linen canvas', 'lead white') representing multi-valued attributes of each artwork, matching the Array pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.95,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "conservators.specialties[]",
+      "evidence": "Bounded list of plain string values (e.g. 'easel paintings', 'gilding') representing multi-valued attributes of each conservator, matching the Array pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.0,
+        "ExtendedReference": 0.0,
+        "Subset": 0.0,
+        "Array": 0.95,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "restoration_projects.artwork_id",
+      "evidence": "Holds only the ObjectId of an artwork document, with no copied attributes of the artwork, matching the Referencing pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.03,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "restoration_projects.conservator_id",
+      "evidence": "Holds only the ObjectId of a conservator document, with no copied attributes of the conservator, matching the Referencing pattern.",
+      "scores": {
+        "Embedding": 0.0,
+        "Referencing": 0.95,
+        "ExtendedReference": 0.03,
+        "Subset": 0.0,
+        "Array": 0.0,
+        "Bucket": 0.02
+      }
+    }
+  ],
+  "truncated": false
+}

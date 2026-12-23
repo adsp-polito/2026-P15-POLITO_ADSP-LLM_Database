@@ -1,0 +1,120 @@
+{
+  "collections": [
+    "members",
+    "books",
+    "loans"
+  ],
+  "fields": [
+    {
+      "collection": "members",
+      "fields": [
+        "_id",
+        "card_number",
+        "first_name",
+        "last_name",
+        "email",
+        "phone",
+        "membership_type",
+        "registered_at",
+        "card_expires_on",
+        "notification_channels[]",
+        "account_status"
+      ]
+    },
+    {
+      "collection": "books",
+      "fields": [
+        "_id",
+        "isbn",
+        "book_title",
+        "author",
+        "publisher",
+        "publication_year",
+        "language",
+        "format",
+        "subjects[]",
+        "page_count",
+        "shelf_location",
+        "copies_total",
+        "copies_available",
+        "added_on"
+      ]
+    },
+    {
+      "collection": "loans",
+      "fields": [
+        "_id",
+        "member_id",
+        "book_id",
+        "branch",
+        "checked_out_at",
+        "due_at",
+        "returned_at",
+        "renewal_count",
+        "status",
+        "late_fee"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_field": "loans.member_id",
+      "to_collection": "members"
+    },
+    {
+      "from_field": "loans.book_id",
+      "to_collection": "books"
+    }
+  ],
+  "patterns": [
+    {
+      "field": "loans.member_id",
+      "evidence": "Each loan stores only the ObjectId of a member document in members, instead of copying member details into the loan, so the member is referenced by id and looked up separately.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.05,
+        "Subset": 0.01,
+        "Array": 0.01,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "loans.book_id",
+      "evidence": "Each loan stores only the ObjectId of a book document in books; the book's details are not duplicated in the loan, which is a classic referencing pattern for a many-to-one link.",
+      "scores": {
+        "Embedding": 0.01,
+        "Referencing": 0.9,
+        "ExtendedReference": 0.05,
+        "Subset": 0.01,
+        "Array": 0.01,
+        "Bucket": 0.02
+      }
+    },
+    {
+      "field": "members.notification_channels[]",
+      "evidence": "notification_channels is a bounded array of small string values (email, sms, app, phone) such as ['email','sms'], holding several values for one member in a single field rather than in separate documents.",
+      "scores": {
+        "Embedding": 0.03,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.02,
+        "Subset": 0.03,
+        "Array": 0.85,
+        "Bucket": 0.05
+      }
+    },
+    {
+      "field": "books.subjects[]",
+      "evidence": "subjects holds several plain string values per book, e.g. ['Historical fiction','Maritime trade','Family sagas'], stored as one array field on the book document rather than in a separate collection.",
+      "scores": {
+        "Embedding": 0.02,
+        "Referencing": 0.02,
+        "ExtendedReference": 0.02,
+        "Subset": 0.02,
+        "Array": 0.9,
+        "Bucket": 0.02
+      }
+    }
+  ],
+  "truncated": false
+}
