@@ -19,7 +19,7 @@ Besides the experiments, the repository has a **prediction pipeline** (`src/pred
 POLITO_ADSP-LLM_Database.pdf   project assignment
 Checkpoints/                   presentations of checkpoints 1, 2 and 3
 config.yaml                    pipeline settings: paths, providers, models (Gemma, Haiku)
-requirements.txt               Python packages for the pipeline and the app
+requirements.txt               Python packages for the pipeline, the app and the notebooks
 app/
   streamlit_app.py       demo web app (BSONLens)
   doc_viewer.py          interactive sample-document viewer (Streamlit custom component)
@@ -33,6 +33,7 @@ src/
   providers.py           model providers: OpenRouter or any OpenAI-compatible API, plus replay of a saved output
   normalize.py           reads a ground truth or a model output and makes them comparable (format only)
   evaluate.py            computes the metrics and writes the result tables
+  bootstrap_analysis.py  bootstrap confidence intervals over the 12 databases
 Notebooks/
   Inference.ipynb   runs one model on the 12 databases through OpenRouter
   Evaluation.ipynb  runs evaluate.py on a set of predictions and shows the results
@@ -55,6 +56,7 @@ predictions/
   archive/                                               earlier and exploratory runs
 results/
   <model>_<prompt>_<reasoning>/                          summary, per database, per run, confusion matrix, issues log
+  bootstrap_results.json                                 output of bootstrap_analysis.py
 outputs/                       pipeline outputs (not committed)
 ```
 
@@ -106,14 +108,14 @@ Three zero-shot prompts, each adding one thing to the previous one:
 | intermediate | `prompts/zero_shot_definitions_intermediate.txt` | instructions plus the definition of each pattern |
 | final | `prompts/zero_shot_definitions_final.txt` | definitions plus hints on the cases most often confused |
 
-An experiment is one model, one prompt and one reasoning level, run 3 times on the 12 databases. Its name is `<model>_<prompt>_<reasoning>`, where the reasoning level is the effort sent to OpenRouter (`off` means no reasoning). The experiments in the repository are:
+An experiment is one model, one prompt and one reasoning level, run 3 times on the 12 databases. Its name is `<model>_<prompt>_<reasoning>`, where the reasoning level is the effort sent to OpenRouter (`off` means no reasoning). The 19 experiments in the repository are:
 
 | Model | base | intermediate | final |
 | --- | --- | --- | --- |
 | Qwen | off | off | off |
-| Gemma | off | off, medium | off, medium |
-| Haiku | | medium | medium |
-| Opus | low | low | medium |
+| Gemma | off, medium | off, medium | off, medium |
+| Haiku | off, medium | off, medium | off, medium |
+| Opus | low | low | low, medium |
 
 For each experiment, `predictions/<experiment>/` holds the model outputs, and `results/<experiment>/` the files written by `evaluate.py`:
 
@@ -123,20 +125,45 @@ For each experiment, `predictions/<experiment>/` holds the model outputs, and `r
 - `confusion_normalized_<tag>.csv`: ground-truth pattern against predicted pattern;
 - `issues_<tag>.json`: what `normalize.py` had to fix in the model outputs.
 
-The predictions of `gemma_intermediate_off` are in a folder spelled `predictions/gemma_intermdiate_off/`. To regenerate the results from the predictions, see [Usage](#usage). Two more notebooks work on these folders: `cost_and_time_analysis.ipynb` (average cost and time of one call for the final-prompt experiments) and `Confidence_threshold_analysis.ipynb` (how the metrics change with a confidence threshold above 0.51).
+Each experiment has the same folder name in `predictions/` and in `results/`. To regenerate the results from the predictions, see [Usage](#usage). Two more notebooks work on these folders: `cost_and_time_analysis.ipynb` (average cost and time of one call for the final-prompt experiments) and `Confidence_threshold_analysis.ipynb` (how the metrics change with a confidence threshold above 0.51).
 
 ## Usage
 
-The experiment notebooks are written for Google Colab and read the repository from Google Drive.
+Everything runs from a clone of the repository, with no path to edit: scripts and notebooks find the repository from their own position.
 
-**Setup, once.**
+```bash
+git clone https://github.com/adsp-polito/2026-P15-POLITO_ADSP-LLM_Database.git
+cd 2026-P15-POLITO_ADSP-LLM_Database
+pip install -r requirements.txt
+```
 
-1. Copy the repository to Google Drive, at `MyDrive/Applied Data Science Project/Repository`. This is the path in the `ROOT` variable of the notebooks: change `ROOT` if you use another folder.
-2. In Colab, add a secret named `OPENROUTER_API_KEY` with your OpenRouter key and enable notebook access. Never write the key in a notebook.
+The notebooks run in Jupyter or VS Code, opened from inside the clone, or in Google Colab, where the first code cell clones the repository into `/content/repo` (the `main` branch). Google Drive is not needed. On Colab, new files are lost when the runtime ends, so download them before closing it.
 
-**Inference (`Notebooks/Inference.ipynb`).** Runs one experiment: one model and one prompt on the 12 databases.
+### Reproduce the results
 
-1. Cell 1 installs the client, reads the key and mounts Drive.
+No API key is needed: the model outputs are in `predictions/`.
+
+| What | How |
+| --- | --- |
+| Metrics of one experiment | `Notebooks/Evaluation.ipynb`: set `EXPERIMENT` in section 2, for example `"gemma_final_medium"`, and run all the cells. It rewrites `results/<experiment>/` |
+| Confidence intervals and paired differences | `python src/bootstrap_analysis.py`: rewrites `results/bootstrap_results.json` and prints the paired differences (10,000 resamples of the 12 databases, seed 0) |
+| Cost and time per call | `Notebooks/cost_and_time_analysis.ipynb` |
+| Effect of the confidence threshold | `Notebooks/Confidence_threshold_analysis.ipynb`; section 4 also checks all the experiments against `results/` |
+
+`evaluate.py` also runs on its own, using only the Python standard library. From the repository root, in a Bash shell:
+
+```bash
+mkdir -p outputs/GT && cp "Test Cases"/*/"Ground Truth"/*_GT.json outputs/GT/
+python src/evaluate.py --gt-dir outputs/GT --run-dirs "predictions/opus_final_medium/Run 1" "predictions/opus_final_medium/Run 2" "predictions/opus_final_medium/Run 3" --model claude-opus-5.5 --out-dir outputs/opus_final_medium
+```
+
+A prediction file that is missing is skipped with a warning; one that cannot be read counts as an empty prediction.
+
+### Run new experiments
+
+`Notebooks/Inference.ipynb` runs one experiment: one model and one prompt on the 12 databases. It calls OpenRouter, so it has a cost.
+
+1. Cell 1 installs the client, finds the repository and reads the key from the environment variable `OPENROUTER_API_KEY` or, on Colab, from the secret with the same name (with notebook access enabled). If neither exists, it asks for the key. Never write the key in a notebook.
 2. Cell 2 is the only one to edit between experiments:
    - `PROMPT_NAME`: the prompt file in `prompts/`, without `.txt`;
    - `MODEL`: one of the four OpenRouter slugs above;
@@ -144,26 +171,12 @@ The experiment notebooks are written for Google Colab and read the repository fr
    - `REASONING`: `"none"` (written `off` in the folder name), `"low"` or `"medium"`. Models that always reason reject `"none"`;
    - `SEND_SEED`, `SEND_TEMPERATURE`, `SEND_SAMPLING`: set them to `False` for models whose providers do not accept these parameters (the Anthropic models, for example).
 
-   The cell prints the experiment name and the values to use in the evaluation notebook. It stops if the folder already holds a `prompt_used.txt` different from the chosen prompt: a changed prompt needs a new name.
+   The cell prints the experiment name, to use as `EXPERIMENT` in the evaluation notebook. It stops if the folder already holds a `prompt_used.txt` different from the chosen prompt: a changed prompt needs a new name, to be added to `PROMPT_SHORT` in the same cell.
 3. Cell 3 defines the output schema and the API call; cell 4 runs a single database (hard12, run 1) as a test; cell 5 runs all databases and runs.
 
-The outputs go to `predictions/<model>_<prompt>_<reasoning>/Run k/<db>_<tag>.json`, together with `token_usage.csv` and `prompt_used.txt`. Files that already exist are skipped, so after a stop you rerun cell 5. An output cut by the token limit is repaired and marked `"truncated": true`; an output that is not valid JSON is not saved as a prediction, and its raw text is kept as `<db>_<tag>_RAW.txt`.
+The outputs go to `predictions/<model>_<prompt>_<reasoning>/Run k/<db>_<tag>.json`, together with `token_usage.csv` and `prompt_used.txt`. Files that already exist are skipped, so after a stop you rerun cell 5, and the experiments already in the repository are never called again. An output cut by the token limit is repaired and marked `"truncated": true`; an output that is not valid JSON is not saved as a prediction, and its raw text is kept as `<db>_<tag>_RAW.txt`.
 
-Note: cell 2 maps the prompt names `zero_shot`, `zero_shot_definitions` and `zero_shot_definitions_v2` (the names used on Drive during the experiments) to base, intermediate and final. In this repository the same prompts are saved as `zero_shot_base.txt`, `zero_shot_definitions_intermediate.txt` and `zero_shot_definitions_final.txt`, so to use them, add their names to the `PROMPT_SHORT` dictionary in cell 2.
-
-**Evaluation (`Notebooks/Evaluation.ipynb`).** Computes the metrics of one experiment.
-
-1. In section 2 (Configuration), set `MODEL` to the tag in the file names (for example `claude-opus-5.5`), and point `RUN_DIRS` to `predictions/<experiment>/Run 1`, `Run 2`, `Run 3` and `OUT_DIR` to `results/<experiment>`. The default paths of the cell (`<MODEL>_<PROMPT_NAME>`) follow an older folder layout.
-2. Run all cells. The notebook copies the 12 ground-truth files into one folder, runs `evaluate.py` with threshold 0.51, and shows the summary, the metrics per database, the confusion matrix and the issues log.
-
-**Without Colab.** `evaluate.py` runs on its own, using only the Python standard library. From the repository root, for example:
-
-```bash
-mkdir -p outputs/GT && cp "Test Cases"/*/"Ground Truth"/*_GT.json outputs/GT/
-python src/evaluate.py --gt-dir outputs/GT --run-dirs "predictions/opus_final_medium/Run 1" "predictions/opus_final_medium/Run 2" "predictions/opus_final_medium/Run 3" --model claude-opus-5.5 --out-dir outputs/opus_final_medium
-```
-
-The files written to `outputs/opus_final_medium/` can be compared with `results/opus_final_medium/`. A prediction file that is missing is skipped with a warning; one that cannot be read counts as an empty prediction. To produce new predictions on the test databases without Colab, `python src/predict.py --db all --model haiku --runs 1 2 3` uses the same prompt layout and output schema, with the models and prompts defined in `config.yaml` (Gemma and Haiku, final prompt); its outputs go to `outputs/`.
+To produce new predictions on the test databases from the command line, `python src/predict.py --db all --model haiku --runs 1 2 3` uses the same prompt layout and output schema, with the models and prompts defined in `config.yaml` (Gemma and Haiku, final prompt); its outputs go to `outputs/`.
 
 ## Predict a database
 
