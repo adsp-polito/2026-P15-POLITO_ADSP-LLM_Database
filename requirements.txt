@@ -4,4 +4,7 @@ json-repair
 pyyaml
 streamlit>=1.68         # custom components v2 (document viewer)
 pandas
+numpy               # src/bootstrap_analysis.py
+matplotlib          # notebooks
+jupyter             # notebooks
 pymongo             # reads .bson files (mongodump)
